@@ -68,12 +68,12 @@ defineOptions({
 
         <article class="relative mx-auto w-full max-w-2xl rounded-2xl border border-[#E3E5E8] bg-white p-8 print:border-0 print:p-0">
             <div v-if="payment.cancelled_at" class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <span class="-rotate-12 rounded-xl border-4 border-[#941B2B] px-6 py-2 text-4xl font-black text-[#941B2B] opacity-30">CANCELADO</span>
+                <span class="-rotate-12 rounded-xl border-4 border-[#B50000] px-6 py-2 text-4xl font-black text-[#B50000] opacity-30">CANCELADO</span>
             </div>
 
             <header class="flex items-start justify-between gap-4 border-b border-[#E3E5E8] pb-5">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#941B2B]">Universidad Juárez del Estado de Durango</p>
+                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#B50000]">Universidad Juárez del Estado de Durango</p>
                     <p class="text-sm font-semibold text-[#292D32]">Facultad de Odontología</p>
                     <p class="mt-1 text-xs text-[#737982]">Recibo de pago</p>
                 </div>
@@ -126,7 +126,7 @@ defineOptions({
                 <div>
                     <p v-if="payment.session">Caja: {{ payment.session.register.name }}</p>
                     <p v-if="payment.notes">{{ payment.notes }}</p>
-                    <p v-if="payment.cancelled_at" class="font-semibold text-[#941B2B]">
+                    <p v-if="payment.cancelled_at" class="font-semibold text-[#B50000]">
                         Cancelado {{ formatDateTime(payment.cancelled_at) }}<template v-if="payment.canceller"> por {{ payment.canceller.name }}</template>: {{ payment.cancellation_reason }}
                     </p>
                 </div>

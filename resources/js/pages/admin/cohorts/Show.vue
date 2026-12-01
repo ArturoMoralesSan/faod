@@ -60,7 +60,7 @@ defineOptions({
         <AdminCard title="Información general" :icon="Info">
             <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 <DetailItem label="Programa">
-                    <Link :href="admin.academicPrograms.show(cohort.academic_program.id).url" class="text-[#941B2B] hover:underline">
+                    <Link :href="admin.academicPrograms.show(cohort.academic_program.id).url" class="text-[#B50000] hover:underline">
                         {{ cohort.academic_program.name }}
                     </Link>
                 </DetailItem>

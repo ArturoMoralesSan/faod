@@ -45,7 +45,7 @@ const emit = defineEmits<{
             <div class="flex min-w-0 items-start gap-3">
                 <div
                     v-if="icon"
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
                 >
                     <component
                         :is="icon"
@@ -83,7 +83,7 @@ const emit = defineEmits<{
                 <Link
                     v-if="showAction() && actionHref && actionLabel"
                     :href="actionHref"
-                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#941B2B] bg-[#941B2B] px-[23px] py-0 text-[13px] font-semibold text-white transition-[transform,background-color,border-color] duration-[250ms] ease-in-out hover:-translate-y-0.5 hover:border-[#941B2B] hover:bg-white hover:text-[#292D32] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#E8C7CC] focus-visible:outline-offset-2 motion-reduce:transition-none"
+                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#B50000] bg-[#B50000] px-[23px] py-0 text-[13px] font-semibold text-white transition-[transform,background-color,border-color] duration-[250ms] ease-in-out hover:-translate-y-0.5 hover:border-[#B50000] hover:bg-white hover:text-[#292D32] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#EEC7C7] focus-visible:outline-offset-2 motion-reduce:transition-none"
                 >
                     <component
                         :is="actionIcon"
@@ -97,7 +97,7 @@ const emit = defineEmits<{
                 <button
                     v-else-if="showAction() && actionLabel"
                     type="button"
-                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#941B2B] bg-[#941B2B] px-[23px] py-0 text-[13px] font-semibold text-white transition-[transform,background-color,border-color] duration-[250ms] ease-in-out hover:-translate-y-0.5 hover:border-[#941B2B] hover:bg-white hover:text-[#292D32] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#E8C7CC] focus-visible:outline-offset-2 motion-reduce:transition-none"
+                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#B50000] bg-[#B50000] px-[23px] py-0 text-[13px] font-semibold text-white transition-[transform,background-color,border-color] duration-[250ms] ease-in-out hover:-translate-y-0.5 hover:border-[#B50000] hover:bg-white hover:text-[#292D32] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#EEC7C7] focus-visible:outline-offset-2 motion-reduce:transition-none"
                     @click="emit('action')"
                 >
                     <component

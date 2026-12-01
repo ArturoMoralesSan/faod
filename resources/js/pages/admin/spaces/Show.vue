@@ -77,7 +77,7 @@ const USAGE_KINDS: Record<string, { label: string; classes: string }> = {
     sesion: { label: 'Sesión clínica', classes: 'bg-[#EAF1FB] text-[#2457A6]' },
     cita: { label: 'Cita', classes: 'bg-[#E2F3E8] text-[#187744]' },
     actividad: { label: 'Actividad', classes: 'bg-[#F3EDFB] text-[#5B3A9B]' },
-    incidencia: { label: 'Incidencia', classes: 'bg-[#F9ECEE] text-[#941B2B]' },
+    incidencia: { label: 'Incidencia', classes: 'bg-[#FBEBEB] text-[#B50000]' },
 };
 
 const usageCounts = computed(() =>
@@ -198,7 +198,7 @@ defineOptions({
             <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
                 <DetailItem label="Tipo" :value="label(space.type)" />
                 <DetailItem label="Clínica">
-                    <Link v-if="space.clinic" :href="admin.clinics.show(space.clinic.id).url" class="text-sm font-semibold text-[#941B2B] hover:underline">
+                    <Link v-if="space.clinic" :href="admin.clinics.show(space.clinic.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         {{ space.clinic.name }}
                     </Link>
                     <span v-else class="text-sm text-[#858B93]">—</span>
@@ -228,7 +228,7 @@ defineOptions({
                     <div class="flex justify-end border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
                         <Link
                             :href="admin.clinicalSessions.create({ query: { clinic_id: space.clinic_id, space_id: space.id } }).url"
-                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Programar sesión
                         </Link>

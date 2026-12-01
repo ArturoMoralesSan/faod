@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Attachment;
 use App\Models\TeacherProfile;
+use App\Support\StudentScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -29,6 +30,7 @@ class AttachmentController extends Controller
         $modelClass = Attachment::ATTACHABLE_TYPES[$data['attachable_type']];
         $this->authorizeModule($request, $modelClass, ['create', 'edit']);
         $attachable = $modelClass::findOrFail($data['attachable_id']);
+        StudentScope::ensureVisible($attachable, $request->user());
 
         $file = $request->file('file');
         $path = $file->store("attachments/{$data['attachable_type']}/{$attachable->getKey()}", 'local');

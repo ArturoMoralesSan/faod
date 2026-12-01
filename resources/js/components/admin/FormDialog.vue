@@ -41,7 +41,7 @@ const emit = defineEmits<{
         <DialogContent class="max-h-[90vh] overflow-y-auto font-['DM_Sans',sans-serif] sm:max-w-xl">
             <DialogHeader>
                 <DialogTitle
-                    class="font-['Manrope',sans-serif] text-base font-semibold text-[#941B2B]"
+                    class="font-['Manrope',sans-serif] text-base font-semibold text-[#B50000]"
                 >
                     {{ title }}
                 </DialogTitle>

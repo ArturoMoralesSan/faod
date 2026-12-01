@@ -60,7 +60,7 @@ const close = (): void => {
         confirmButtonText: 'Sí, cerrar y ajustar',
         cancelButtonText: 'Cancelar',
         reverseButtons: true,
-        confirmButtonColor: '#941B2B',
+        confirmButtonColor: '#B50000',
         cancelButtonColor: '#737982',
     }).then((result) => {
         if (result.isConfirmed) {
@@ -125,7 +125,7 @@ defineOptions({
                                 <input v-if="isOpen" v-model="line.counted" type="number" step="0.01" min="0" class="form-input ml-auto h-9 w-28 py-1 text-right text-sm" />
                                 <span v-else>{{ line.counted_quantity !== null ? formatQty(line.counted_quantity) : '—' }}</span>
                             </td>
-                            <td :class="['px-4 py-2 text-right font-semibold', (difference(line) ?? 0) < 0 ? 'text-[#941B2B]' : (difference(line) ?? 0) > 0 ? 'text-[#187744]' : 'text-[#858B93]']">
+                            <td :class="['px-4 py-2 text-right font-semibold', (difference(line) ?? 0) < 0 ? 'text-[#B50000]' : (difference(line) ?? 0) > 0 ? 'text-[#187744]' : 'text-[#858B93]']">
                                 {{ difference(line) === null ? '—' : `${difference(line)! > 0 ? '+' : ''}${formatQty(difference(line))}` }}
                             </td>
                         </tr>

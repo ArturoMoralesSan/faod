@@ -133,9 +133,9 @@ defineOptions({
                 <p class="text-xs text-[#737982]">Por cobrar</p>
                 <p class="text-xl font-bold text-[#292D32]">{{ formatMoney(totals.pending) }}</p>
             </div>
-            <div class="rounded-2xl border border-[#E8C7CC] bg-[#F9ECEE] px-5 py-3">
-                <p class="text-xs text-[#941B2B]">Vencido</p>
-                <p class="text-xl font-bold text-[#941B2B]">{{ formatMoney(totals.overdue) }}</p>
+            <div class="rounded-2xl border border-[#EEC7C7] bg-[#FBEBEB] px-5 py-3">
+                <p class="text-xs text-[#B50000]">Vencido</p>
+                <p class="text-xl font-bold text-[#B50000]">{{ formatMoney(totals.overdue) }}</p>
             </div>
             <span class="flex-1" />
             <AdminButton variant="secondary" :icon="Users" @click="bulkOpen = true">Generar cuotas a alumnos</AdminButton>
@@ -179,11 +179,11 @@ defineOptions({
                         <p class="font-semibold text-[#292D32]">{{ c.description }}</p>
                         <p class="text-xs text-[#858B93]">
                             {{ [c.concept?.code, c.academic_period?.name, c.due_date ? `Vence ${formatDate(c.due_date)}` : null].filter(Boolean).join(' · ') }}
-                            <span v-if="c.due_date && c.due_date < today && isOpenCharge(c)" class="font-semibold text-[#941B2B]"> · vencido</span>
+                            <span v-if="c.due_date && c.due_date < today && isOpenCharge(c)" class="font-semibold text-[#B50000]"> · vencido</span>
                         </p>
                     </td>
                     <td class="px-5 py-4 sm:px-6">
-                        <Link v-if="c.payer_info?.url" :href="c.payer_info.url" class="font-semibold text-[#941B2B] hover:underline">{{ c.payer_info.name }}</Link>
+                        <Link v-if="c.payer_info?.url" :href="c.payer_info.url" class="font-semibold text-[#B50000] hover:underline">{{ c.payer_info.name }}</Link>
                         <p v-if="c.payer_info" class="text-xs text-[#858B93]">{{ label(c.payer_info.type) }} · {{ c.payer_info.code }}</p>
                     </td>
                     <td class="px-5 py-4 text-right text-[#525960] sm:px-6">
@@ -197,7 +197,7 @@ defineOptions({
                             <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Descuento" @click="openAction(c, 'discount')">
                                 <BadgePercent class="h-4 w-4" />
                             </button>
-                            <button v-if="!c.paid_amount" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Cancelar" @click="openAction(c, 'cancel')">
+                            <button v-if="!c.paid_amount" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Cancelar" @click="openAction(c, 'cancel')">
                                 <Ban class="h-4 w-4" />
                             </button>
                         </div>

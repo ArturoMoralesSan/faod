@@ -98,9 +98,9 @@ const close = (): void => {
             <span v-if="required" class="text-red-500">*</span>
         </label>
 
-        <div v-if="model && selectedLabel" class="flex items-center justify-between gap-2 rounded-xl border border-[#E8C7CC] bg-[#FDF8F8] px-4 py-2.5">
+        <div v-if="model && selectedLabel" class="flex items-center justify-between gap-2 rounded-xl border border-[#EEC7C7] bg-[#FDF8F8] px-4 py-2.5">
             <span class="truncate text-sm font-semibold text-[#292D32]">{{ selectedLabel }}</span>
-            <button v-if="!disabled" type="button" class="text-[#941B2B]" title="Cambiar" @click="clear">
+            <button v-if="!disabled" type="button" class="text-[#B50000]" title="Cambiar" @click="clear">
                 <X class="h-4 w-4" />
             </button>
         </div>

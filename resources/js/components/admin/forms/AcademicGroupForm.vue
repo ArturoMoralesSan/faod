@@ -145,7 +145,7 @@ const toggleAll = (): void => {
 
             <div class="flex items-center gap-3">
                 <span
-                    class="inline-flex items-center rounded-full bg-[#F9ECEE] px-3 py-1.5 text-sm font-semibold text-[#941B2B]"
+                    class="inline-flex items-center rounded-full bg-[#FBEBEB] px-3 py-1.5 text-sm font-semibold text-[#B50000]"
                     :class="{ 'bg-[#FDF6E7] text-[#8A5A00]': form.capacity && form.student_ids.length > form.capacity }"
                 >
                     {{ form.student_ids.length }}{{ form.capacity ? ` / ${form.capacity}` : '' }} seleccionados
@@ -153,7 +153,7 @@ const toggleAll = (): void => {
 
                 <button
                     type="button"
-                    class="text-sm font-semibold text-[#941B2B] hover:underline"
+                    class="text-sm font-semibold text-[#B50000] hover:underline"
                     @click="toggleAll"
                 >
                     Seleccionar / quitar visibles
@@ -166,7 +166,7 @@ const toggleAll = (): void => {
                 v-for="student in filteredStudents"
                 :key="student.id"
                 class="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E3E5E8] bg-white px-4 py-3 transition hover:border-[#B8BEC6] hover:bg-[#F4F5F6]"
-                :class="{ 'border-[#E8C7CC] bg-[#FDF8F8]': form.student_ids.includes(student.id) }"
+                :class="{ 'border-[#EEC7C7] bg-[#FDF8F8]': form.student_ids.includes(student.id) }"
             >
                 <input
                     type="checkbox"

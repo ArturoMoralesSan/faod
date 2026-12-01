@@ -34,7 +34,7 @@ export function confirmDelete(
         confirmButtonText: 'Sí, eliminar',
         cancelButtonText: 'Cancelar',
         reverseButtons: true,
-        confirmButtonColor: '#941B2B',
+        confirmButtonColor: '#B50000',
         cancelButtonColor: '#737982',
     }).then((result) => {
         if (result.isConfirmed) {

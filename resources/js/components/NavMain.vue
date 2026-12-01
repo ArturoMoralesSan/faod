@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { InertiaLinkProps } from '@inertiajs/vue3';
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     ChevronDown,
@@ -23,8 +24,9 @@ import {
     SidebarMenuSubItem,
     useSidebar,
 } from '@/components/ui/sidebar';
-
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { toUrl } from '@/lib/utils';
+
 import type { NavItem } from '@/types';
 
 const props = defineProps<{
@@ -58,8 +60,10 @@ const searchOpen = ref(false);
 */
 
 const isActiveUrl = (
-    href: string | null | undefined,
+    link: InertiaLinkProps['href'] | null,
 ): boolean => {
+    const href = link ? toUrl(link) : null;
+
     if (!href || href === '#') {
         return false;
     }

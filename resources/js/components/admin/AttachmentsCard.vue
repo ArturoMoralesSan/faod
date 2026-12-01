@@ -97,7 +97,7 @@ const remove = (attachment: Attachment): void => {
                 :key="attachment.id"
                 class="flex items-center gap-3 px-4 py-3"
             >
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F9ECEE] text-[#941B2B]">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FBEBEB] text-[#B50000]">
                     <FileText class="h-4 w-4" />
                 </div>
 
@@ -113,7 +113,7 @@ const remove = (attachment: Attachment): void => {
 
                 <a
                     :href="admin.attachments.download(attachment.id).url"
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#941B2B] transition-colors hover:bg-[#F1F2F4]"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] transition-colors hover:bg-[#F1F2F4]"
                     title="Descargar"
                 >
                     <Download class="h-4 w-4" />
@@ -122,7 +122,7 @@ const remove = (attachment: Attachment): void => {
                 <button
                     v-if="canRemove"
                     type="button"
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#941B2B] transition-colors hover:bg-[#F1F2F4]"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] transition-colors hover:bg-[#F1F2F4]"
                     title="Eliminar"
                     @click="remove(attachment)"
                 >

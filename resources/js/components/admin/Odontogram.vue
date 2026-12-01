@@ -201,14 +201,14 @@ const removeEntry = (id: number): void => {
             <div class="inline-flex rounded-xl border border-[#E3E5E8] bg-white p-1 text-xs font-semibold">
                 <button
                     type="button"
-                    :class="['rounded-lg px-3 py-1.5', !showPrimary ? 'bg-[#941B2B] text-white' : 'text-[#525960]']"
+                    :class="['rounded-lg px-3 py-1.5', !showPrimary ? 'bg-[#B50000] text-white' : 'text-[#525960]']"
                     @click="showPrimary = false"
                 >
                     Permanentes
                 </button>
                 <button
                     type="button"
-                    :class="['rounded-lg px-3 py-1.5', showPrimary ? 'bg-[#941B2B] text-white' : 'text-[#525960]']"
+                    :class="['rounded-lg px-3 py-1.5', showPrimary ? 'bg-[#B50000] text-white' : 'text-[#525960]']"
                     @click="showPrimary = true"
                 >
                     Temporales
@@ -328,7 +328,7 @@ const removeEntry = (id: number): void => {
                         <button
                             v-if="canEdit"
                             type="button"
-                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]"
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]"
                             title="Eliminar registro"
                             @click="removeEntry(entry.id)"
                         >

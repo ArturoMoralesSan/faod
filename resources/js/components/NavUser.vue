@@ -22,7 +22,9 @@ import UserMenuContent from '@/components/UserMenuContent.vue';
 const page = usePage();
 
 const user = computed(() => page.props.auth.user);
-const profile = computed(() => page.props.profile);
+const profile = computed(
+    () => page.props.profile as { avatar: string | null } | null | undefined,
+);
 
 const { isMobile, state } = useSidebar();
 </script>

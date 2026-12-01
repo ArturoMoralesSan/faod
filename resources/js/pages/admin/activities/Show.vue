@@ -210,7 +210,7 @@ defineOptions({
                 <div v-if="activity.evaluation_score !== null || activity.evaluation_notes || activity.results" class="mt-5 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] p-4">
                     <div class="flex flex-wrap items-center gap-3">
                         <p class="text-xs font-semibold uppercase tracking-wide text-[#858B93]">Evaluación y resultados</p>
-                        <span v-if="activity.evaluation_score !== null" class="rounded-full bg-[#941B2B] px-2.5 py-0.5 text-xs font-bold text-white">{{ activity.evaluation_score }} / 10</span>
+                        <span v-if="activity.evaluation_score !== null" class="rounded-full bg-[#B50000] px-2.5 py-0.5 text-xs font-bold text-white">{{ activity.evaluation_score }} / 10</span>
                     </div>
                     <p v-if="activity.evaluation_notes" class="mt-2 whitespace-pre-line text-sm text-[#525960]">{{ activity.evaluation_notes }}</p>
                     <p v-if="activity.results" class="mt-2 whitespace-pre-line text-sm text-[#525960]"><span class="font-semibold text-[#383D43]">Resultados:</span> {{ activity.results }}</p>
@@ -224,14 +224,14 @@ defineOptions({
                             <p class="text-sm font-semibold text-[#292D32]">{{ i.teacher ? fullName(i.teacher.people) : i.name }}</p>
                             <p class="text-xs text-[#858B93]">{{ i.role }}{{ i.teacher ? ' · docente de la facultad' : ' · externo' }}</p>
                         </div>
-                        <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Quitar" @click="removeInstructor(i.id)">
+                        <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Quitar" @click="removeInstructor(i.id)">
                             <Trash2 class="h-4 w-4" />
                         </button>
                     </li>
                 </ul>
                 <p v-else class="text-sm italic text-[#858B93]">Sin ponentes registrados.</p>
                 <template v-if="canEdit" #footer>
-                    <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline" @click="instructorOpen = true">
+                    <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline" @click="instructorOpen = true">
                         <Plus class="h-4 w-4" /> Agregar ponente
                     </button>
                 </template>
@@ -241,7 +241,7 @@ defineOptions({
         <AdminCard title="Participantes" :description="`${active} inscrito(s)`" :icon="Users" :padding="false">
             <div class="flex flex-wrap items-center gap-2 border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
                 <AdminButton v-if="canEdit" :icon="UserPlus" @click="openEnroll">Inscribir</AdminButton>
-                <button v-if="canEdit && (form.participants.length)" type="button" class="text-xs font-semibold text-[#941B2B] hover:underline" @click="markAll('acreditado')">Marcar todos como acreditados</button>
+                <button v-if="canEdit && (form.participants.length)" type="button" class="text-xs font-semibold text-[#B50000] hover:underline" @click="markAll('acreditado')">Marcar todos como acreditados</button>
                 <span class="flex-1" />
                 <AdminButton v-if="canEdit && (activity.issues_certificate && form.participants.length)" variant="secondary" :icon="Award" @click="issue">Emitir constancias</AdminButton>
             </div>
@@ -271,7 +271,7 @@ defineOptions({
                                 </select>
                             </td>
                             <td class="px-4 py-2">
-                                <input v-model="row.attendance" type="number" min="0" max="100" :class="['form-input h-9 w-20 py-1 text-sm', row.attendance !== null && String(row.attendance) !== '' && Number(row.attendance) < activity.min_attendance ? 'text-[#941B2B]' : '']" />
+                                <input v-model="row.attendance" type="number" min="0" max="100" :class="['form-input h-9 w-20 py-1 text-sm', row.attendance !== null && String(row.attendance) !== '' && Number(row.attendance) < activity.min_attendance ? 'text-[#B50000]' : '']" />
                             </td>
                             <td class="px-4 py-2"><input v-model="row.grade" type="number" min="0" max="100" step="0.1" class="form-input h-9 w-20 py-1 text-sm" /></td>
                             <td class="px-4 py-2">
@@ -294,14 +294,14 @@ defineOptions({
                                 <Link
                                     v-if="byId(row.id).certificate_folio"
                                     :href="admin.activities.participants.certificate({ activity: activity.id, participant: row.id }).url"
-                                    class="text-xs font-semibold text-[#941B2B] hover:underline"
+                                    class="text-xs font-semibold text-[#B50000] hover:underline"
                                 >
                                     {{ byId(row.id).certificate_folio }}
                                 </Link>
                                 <span v-else class="text-xs text-[#858B93]">—</span>
                             </td>
                             <td class="px-4 py-2 text-right">
-                                <button v-if="canEdit && (!byId(row.id).certificate_folio)" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Quitar" @click="remove(row.id)">
+                                <button v-if="canEdit && (!byId(row.id).certificate_folio)" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Quitar" @click="remove(row.id)">
                                     <Trash2 class="h-4 w-4" />
                                 </button>
                             </td>
@@ -326,8 +326,8 @@ defineOptions({
 
         <FormDialog v-model:open="enrollOpen" title="Inscribir participante" submit-label="Inscribir" :loading="enrollForm.processing" @submit="submitEnroll">
             <div class="md:col-span-2 inline-flex w-fit rounded-xl border border-[#E3E5E8] p-1 text-xs font-semibold">
-                <button type="button" :class="['rounded-lg px-3 py-1.5', enrollMode === 'registered' ? 'bg-[#941B2B] text-white' : 'text-[#525960]']" @click="enrollMode = 'registered'">Persona registrada</button>
-                <button type="button" :class="['rounded-lg px-3 py-1.5', enrollMode === 'external' ? 'bg-[#941B2B] text-white' : 'text-[#525960]']" @click="enrollMode = 'external'">Externo (nuevo)</button>
+                <button type="button" :class="['rounded-lg px-3 py-1.5', enrollMode === 'registered' ? 'bg-[#B50000] text-white' : 'text-[#525960]']" @click="enrollMode = 'registered'">Persona registrada</button>
+                <button type="button" :class="['rounded-lg px-3 py-1.5', enrollMode === 'external' ? 'bg-[#B50000] text-white' : 'text-[#525960]']" @click="enrollMode = 'external'">Externo (nuevo)</button>
             </div>
 
             <div v-if="enrollMode === 'registered'" class="md:col-span-2">

@@ -41,7 +41,7 @@
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>
         <link rel="manifest" href="/manifest.webmanifest">
-        <meta name="theme-color" content="#941B2B">
+        <meta name="theme-color" content="#B50000">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

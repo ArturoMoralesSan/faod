@@ -199,7 +199,7 @@ const BORDERS: Record<string, string> = {
     programada: 'border-l-[#D9A21B]',
     confirmada: 'border-l-[#187744]',
     atendida: 'border-l-[#2563EB]',
-    no_asistio: 'border-l-[#941B2B]',
+    no_asistio: 'border-l-[#B50000]',
     cancelada: 'border-l-[#B5BAC1]',
     reprogramada: 'border-l-[#B5BAC1]',
 };
@@ -335,16 +335,16 @@ defineOptions({
         <div class="flex flex-col gap-3 rounded-2xl border border-[#E3E5E8] bg-white p-4">
             <div class="flex flex-wrap items-center gap-3">
                 <div class="inline-flex rounded-xl border border-[#E3E5E8] p-1 text-xs font-semibold">
-                    <button type="button" :class="['inline-flex items-center gap-1 rounded-lg px-3 py-1.5', view === 'day' ? 'bg-[#941B2B] text-white' : 'text-[#525960]']" @click="visit({ view: 'day' })">
+                    <button type="button" :class="['inline-flex items-center gap-1 rounded-lg px-3 py-1.5', view === 'day' ? 'bg-[#B50000] text-white' : 'text-[#525960]']" @click="visit({ view: 'day' })">
                         <CalendarSearch class="h-3.5 w-3.5" /> Día
                     </button>
-                    <button type="button" :class="['inline-flex items-center gap-1 rounded-lg px-3 py-1.5', view === 'week' ? 'bg-[#941B2B] text-white' : 'text-[#525960]']" @click="visit({ view: 'week' })">
+                    <button type="button" :class="['inline-flex items-center gap-1 rounded-lg px-3 py-1.5', view === 'week' ? 'bg-[#B50000] text-white' : 'text-[#525960]']" @click="visit({ view: 'week' })">
                         <CalendarRange class="h-3.5 w-3.5" /> Semana
                     </button>
-                    <button type="button" :class="['inline-flex items-center gap-1 rounded-lg px-3 py-1.5', view === 'month' ? 'bg-[#941B2B] text-white' : 'text-[#525960]']" @click="visit({ view: 'month' })">
+                    <button type="button" :class="['inline-flex items-center gap-1 rounded-lg px-3 py-1.5', view === 'month' ? 'bg-[#B50000] text-white' : 'text-[#525960]']" @click="visit({ view: 'month' })">
                         <CalendarDays class="h-3.5 w-3.5" /> Mes
                     </button>
-                    <button type="button" :class="['inline-flex items-center gap-1 rounded-lg px-3 py-1.5', view === 'list' ? 'bg-[#941B2B] text-white' : 'text-[#525960]']" @click="visit({ view: 'list' })">
+                    <button type="button" :class="['inline-flex items-center gap-1 rounded-lg px-3 py-1.5', view === 'list' ? 'bg-[#B50000] text-white' : 'text-[#525960]']" @click="visit({ view: 'list' })">
                         <List class="h-3.5 w-3.5" /> Lista
                     </button>
                 </div>
@@ -412,7 +412,7 @@ defineOptions({
             <template v-if="can.create && date >= today" #footer>
                 <Link
                     :href="admin.appointments.create({ query: { date, clinic_id: filters.clinic_id || undefined, space_id: filters.space_id || undefined } }).url"
-                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                 >
                     <Plus class="h-4 w-4" /> Agendar en este día
                 </Link>
@@ -435,7 +435,7 @@ defineOptions({
                         @click="visit({ view: 'day', date: cell.iso })"
                     >
                         <span class="flex items-center justify-between">
-                            <span :class="['inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold', cell.iso === today ? 'bg-[#941B2B] text-white' : cell.inMonth ? 'text-[#292D32]' : '']">{{ cell.day }}</span>
+                            <span :class="['inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold', cell.iso === today ? 'bg-[#B50000] text-white' : cell.inMonth ? 'text-[#292D32]' : '']">{{ cell.day }}</span>
                             <span v-if="activeCount(cell.items)" class="text-[10px] font-semibold text-[#858B93]">{{ activeCount(cell.items) }}</span>
                         </span>
                         <span
@@ -445,7 +445,7 @@ defineOptions({
                         >
                             {{ formatTime(a.start_time) }} {{ fullName(a.patient.people) }}
                         </span>
-                        <span v-if="cell.items.length > 3" class="text-[11px] font-semibold text-[#941B2B]">+{{ cell.items.length - 3 }} más</span>
+                        <span v-if="cell.items.length > 3" class="text-[11px] font-semibold text-[#B50000]">+{{ cell.items.length - 3 }} más</span>
                     </button>
                 </div>
             </div>
@@ -455,7 +455,7 @@ defineOptions({
         <div v-else-if="view === 'week'" class="overflow-x-auto">
             <div class="grid min-w-[900px] gap-3" :style="{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }">
                 <div v-for="day in days" :key="day.iso" class="flex flex-col gap-2">
-                    <div :class="['rounded-xl border px-3 py-2 text-center', day.iso === today ? 'border-[#941B2B] bg-[#F9ECEE]' : 'border-[#E3E5E8] bg-white']">
+                    <div :class="['rounded-xl border px-3 py-2 text-center', day.iso === today ? 'border-[#B50000] bg-[#FBEBEB]' : 'border-[#E3E5E8] bg-white']">
                         <p class="text-xs font-semibold uppercase text-[#858B93]">{{ day.name }}</p>
                         <p class="text-lg font-bold text-[#292D32]">{{ day.day }}</p>
                         <p class="text-[11px] text-[#858B93]">{{ day.items.length }} cita(s)</p>
@@ -526,7 +526,7 @@ defineOptions({
         <Dialog v-model:open="detailOpen">
             <DialogContent v-if="selected" class="max-h-[90vh] overflow-y-auto font-['DM_Sans',sans-serif] sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle class="font-['Manrope',sans-serif] text-base font-semibold text-[#941B2B]">
+                    <DialogTitle class="font-['Manrope',sans-serif] text-base font-semibold text-[#B50000]">
                         {{ fullName(selected.patient.people) }}
                     </DialogTitle>
                 </DialogHeader>
@@ -544,7 +544,7 @@ defineOptions({
                     <DetailItem label="Recordatorio" :value="selected.reminder_sent_at ? formatDateTime(selected.reminder_sent_at) : 'No enviado'" />
                 </dl>
                 <p v-if="selected.reason" class="text-sm text-[#383D43]"><span class="font-semibold">Motivo:</span> {{ selected.reason }}</p>
-                <p v-if="selected.cancellation_reason" class="text-sm text-[#941B2B]"><span class="font-semibold">Cancelación:</span> {{ selected.cancellation_reason }}</p>
+                <p v-if="selected.cancellation_reason" class="text-sm text-[#B50000]"><span class="font-semibold">Cancelación:</span> {{ selected.cancellation_reason }}</p>
                 <p v-if="selected.notes" class="whitespace-pre-line text-sm text-[#525960]">{{ selected.notes }}</p>
 
                 <div class="flex flex-wrap gap-2 border-t border-[#E3E5E8] pt-4">
@@ -561,7 +561,7 @@ defineOptions({
                 </div>
 
                 <div class="flex flex-wrap gap-4 text-sm">
-                    <Link :href="admin.patients.show(selected.patient.id).url" class="inline-flex items-center gap-1.5 font-semibold text-[#941B2B] hover:underline">
+                    <Link :href="admin.patients.show(selected.patient.id).url" class="inline-flex items-center gap-1.5 font-semibold text-[#B50000] hover:underline">
                         <Contact class="h-4 w-4" /> Ver expediente
                     </Link>
                     <a v-if="selected.patient.people.phone" :href="`tel:${selected.patient.people.phone}`" class="inline-flex items-center gap-1.5 font-semibold text-[#525960] hover:underline">
@@ -570,7 +570,7 @@ defineOptions({
                     <Link v-if="can.edit && isOpen(selected)" :href="admin.appointments.edit(selected.id).url" class="inline-flex items-center gap-1.5 font-semibold text-[#525960] hover:underline">
                         <Pencil class="h-4 w-4" /> Editar
                     </Link>
-                    <button v-if="can.delete" type="button" class="inline-flex items-center gap-1.5 font-semibold text-[#941B2B] hover:underline" @click="destroy">
+                    <button v-if="can.delete" type="button" class="inline-flex items-center gap-1.5 font-semibold text-[#B50000] hover:underline" @click="destroy">
                         <Trash2 class="h-4 w-4" /> Eliminar
                     </button>
                 </div>

@@ -3,7 +3,7 @@
     /** @var array<int, \App\Reports\Column> $columns */
     $tones = [
         'positive' => ['#187744', '#E2F3E8'],
-        'negative' => ['#941B2B', '#F9ECEE'],
+        'negative' => ['#B50000', '#FBEBEB'],
         'warning' => ['#8A5A00', '#FDF6E7'],
         'neutral' => ['#525960', '#F1F2F4'],
     ];
@@ -18,11 +18,11 @@
         * { box-sizing: border-box; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.5px; color: #292D32; margin: 0; }
 
-        .header { width: 100%; border-bottom: 2px solid #941B2B; padding-bottom: 10px; margin-bottom: 12px; }
+        .header { width: 100%; border-bottom: 2px solid #B50000; padding-bottom: 10px; margin-bottom: 12px; }
         .header td { vertical-align: top; }
-        .mark { width: 38px; height: 38px; background: #941B2B; border-radius: 8px; }
+        .mark { width: 38px; height: 38px; background: #B50000; border-radius: 8px; }
         .mark td { color: #fff; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; height: 38px; }
-        .university { font-size: 7.5px; letter-spacing: 1.2px; text-transform: uppercase; color: #941B2B; font-weight: bold; }
+        .university { font-size: 7.5px; letter-spacing: 1.2px; text-transform: uppercase; color: #B50000; font-weight: bold; }
         .institution { font-size: 10px; font-weight: bold; margin-top: 1px; }
         .title { font-size: 17px; font-weight: bold; margin-top: 5px; color: #1F2226; }
         .description { color: #737982; margin-top: 2px; }
@@ -39,14 +39,14 @@
 
         table.data { width: 100%; border-collapse: collapse; }
         table.data thead { display: table-header-group; }
-        table.data th { background: #941B2B; color: #fff; font-size: 7.5px; text-transform: uppercase; letter-spacing: .4px; text-align: left; padding: 6px 5px; font-weight: bold; }
+        table.data th { background: #B50000; color: #fff; font-size: 7.5px; text-transform: uppercase; letter-spacing: .4px; text-align: left; padding: 6px 5px; font-weight: bold; }
         table.data td { padding: 5px; border-bottom: 1px solid #ECEDEF; vertical-align: top; }
         table.data tbody tr:nth-child(even) td { background: #FAFAFB; }
         table.data tr { page-break-inside: avoid; }
         .num { text-align: right; white-space: nowrap; }
         .muted { color: #737982; }
         .pill { display: inline-block; border-radius: 8px; padding: 1px 6px; font-size: 7.5px; font-weight: bold; white-space: nowrap; }
-        .neg { color: #941B2B; }
+        .neg { color: #B50000; }
         .excluded { color: #A3A8AF; text-decoration: line-through; }
         tfoot td { border-top: 1.5px solid #292D32; font-weight: bold; padding: 6px 5px; background: #F7F8FA; }
 

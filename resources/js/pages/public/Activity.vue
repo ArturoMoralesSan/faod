@@ -53,8 +53,8 @@ const FACTS = computed(() =>
         <div class="mt-6 flex flex-wrap gap-2">
             <span class="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold">{{ label(activity.modality) }}</span>
             <span v-if="isPast" class="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold">Realizada</span>
-            <span v-else-if="full" class="rounded-full bg-[#F2C14E] px-3 py-1 text-xs font-bold text-[#3D0912]">Cupo lleno</span>
-            <span v-else class="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#941B2B]">Inscripciones abiertas</span>
+            <span v-else-if="full" class="rounded-full bg-[#F2C14E] px-3 py-1 text-xs font-bold text-[#4A0000]">Cupo lleno</span>
+            <span v-else class="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#B50000]">Inscripciones abiertas</span>
         </div>
     </PageHero>
 
@@ -74,14 +74,14 @@ const FACTS = computed(() =>
                 <h2 class="font-['Manrope',sans-serif] text-2xl font-extrabold text-[#1F2226]">Ponentes</h2>
                 <ul class="mt-5 grid gap-3 sm:grid-cols-2">
                     <li v-for="(person, index) in activity.instructors" :key="index" class="flex items-center gap-3 rounded-2xl border border-[#E3E5E8] bg-white p-4">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#F9ECEE] text-[#941B2B]"><Mic class="size-5" /></span>
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FBEBEB] text-[#B50000]"><Mic class="size-5" /></span>
                         <span>
                             <span class="block font-semibold text-[#292D32]">{{ person.name }}</span>
                             <span class="block text-xs text-[#858B93]">{{ person.role }} · {{ person.internal ? 'docente de la facultad' : 'invitado' }}</span>
                         </span>
                     </li>
                     <li v-if="activity.coordinator" class="flex items-center gap-3 rounded-2xl border border-[#E3E5E8] bg-white p-4">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#F9ECEE] text-[#941B2B]"><Users class="size-5" /></span>
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FBEBEB] text-[#B50000]"><Users class="size-5" /></span>
                         <span>
                             <span class="block font-semibold text-[#292D32]">{{ activity.coordinator }}</span>
                             <span class="block text-xs text-[#858B93]">Coordinación</span>
@@ -106,7 +106,7 @@ const FACTS = computed(() =>
         <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
             <dl class="divide-y divide-[#F1F2F4] rounded-2xl border border-[#E3E5E8] bg-white">
                 <div v-for="fact in FACTS" :key="fact.label" class="flex gap-3 px-5 py-4">
-                    <component :is="fact.icon" class="mt-0.5 size-5 shrink-0 text-[#941B2B]" />
+                    <component :is="fact.icon" class="mt-0.5 size-5 shrink-0 text-[#B50000]" />
                     <div>
                         <dt class="text-[11px] font-semibold uppercase tracking-wide text-[#858B93]">{{ fact.label }}</dt>
                         <dd class="text-sm font-semibold text-[#292D32]">{{ fact.value }}</dd>
@@ -114,14 +114,14 @@ const FACTS = computed(() =>
                 </div>
             </dl>
 
-            <div v-if="!isPast" class="rounded-2xl bg-[#941B2B] p-6 text-white">
+            <div v-if="!isPast" class="rounded-2xl bg-[#B50000] p-6 text-white">
                 <p class="font-['Manrope',sans-serif] text-lg font-bold">{{ full ? 'Lista de espera' : '¿Cómo me inscribo?' }}</p>
                 <p class="mt-2 text-sm leading-6 text-white/80">
                     {{ full ? 'El cupo está lleno, pero puedes pedir que te avisemos si se libera un lugar.' : 'Comunícate con la facultad para registrarte. El pago se realiza en caja y recibes tu recibo con folio.' }}
                 </p>
                 <a
                     :href="`mailto:${INSTITUTION.email}?subject=${encodeURIComponent(`Inscripción: ${activity.title}`)}`"
-                    class="mt-5 flex h-11 items-center justify-center gap-2 rounded-full bg-white text-sm font-bold text-[#941B2B] hover:bg-[#F1F2F4]"
+                    class="mt-5 flex h-11 items-center justify-center gap-2 rounded-full bg-white text-sm font-bold text-[#B50000] hover:bg-[#F1F2F4]"
                 >
                     <Mail class="size-4" /> Escribir a la facultad
                 </a>

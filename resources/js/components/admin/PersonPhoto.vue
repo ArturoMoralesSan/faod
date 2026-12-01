@@ -67,22 +67,22 @@ const remove = (): void => {
 <template>
     <div class="flex flex-col items-center gap-2">
         <div
-            class="relative overflow-hidden rounded-2xl border border-[#E3E5E8] bg-[#F9ECEE]"
+            class="relative overflow-hidden rounded-2xl border border-[#E3E5E8] bg-[#FBEBEB]"
             :class="size === 'lg' ? 'h-36 w-28' : 'h-20 w-16'"
         >
             <img v-if="src" :src="src" :alt="`Fotografía de ${name}`" class="h-full w-full object-cover" />
-            <span v-else class="flex h-full w-full items-center justify-center font-['Manrope',sans-serif] font-bold text-[#941B2B]" :class="size === 'lg' ? 'text-3xl' : 'text-lg'">
+            <span v-else class="flex h-full w-full items-center justify-center font-['Manrope',sans-serif] font-bold text-[#B50000]" :class="size === 'lg' ? 'text-3xl' : 'text-lg'">
                 {{ initials }}
             </span>
             <span v-if="uploading" class="absolute inset-0 flex items-center justify-center bg-white/70">
-                <LoaderCircle class="h-6 w-6 animate-spin text-[#941B2B]" />
+                <LoaderCircle class="h-6 w-6 animate-spin text-[#B50000]" />
             </span>
         </div>
 
         <div v-if="editable" class="flex items-center gap-1">
             <button
                 type="button"
-                class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#941B2B] hover:bg-[#F1F2F4]"
+                class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#B50000] hover:bg-[#F1F2F4]"
                 :disabled="uploading"
                 @click="input?.click()"
             >
@@ -93,6 +93,6 @@ const remove = (): void => {
             </button>
             <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="upload" />
         </div>
-        <p v-if="error" class="max-w-[10rem] text-center text-xs text-[#941B2B]">{{ error }}</p>
+        <p v-if="error" class="max-w-[10rem] text-center text-xs text-[#B50000]">{{ error }}</p>
     </div>
 </template>

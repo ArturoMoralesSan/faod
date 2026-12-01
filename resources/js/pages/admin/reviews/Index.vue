@@ -51,7 +51,7 @@ const openReview = (item: Item): void => {
 
 const tabClass = (active: boolean) => [
     'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
-    active ? 'bg-[#941B2B] text-white' : 'text-[#525960] hover:bg-[#F1F2F4]',
+    active ? 'bg-[#B50000] text-white' : 'text-[#525960] hover:bg-[#F1F2F4]',
 ];
 
 defineOptions({
@@ -90,7 +90,7 @@ defineOptions({
             <ul v-if="items.length" class="divide-y divide-[#E3E5E8]">
                 <li v-for="item in items" :key="`${item.type}-${item.id}`" class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
                     <div class="min-w-0">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-[#941B2B]">{{ TYPE_LABELS[item.type] ?? item.type }}</p>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-[#B50000]">{{ TYPE_LABELS[item.type] ?? item.type }}</p>
                         <p class="text-sm font-semibold text-[#292D32]">{{ item.title }}</p>
                         <p class="text-xs text-[#858B93]">
                             {{ [item.record_number && item.patient ? `${item.record_number} · ${item.patient}` : item.patient, item.student ? `Alumno: ${item.student}` : null, item.teacher ? `Asignado a: ${item.teacher}` : 'Sin docente asignado', formatDateTime(item.updated_at)].filter(Boolean).join(' · ') }}

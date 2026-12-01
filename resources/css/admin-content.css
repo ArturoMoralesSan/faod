@@ -25,11 +25,11 @@
 
     --ujed-content-radius: 12px;
 
-    --ujed-red: #941B2B;
-    --ujed-red-dark: #721421;
-    --ujed-red-hover: #831827;
-    --ujed-red-light: #F9ECEE;
-    --ujed-red-border: #E8C7CC;
+    --ujed-red: #B50000;
+    --ujed-red-dark: #910000;
+    --ujed-red-hover: #A30000;
+    --ujed-red-light: #FBEBEB;
+    --ujed-red-border: #EEC7C7;
 
     --ujed-gray: #5F646C;
     --ujed-gray-dark: #34383D;
@@ -188,7 +188,7 @@ main.mx-auto.flex.h-full.w-full.max-w-7xl textarea::placeholder {
 main.mx-auto.flex.h-full.w-full.max-w-7xl input:hover:not(:focus):not(:disabled),
 main.mx-auto.flex.h-full.w-full.max-w-7xl select:hover:not(:focus):not(:disabled),
 main.mx-auto.flex.h-full.w-full.max-w-7xl textarea:hover:not(:focus):not(:disabled) {
-    border-color: #C99AA2;
+    border-color: #CC9C9C;
 }
 
 /* Foco */
@@ -201,7 +201,7 @@ main.mx-auto.flex.h-full.w-full.max-w-7xl select:focus,
 main.mx-auto.flex.h-full.w-full.max-w-7xl textarea:focus {
     border-color: var(--ujed-red);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(148, 27, 43, 0.10);
+    box-shadow: 0 0 0 3px rgba(181, 0, 0, 0.10);
     background-color: #FFFFFF;
 }
 

@@ -7,16 +7,16 @@ import { toUrl } from '@/lib/utils';
 export type UseCurrentUrlReturn = {
     currentUrl: DeepReadonly<ComputedRef<string>>;
     isCurrentUrl: (
-        urlToCheck: NonNullable<InertiaLinkProps['href']>,
+        urlToCheck: InertiaLinkProps['href'],
         currentUrl?: string,
         startsWith?: boolean,
     ) => boolean;
     isCurrentOrParentUrl: (
-        urlToCheck: NonNullable<InertiaLinkProps['href']>,
+        urlToCheck: InertiaLinkProps['href'],
         currentUrl?: string,
     ) => boolean;
     whenCurrentUrl: <T, F = null>(
-        urlToCheck: NonNullable<InertiaLinkProps['href']>,
+        urlToCheck: InertiaLinkProps['href'],
         ifTrue: T,
         ifFalse?: F,
     ) => T | F;
@@ -35,10 +35,15 @@ const currentUrlReactive = computed(
 
 export function useCurrentUrl(): UseCurrentUrlReturn {
     function isCurrentUrl(
-        urlToCheck: NonNullable<InertiaLinkProps['href']>,
+        urlToCheck: InertiaLinkProps['href'],
         currentUrl?: string,
         startsWith: boolean = false,
     ) {
+        // Elementos de menú sin enlace (solo agrupan) nunca están activos.
+        if (!urlToCheck) {
+            return false;
+        }
+
         const urlToCompare = currentUrl ?? currentUrlReactive.value;
         const urlString = toUrl(urlToCheck);
 
@@ -59,14 +64,14 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
     }
 
     function isCurrentOrParentUrl(
-        urlToCheck: NonNullable<InertiaLinkProps['href']>,
+        urlToCheck: InertiaLinkProps['href'],
         currentUrl?: string,
     ) {
         return isCurrentUrl(urlToCheck, currentUrl, true);
     }
 
     function whenCurrentUrl(
-        urlToCheck: NonNullable<InertiaLinkProps['href']>,
+        urlToCheck: InertiaLinkProps['href'],
         ifTrue: any,
         ifFalse: any = null,
     ) {

@@ -121,13 +121,13 @@ const numeric = (column: ColumnDefinition) => ['money', 'number', 'percent'].inc
 
 const toneClasses: Record<string, string> = {
     positive: 'text-[#187744]',
-    negative: 'text-[#941B2B]',
+    negative: 'text-[#B50000]',
     warning: 'text-[#8A5A00]',
 };
 
 const toneBar: Record<string, string> = {
     positive: 'bg-[#187744]',
-    negative: 'bg-[#941B2B]',
+    negative: 'bg-[#B50000]',
     warning: 'bg-[#D99A1E]',
 };
 
@@ -167,7 +167,7 @@ defineOptions({
                     :href="pdfUrl"
                     target="_blank"
                     rel="noopener"
-                    class="inline-flex h-11 items-center gap-2 rounded-full border border-[#941B2B] bg-[#941B2B] px-5 text-[13px] font-semibold text-white transition-colors hover:border-[#941B2B] hover:bg-white hover:text-[#292D32]"
+                    class="inline-flex h-11 items-center gap-2 rounded-full border border-[#B50000] bg-[#B50000] px-5 text-[13px] font-semibold text-white transition-colors hover:border-[#B50000] hover:bg-white hover:text-[#292D32]"
                 >
                     <FileDown class="h-4 w-4" /> PDF
                 </a>
@@ -179,14 +179,14 @@ defineOptions({
             <div v-if="period" class="mb-4 flex flex-col gap-3 border-b border-[#E3E5E8] pb-4 xl:flex-row xl:items-center xl:justify-between">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#525960]">
-                        <CalendarRange class="h-4 w-4 text-[#941B2B]" /> {{ period.label }}
+                        <CalendarRange class="h-4 w-4 text-[#B50000]" /> {{ period.label }}
                     </span>
                     <button
                         v-for="preset in PERIOD_PRESETS"
                         :key="preset.key"
                         type="button"
                         class="rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
-                        :class="activePreset === preset.key ? 'border-[#941B2B] bg-[#941B2B] text-white' : 'border-[#E3E5E8] bg-white text-[#525960] hover:border-[#B8BEC6] hover:text-[#292D32]'"
+                        :class="activePreset === preset.key ? 'border-[#B50000] bg-[#B50000] text-white' : 'border-[#E3E5E8] bg-white text-[#525960] hover:border-[#B8BEC6] hover:text-[#292D32]'"
                         :aria-pressed="activePreset === preset.key"
                         @click="applyPreset(preset.key)"
                     >
@@ -220,7 +220,7 @@ defineOptions({
                 <button
                     v-if="searchFilter"
                     type="submit"
-                    class="inline-flex h-[42px] items-center gap-2 rounded-full border border-[#941B2B] bg-[#941B2B] px-5 text-[13px] font-semibold text-white hover:bg-white hover:text-[#292D32] hover:ring-1 hover:ring-inset hover:ring-[#941B2B]"
+                    class="inline-flex h-[42px] items-center gap-2 rounded-full border border-[#B50000] bg-[#B50000] px-5 text-[13px] font-semibold text-white hover:bg-white hover:text-[#292D32] hover:ring-1 hover:ring-inset hover:ring-[#B50000]"
                 >
                     <Search class="h-4 w-4" /> Buscar
                 </button>
@@ -228,13 +228,13 @@ defineOptions({
                 <button
                     v-if="hasFilters"
                     type="button"
-                    class="inline-flex h-[42px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#941B2B] hover:bg-[#F1F2F4]"
+                    class="inline-flex h-[42px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#B50000] hover:bg-[#F1F2F4]"
                     @click="clearFilters"
                 >
                     <FilterX class="h-4 w-4" /> Limpiar filtros
                 </button>
 
-                <LoaderCircle v-if="processing" class="h-5 w-5 animate-spin text-[#941B2B]" aria-label="Actualizando" />
+                <LoaderCircle v-if="processing" class="h-5 w-5 animate-spin text-[#B50000]" aria-label="Actualizando" />
             </form>
         </section>
 
@@ -272,7 +272,7 @@ defineOptions({
                         class="px-4 py-3"
                         :class="[
                             numeric(column) ? 'whitespace-nowrap text-right tabular-nums' : '',
-                            row.raw[column.key] === 'negative' ? 'text-[#941B2B]' : 'text-[#383D43]',
+                            row.raw[column.key] === 'negative' ? 'text-[#B50000]' : 'text-[#383D43]',
                             column.type === 'date' || column.type === 'datetime' ? 'whitespace-nowrap' : '',
                             column.total && row.excluded ? 'text-[#A3A8AF] line-through' : '',
                         ]"

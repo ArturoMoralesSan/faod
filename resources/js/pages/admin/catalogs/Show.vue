@@ -150,7 +150,7 @@ defineOptions({
 
                                 <button
                                     type="button"
-                                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#941B2B] transition-colors hover:bg-[#F1F2F4]"
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] transition-colors hover:bg-[#F1F2F4]"
                                     title="Eliminar"
                                     @click="destroy(item)"
                                 >

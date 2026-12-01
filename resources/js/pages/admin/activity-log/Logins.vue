@@ -45,7 +45,7 @@ const { filters, hasFilters, submit, clear } = useIndexFilters(
 const EVENTS: Record<string, { label: string; classes: string }> = {
     login: { label: 'Inició sesión', classes: 'bg-[#E8F5EE] text-[#1F7A4D]' },
     logout: { label: 'Cerró sesión', classes: 'bg-[#F1F2F4] text-[#525960]' },
-    failed: { label: 'Intento fallido', classes: 'bg-[#F9ECEE] text-[#941B2B]' },
+    failed: { label: 'Intento fallido', classes: 'bg-[#FBEBEB] text-[#B50000]' },
 };
 
 const eventOptions = props.events.map((value) => ({ value, label: EVENTS[value]?.label ?? value }));
@@ -82,7 +82,7 @@ defineOptions({
 
         <div class="flex flex-wrap items-center justify-between gap-3">
             <ActivityLogTabs active="logins" />
-            <p v-if="failedToday" class="inline-flex items-center gap-1.5 rounded-full bg-[#F9ECEE] px-3 py-1.5 text-xs font-semibold text-[#941B2B]">
+            <p v-if="failedToday" class="inline-flex items-center gap-1.5 rounded-full bg-[#FBEBEB] px-3 py-1.5 text-xs font-semibold text-[#B50000]">
                 <ShieldAlert class="h-4 w-4" /> {{ failedToday }} intento(s) fallido(s) hoy
             </p>
         </div>

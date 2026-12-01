@@ -6,13 +6,9 @@ import {
     usePage,
 } from '@inertiajs/vue3';
 import {
-    ArrowLeft,
     Award,
-    CalendarDays,
     Check,
     CircleUserRound,
-    Globe,
-    Heart,
     Image,
     Mail,
     MapPin,
@@ -32,7 +28,6 @@ import {
 
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 
-import ActiveSwitch from '@/components/admin/ActiveSwitch.vue';
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
@@ -102,7 +97,7 @@ interface Gamification {
 const page = usePage();
 
 const user = computed(
-    () => page.props.auth.user as User,
+    () => page.props.auth.user as unknown as User,
 );
 
 const profile = computed(
@@ -435,9 +430,6 @@ const handleAvatarChange = (event: Event): void => {
 
         <Form
             v-bind="ProfileController.update.form()"
-            :options="{
-                forceFormData: true,
-            }"
             enctype="multipart/form-data"
             class="flex flex-col gap-5"
             v-slot="{ errors, processing }"

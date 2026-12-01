@@ -417,7 +417,7 @@ defineOptions({
                             :class="[
                                 'rounded-full border px-3 py-1.5 text-xs font-semibold transition',
                                 areasForm.specialty_ids.includes(specialty.id)
-                                    ? 'border-[#941B2B] bg-[#941B2B] text-white'
+                                    ? 'border-[#B50000] bg-[#B50000] text-white'
                                     : 'border-[#E3E5E8] bg-white text-[#383D43] hover:border-[#B8BEC6]',
                             ]"
                                                         :disabled="!canEdit"
@@ -436,7 +436,7 @@ defineOptions({
                             :class="[
                                 'rounded-full border px-3 py-1.5 text-xs font-semibold transition',
                                 areasForm.knowledge_area_ids.includes(area.id)
-                                    ? 'border-[#941B2B] bg-[#941B2B] text-white'
+                                    ? 'border-[#B50000] bg-[#B50000] text-white'
                                     : 'border-[#E3E5E8] bg-white text-[#383D43] hover:border-[#B8BEC6]',
                             ]"
                                                         :disabled="!canEdit"
@@ -444,7 +444,7 @@ defineOptions({
                         >
                             {{ area.name }}
                         </button>
-                        <Link v-if="!knowledgeAreas.length" :href="admin.knowledgeAreas.index().url" class="text-xs text-[#941B2B] hover:underline">
+                        <Link v-if="!knowledgeAreas.length" :href="admin.knowledgeAreas.index().url" class="text-xs text-[#B50000] hover:underline">
                             Registrar áreas de conocimiento
                         </Link>
                     </div>

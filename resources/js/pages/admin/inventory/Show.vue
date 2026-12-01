@@ -173,7 +173,7 @@ defineOptions({
 
         <div class="grid gap-5 xl:grid-cols-3">
             <AdminCard title="Existencia" :icon="Info">
-                <p :class="['text-3xl font-bold', item.minimum_stock > 0 && stock < item.minimum_stock ? 'text-[#941B2B]' : 'text-[#292D32]']">
+                <p :class="['text-3xl font-bold', item.minimum_stock > 0 && stock < item.minimum_stock ? 'text-[#B50000]' : 'text-[#292D32]']">
                     {{ formatQty(stock) }} <span class="text-base font-semibold text-[#737982]">{{ item.unit }}</span>
                 </p>
                 <p class="text-xs text-[#858B93]">Mínimo: {{ formatQty(item.minimum_stock) }} {{ item.unit }}</p>
@@ -208,7 +208,7 @@ defineOptions({
                             <td class="px-4 py-3 text-[#525960]">{{ lot.warehouse.name }}</td>
                             <td class="px-4 py-3 text-[#525960]">{{ lot.lot_number ?? '—' }}<p v-if="lot.supplier" class="text-xs text-[#858B93]">{{ lot.supplier.name }}</p></td>
                             <td class="px-4 py-3">
-                                <span v-if="lot.expires_at" :class="lotState(lot) === 'caducado' ? 'font-semibold text-[#941B2B]' : lotState(lot) === 'por_caducar' ? 'font-semibold text-[#A64B00]' : 'text-[#525960]'">
+                                <span v-if="lot.expires_at" :class="lotState(lot) === 'caducado' ? 'font-semibold text-[#B50000]' : lotState(lot) === 'por_caducar' ? 'font-semibold text-[#A64B00]' : 'text-[#525960]'">
                                     {{ formatDate(lot.expires_at) }}{{ lotState(lot) === 'caducado' ? ' (caducado)' : '' }}
                                 </span>
                                 <span v-else class="text-[#858B93]">—</span>
@@ -226,7 +226,7 @@ defineOptions({
             <MovementTable v-if="movements.length" :movements="movements" :unit="item.unit" />
             <p v-else class="px-5 py-4 text-sm italic text-[#858B93]">Sin movimientos.</p>
             <template #footer>
-                <Link :href="admin.inventory.movements.index({ query: { inventory_item_id: item.id } }).url" class="text-sm font-semibold text-[#941B2B] hover:underline">
+                <Link :href="admin.inventory.movements.index({ query: { inventory_item_id: item.id } }).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                     Ver kárdex completo
                 </Link>
             </template>
@@ -254,7 +254,7 @@ defineOptions({
                         :key="type"
                         type="button"
                         class="flex-1 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors"
-                        :class="operation === type ? 'border-[#941B2B] bg-[#F9ECEE] text-[#941B2B]' : 'border-[#E3E5E8] text-[#525960] hover:border-[#B8BEC6]'"
+                        :class="operation === type ? 'border-[#B50000] bg-[#FBEBEB] text-[#B50000]' : 'border-[#E3E5E8] text-[#525960] hover:border-[#B8BEC6]'"
                         @click="operation = type; form.operation = type"
                     >
                         {{ type === 'merma' ? 'Merma o pérdida' : 'Producto dañado' }}

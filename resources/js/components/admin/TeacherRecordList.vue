@@ -51,7 +51,7 @@ const emit = defineEmits<{
 
                     <button
                         type="button"
-                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]"
                         title="Eliminar"
                         @click="emit('remove', item.id)"
                     >

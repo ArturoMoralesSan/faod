@@ -81,7 +81,7 @@ defineOptions({
             <ul v-if="concepts.length" class="divide-y divide-[#E3E5E8]">
                 <li v-for="c in concepts" :key="c.id" class="flex items-center justify-between gap-3 px-5 py-3 sm:px-6">
                     <div>
-                        <p class="text-sm font-semibold text-[#292D32]"><span class="text-[#941B2B]">{{ c.code }}</span> · {{ c.name }}</p>
+                        <p class="text-sm font-semibold text-[#292D32]"><span class="text-[#B50000]">{{ c.code }}</span> · {{ c.name }}</p>
                         <p class="text-xs text-[#858B93]">{{ label(c.category) }} · {{ c.amount !== null ? formatMoney(c.amount) : 'Monto variable' }} · {{ c.charges_count }} adeudo(s)</p>
                     </div>
                     <div class="flex items-center gap-1">
@@ -89,7 +89,7 @@ defineOptions({
                         <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(c)">
                             <Pencil class="h-4 w-4" />
                         </button>
-                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(c)">
+                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(c)">
                             <Trash2 class="h-4 w-4" />
                         </button>
                     </div>

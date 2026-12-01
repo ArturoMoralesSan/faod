@@ -114,7 +114,7 @@ defineOptions({
                 >
                     <td class="px-5 py-4 sm:px-6">
                         <div class="flex items-center gap-3">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]">
                                 <UserRoundCheck class="h-5 w-5" />
                             </div>
 
@@ -133,7 +133,7 @@ defineOptions({
                             <span
                                 v-for="specialty in teacher.specialties"
                                 :key="specialty.id"
-                                class="inline-flex items-center rounded-full border border-[#E8C7CC] bg-[#F9ECEE] px-2.5 py-1 text-xs font-semibold text-[#941B2B]"
+                                class="inline-flex items-center rounded-full border border-[#EEC7C7] bg-[#FBEBEB] px-2.5 py-1 text-xs font-semibold text-[#B50000]"
                             >
                                 {{ specialty.name }}
                             </span>

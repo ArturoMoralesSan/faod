@@ -56,6 +56,7 @@ use App\Http\Controllers\Admin\UniversityRegistrationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WarehouseController;
 use App\Http\Controllers\HomeController;
+use App\Http\Middleware\EnsureStudentScope;
 use App\Models\Charge;
 use Illuminate\Support\Facades\Route;
 
@@ -94,7 +95,7 @@ Route::name('public.')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'verified'])
+Route::middleware(['auth', 'verified', EnsureStudentScope::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () use ($crud) {

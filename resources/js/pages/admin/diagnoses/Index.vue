@@ -133,8 +133,8 @@ defineOptions({
                 <li v-for="d in items" :key="d.id" class="flex items-center justify-between gap-3 px-5 py-3 sm:px-6">
                     <div class="min-w-0">
                         <p class="text-sm font-semibold text-[#292D32]">
-                            <span class="text-[#941B2B]">{{ d.code }}</span> · {{ d.name }}
-                            <span v-if="d.specialty" class="ml-1 rounded-full bg-[#F9ECEE] px-2 py-0.5 text-[11px] font-medium text-[#941B2B]">{{ d.specialty.name }}</span>
+                            <span class="text-[#B50000]">{{ d.code }}</span> · {{ d.name }}
+                            <span v-if="d.specialty" class="ml-1 rounded-full bg-[#FBEBEB] px-2 py-0.5 text-[11px] font-medium text-[#B50000]">{{ d.specialty.name }}</span>
                         </p>
                         <p class="text-xs text-[#858B93]">Usado en {{ d.patient_diagnoses_count }} expediente(s)</p>
                     </div>
@@ -143,7 +143,7 @@ defineOptions({
                         <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(d)">
                             <Pencil class="h-4 w-4" />
                         </button>
-                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(d)">
+                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(d)">
                             <Trash2 class="h-4 w-4" />
                         </button>
                     </div>

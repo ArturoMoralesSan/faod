@@ -27,7 +27,7 @@ const tone = computed(() => {
     }
 
     if (value === false || negative.includes(String(value))) {
-        return 'border-[#E8C7CC] bg-[#F9ECEE] text-[#941B2B]';
+        return 'border-[#EEC7C7] bg-[#FBEBEB] text-[#B50000]';
     }
 
     if (pending.includes(String(value))) {

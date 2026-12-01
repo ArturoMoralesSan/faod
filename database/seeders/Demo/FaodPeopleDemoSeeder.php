@@ -119,7 +119,12 @@ class FaodPeopleDemoSeeder extends Seeder
     {
         foreach (self::TEACHERS as $i => [$gender, $title, $tags, $specialties, $degrees, $contract, $areas, $coordinates]) {
             $person = $this->makePerson($gender, [], 32, 64);
-            $this->makeUser($person, 'docentes.faod.test', 'docente');
+            $user = $this->makeUser($person, 'docentes.faod.test', 'docente');
+
+            // Los docentes de clínica también revisan diagnósticos y planes.
+            if (in_array('clinica', $tags, true)) {
+                $user->assignRole('supervisor_clinico');
+            }
 
             $graduation = Date::parse($person->birth_date)->addYears(23);
             $experience = max(3, (int) $graduation->diffInYears(today()));

@@ -6,11 +6,11 @@
        ========================================================= */
 
     :root {
-        --ujed-form-red: #941B2B;
-        --ujed-form-red-dark: #721421;
-        --ujed-form-red-hover: #831827;
-        --ujed-form-red-light: #F9ECEE;
-        --ujed-form-red-border: #E8C7CC;
+        --ujed-form-red: #B50000;
+        --ujed-form-red-dark: #910000;
+        --ujed-form-red-hover: #A30000;
+        --ujed-form-red-light: #FBEBEB;
+        --ujed-form-red-border: #EEC7C7;
 
         --ujed-form-text: #292D32;
         --ujed-form-muted: #737982;
@@ -93,7 +93,7 @@
     .form-select:focus,
     .form-textarea:focus {
         border-color: var(--ujed-form-red);
-        box-shadow: 0 0 0 3px rgba(148, 27, 43, 0.10);
+        box-shadow: 0 0 0 3px rgba(181, 0, 0, 0.10);
         background-color: var(--ujed-form-background);
     }
 
@@ -142,7 +142,7 @@
     .form-select-error:focus,
     .form-textarea-error:focus {
         border-color: var(--ujed-form-red);
-        box-shadow: 0 0 0 3px rgba(148, 27, 43, 0.12);
+        box-shadow: 0 0 0 3px rgba(181, 0, 0, 0.12);
     }
 
     /* Carga de archivos */
@@ -164,7 +164,7 @@
 
     .form-upload:focus-within {
         border-color: var(--ujed-form-red);
-        box-shadow: 0 0 0 3px rgba(148, 27, 43, 0.10);
+        box-shadow: 0 0 0 3px rgba(181, 0, 0, 0.10);
     }
 
     .form-upload-title {
@@ -208,7 +208,7 @@
 
         accent-color: var(--ujed-form-red);
         border-color: #C9CDD2;
-        --tw-ring-color: rgba(148, 27, 43, 0.20);
+        --tw-ring-color: rgba(181, 0, 0, 0.20);
     }
 
     .form-checkbox-label {
@@ -222,7 +222,7 @@
 
         accent-color: var(--ujed-form-red);
         border-color: #C9CDD2;
-        --tw-ring-color: rgba(148, 27, 43, 0.20);
+        --tw-ring-color: rgba(181, 0, 0, 0.20);
     }
 
     /* Acciones del formulario */
@@ -243,7 +243,7 @@
                hover:-translate-y-0.5
                focus-visible:outline
                focus-visible:outline-[3px]
-               focus-visible:outline-[#E8C7CC]
+               focus-visible:outline-[#EEC7C7]
                focus-visible:outline-offset-1
                disabled:cursor-not-allowed disabled:opacity-60
                disabled:hover:translate-y-0;
@@ -253,8 +253,8 @@
     }
 
     .form-button-primary {
-        @apply border-[#941B2B] bg-[#941B2B] text-white
-               hover:border-[#941B2B] hover:bg-white hover:text-[#292D32]
+        @apply border-[#B50000] bg-[#B50000] text-white
+               hover:border-[#B50000] hover:bg-white hover:text-[#292D32]
                active:translate-y-0;
     }
 
@@ -266,8 +266,8 @@
     }
 
     .form-button-danger {
-        @apply border-[#941B2B] bg-[#941B2B] text-white
-               hover:border-[#941B2B] hover:bg-white hover:text-[#292D32]
+        @apply border-[#B50000] bg-[#B50000] text-white
+               hover:border-[#B50000] hover:bg-white hover:text-[#292D32]
                active:translate-y-0;
     }
 

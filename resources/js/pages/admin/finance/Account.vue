@@ -142,7 +142,7 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
         <PageHeader :title="payer.name" :description="`${label(payer.type)} · ${payer.code}`" section="Estado de cuenta" :icon="Wallet">
             <template #details>
-                <Link :href="payer.profile_url" class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#941B2B] hover:underline">
+                <Link :href="payer.profile_url" class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#B50000] hover:underline">
                     <ExternalLink class="h-4 w-4" /> {{ payer.type === 'patient' ? 'Ver expediente' : 'Ver datos personales' }}
                 </Link>
             </template>
@@ -161,9 +161,9 @@ defineOptions({
                 <p class="text-xs text-[#737982]">Saldo</p>
                 <p class="text-xl font-bold text-[#292D32]">{{ formatMoney(totals.balance) }}</p>
             </div>
-            <div class="rounded-2xl border border-[#E8C7CC] bg-[#F9ECEE] p-4">
-                <p class="text-xs text-[#941B2B]">Vencido</p>
-                <p class="text-xl font-bold text-[#941B2B]">{{ formatMoney(totals.overdue) }}</p>
+            <div class="rounded-2xl border border-[#EEC7C7] bg-[#FBEBEB] p-4">
+                <p class="text-xs text-[#B50000]">Vencido</p>
+                <p class="text-xl font-bold text-[#B50000]">{{ formatMoney(totals.overdue) }}</p>
             </div>
         </div>
 
@@ -193,7 +193,7 @@ defineOptions({
                                 {{ [c.concept?.code, c.academic_period?.name, c.discount_amount ? `Descuento ${formatMoney(c.discount_amount)}${c.discount_reason ? ` (${c.discount_reason})` : ''}` : null, c.cancellation_reason].filter(Boolean).join(' · ') }}
                             </p>
                         </td>
-                        <td :class="['px-4 py-3', c.due_date && c.due_date < today && c.balance > 0 ? 'font-semibold text-[#941B2B]' : 'text-[#525960]']">{{ c.due_date ? formatDate(c.due_date) : '—' }}</td>
+                        <td :class="['px-4 py-3', c.due_date && c.due_date < today && c.balance > 0 ? 'font-semibold text-[#B50000]' : 'text-[#525960]']">{{ c.due_date ? formatDate(c.due_date) : '—' }}</td>
                         <td class="px-4 py-3 text-right text-[#525960]">{{ formatMoney(c.amount) }}</td>
                         <td class="px-4 py-3 text-right text-[#187744]">{{ formatMoney(c.paid_amount) }}</td>
                         <td class="px-4 py-3 text-right font-semibold text-[#292D32]">{{ formatMoney(c.balance) }}</td>
@@ -203,7 +203,7 @@ defineOptions({
                                 <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Descuento" @click="openAction(c, 'discount')">
                                     <BadgePercent class="h-4 w-4" />
                                 </button>
-                                <button v-if="!c.paid_amount" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Cancelar" @click="openAction(c, 'cancel')">
+                                <button v-if="!c.paid_amount" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Cancelar" @click="openAction(c, 'cancel')">
                                     <Ban class="h-4 w-4" />
                                 </button>
                             </div>

@@ -96,7 +96,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
         >
             <!-- Elementos decorativos -->
             <div
-                class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#F9ECEE]"
+                class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#FBEBEB]"
             />
 
             <div
@@ -106,14 +106,14 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
             <div class="relative z-10 max-w-3xl">
                 <div class="flex items-center gap-3">
                     <div
-                        class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+                        class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
                     >
                         <GraduationCap class="h-6 w-6" />
                     </div>
 
                     <div>
                         <p
-                            class="text-xs font-bold uppercase tracking-[0.16em] text-[#941B2B]"
+                            class="text-xs font-bold uppercase tracking-[0.16em] text-[#B50000]"
                         >
                             Universidad Juárez del Estado de Durango
                         </p>
@@ -137,7 +137,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                 </p>
 
                 <div
-                    class="mt-6 h-1 w-16 rounded-full bg-[#941B2B]"
+                    class="mt-6 h-1 w-16 rounded-full bg-[#B50000]"
                 />
             </div>
         </section>
@@ -159,7 +159,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                     <div
                         :class="[
                             'flex h-9 w-9 items-center justify-center rounded-xl',
-                            stat.tone === 'alert' && stat.value > 0 ? 'bg-[#941B2B] text-white' : 'bg-[#F9ECEE] text-[#941B2B]',
+                            stat.tone === 'alert' && stat.value > 0 ? 'bg-[#B50000] text-white' : 'bg-[#FBEBEB] text-[#B50000]',
                         ]"
                     >
                         <component :is="icons[stat.icon] ?? LayoutGrid" class="h-5 w-5" />
@@ -174,7 +174,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
         <section v-if="hasLists" class="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-4">
             <article v-if="todayAppointments !== null" class="rounded-2xl border border-[#E3E5E8] bg-white p-5">
                 <div class="mb-3 flex items-center gap-2">
-                    <CalendarRange class="h-5 w-5 text-[#941B2B]" />
+                    <CalendarRange class="h-5 w-5 text-[#B50000]" />
                     <h3 class="text-base font-bold text-[#292D32]">Citas de hoy</h3>
                 </div>
                 <ul v-if="todayAppointments.length" class="divide-y divide-[#E3E5E8]">
@@ -193,7 +193,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
 
             <article v-if="todaySessions !== null" class="rounded-2xl border border-[#E3E5E8] bg-white p-5">
                 <div class="mb-3 flex items-center gap-2">
-                    <CalendarCheck class="h-5 w-5 text-[#941B2B]" />
+                    <CalendarCheck class="h-5 w-5 text-[#B50000]" />
                     <h3 class="text-base font-bold text-[#292D32]">Sesiones clínicas de hoy</h3>
                 </div>
                 <ul v-if="todaySessions.length" class="divide-y divide-[#E3E5E8]">
@@ -214,7 +214,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
 
             <article v-if="openIncidents !== null" class="rounded-2xl border border-[#E3E5E8] bg-white p-5">
                 <div class="mb-3 flex items-center gap-2">
-                    <TriangleAlert class="h-5 w-5 text-[#941B2B]" />
+                    <TriangleAlert class="h-5 w-5 text-[#B50000]" />
                     <h3 class="text-base font-bold text-[#292D32]">Incidencias abiertas</h3>
                 </div>
                 <ul v-if="openIncidents.length" class="divide-y divide-[#E3E5E8]">
@@ -233,7 +233,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
 
             <article v-if="maintenanceDue !== null" class="rounded-2xl border border-[#E3E5E8] bg-white p-5">
                 <div class="mb-3 flex items-center gap-2">
-                    <Wrench class="h-5 w-5 text-[#941B2B]" />
+                    <Wrench class="h-5 w-5 text-[#B50000]" />
                     <h3 class="text-base font-bold text-[#292D32]">Mantenimiento próximo o vencido</h3>
                 </div>
                 <ul v-if="maintenanceDue.length" class="divide-y divide-[#E3E5E8]">
@@ -243,7 +243,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                                 <p class="truncate text-sm font-semibold">{{ item.name }}</p>
                                 <p class="text-xs text-[#858B93]">{{ item.code }} · {{ item.clinic.name }}</p>
                             </div>
-                            <span :class="['whitespace-nowrap text-xs font-semibold', overdue(item.next_maintenance_at) ? 'text-[#941B2B]' : 'text-[#8A5A00]']">
+                            <span :class="['whitespace-nowrap text-xs font-semibold', overdue(item.next_maintenance_at) ? 'text-[#B50000]' : 'text-[#8A5A00]']">
                                 {{ overdue(item.next_maintenance_at) ? 'Vencido' : 'Vence' }} {{ formatDate(item.next_maintenance_at) }}
                             </span>
                         </Link>
@@ -272,7 +272,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                     class="rounded-2xl border border-[#E3E5E8] bg-white p-5 transition-shadow duration-200 hover:shadow-md sm:p-6"
                 >
                     <div
-                        class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+                        class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
                     >
                         <MousePointerClick class="h-5 w-5" />
                     </div>
@@ -294,7 +294,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                     class="rounded-2xl border border-[#E3E5E8] bg-white p-5 transition-shadow duration-200 hover:shadow-md sm:p-6"
                 >
                     <div
-                        class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+                        class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
                     >
                         <LogOut class="h-5 w-5" />
                     </div>
@@ -311,7 +311,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                     <ol class="mt-4 space-y-3">
                         <li class="flex items-start gap-3">
                             <span
-                                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F9ECEE] text-xs font-bold text-[#941B2B]"
+                                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FBEBEB] text-xs font-bold text-[#B50000]"
                             >
                                 1
                             </span>
@@ -323,7 +323,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
 
                         <li class="flex items-start gap-3">
                             <span
-                                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F9ECEE] text-xs font-bold text-[#941B2B]"
+                                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FBEBEB] text-xs font-bold text-[#B50000]"
                             >
                                 2
                             </span>
@@ -336,7 +336,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
 
                         <li class="flex items-start gap-3">
                             <span
-                                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F9ECEE] text-xs font-bold text-[#941B2B]"
+                                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FBEBEB] text-xs font-bold text-[#B50000]"
                             >
                                 3
                             </span>
@@ -359,7 +359,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
             class="flex items-start gap-4 rounded-2xl border border-[#E3E5E8] bg-white p-5 sm:p-6"
         >
             <div
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
             >
                 <ShieldCheck class="h-5 w-5" />
             </div>

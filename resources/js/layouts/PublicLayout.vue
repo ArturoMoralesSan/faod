@@ -29,10 +29,10 @@ const year = new Date().getFullYear();
 
 <template>
     <div class="flex min-h-svh flex-col bg-[#F7F8FA] font-['DM_Sans',sans-serif] text-[#292D32]">
-        <a href="#contenido" class="sr-only z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#941B2B] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
+        <a href="#contenido" class="sr-only z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#B50000] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
 
         <!-- Barra institucional -->
-        <div class="bg-[#3D0912] text-[11px] text-white/80">
+        <div class="bg-[#4A0000] text-[11px] text-white/80">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
                 <span class="font-semibold uppercase tracking-[0.16em]">{{ INSTITUTION.university }}</span>
                 <span class="hidden items-center gap-4 sm:flex">
@@ -46,12 +46,12 @@ const year = new Date().getFullYear();
         <header class="sticky top-0 z-30 border-b border-[#E3E5E8] bg-white/95 backdrop-blur">
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
                 <Link :href="home().url" class="flex items-center gap-3">
-                    <span class="flex size-11 items-center justify-center rounded-xl bg-[#941B2B] p-1.5">
+                    <span class="flex size-11 items-center justify-center rounded-xl bg-[#B50000] p-1.5">
                         <img :src="IMAGES.logoUjedWhite" :alt="INSTITUTION.university" class="h-full w-auto" />
                     </span>
                     <span>
                         <span class="block font-['Manrope',sans-serif] text-[15px] font-extrabold leading-tight text-[#1F2226]">{{ INSTITUTION.name }}</span>
-                        <span class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#941B2B]">{{ INSTITUTION.short }} · {{ INSTITUTION.universityShort }}</span>
+                        <span class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#B50000]">{{ INSTITUTION.short }} · {{ INSTITUTION.universityShort }}</span>
                     </span>
                 </Link>
 
@@ -60,7 +60,7 @@ const year = new Date().getFullYear();
                         v-for="item in NAV"
                         :key="item.href"
                         :href="item.href"
-                        :class="['rounded-full px-3.5 py-2 text-sm font-semibold transition-colors', item.match(current) ? 'bg-[#F9ECEE] text-[#941B2B]' : 'text-[#525960] hover:text-[#292D32]']"
+                        :class="['rounded-full px-3.5 py-2 text-sm font-semibold transition-colors', item.match(current) ? 'bg-[#FBEBEB] text-[#B50000]' : 'text-[#525960] hover:text-[#292D32]']"
                         :aria-current="item.match(current) ? 'page' : undefined"
                     >
                         {{ item.label }}
@@ -70,7 +70,7 @@ const year = new Date().getFullYear();
                 <div class="flex items-center gap-2">
                     <Link
                         :href="entry.href"
-                        class="hidden h-10 items-center gap-2 rounded-full bg-[#941B2B] px-5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-[#292D32] hover:ring-1 hover:ring-inset hover:ring-[#941B2B] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#E8C7CC] sm:inline-flex"
+                        class="hidden h-10 items-center gap-2 rounded-full bg-[#B50000] px-5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-[#292D32] hover:ring-1 hover:ring-inset hover:ring-[#B50000] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#EEC7C7] sm:inline-flex"
                     >
                         {{ entry.label }} <ArrowRight class="size-4" />
                     </Link>
@@ -93,11 +93,11 @@ const year = new Date().getFullYear();
                     v-for="item in NAV"
                     :key="item.href"
                     :href="item.href"
-                    :class="['block rounded-xl px-3 py-2.5 text-sm font-semibold', item.match(current) ? 'bg-[#F9ECEE] text-[#941B2B]' : 'text-[#383D43]']"
+                    :class="['block rounded-xl px-3 py-2.5 text-sm font-semibold', item.match(current) ? 'bg-[#FBEBEB] text-[#B50000]' : 'text-[#383D43]']"
                 >
                     {{ item.label }}
                 </Link>
-                <Link :href="entry.href" class="mt-2 flex h-11 items-center justify-center gap-2 rounded-full bg-[#941B2B] text-sm font-semibold text-white">
+                <Link :href="entry.href" class="mt-2 flex h-11 items-center justify-center gap-2 rounded-full bg-[#B50000] text-sm font-semibold text-white">
                     {{ entry.label }} <ArrowRight class="size-4" />
                 </Link>
             </nav>
@@ -108,7 +108,7 @@ const year = new Date().getFullYear();
         </main>
 
         <!-- Pie -->
-        <footer class="bg-[#941B2B] text-white/85">
+        <footer class="bg-[#B50000] text-white/85">
             <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
                 <div>
                     <div class="flex items-center gap-4">

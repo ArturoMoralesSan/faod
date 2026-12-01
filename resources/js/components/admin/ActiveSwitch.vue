@@ -37,12 +37,12 @@ const model = defineModel<boolean>({ required: true });
             :class="{
                 'cursor-pointer': !disabled,
                 'cursor-not-allowed opacity-60': disabled,
-                'border-[#E8C7CC] bg-[#FDF8F8]': model,
+                'border-[#EEC7C7] bg-[#FDF8F8]': model,
             }"
         >
             <div class="flex min-w-0 items-start gap-3">
                 <div
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
                 >
                     <Check class="h-5 w-5" />
                 </div>
@@ -62,12 +62,12 @@ const model = defineModel<boolean>({ required: true });
                 :id="id"
                 v-model="model"
                 type="checkbox"
-                class="form-checkbox h-4 w-4 shrink-0 cursor-pointer rounded border-[#C9CDD2] text-[#941B2B] accent-[#941B2B] focus:ring-2 focus:ring-[#E8C7CC] focus:ring-offset-2 disabled:cursor-not-allowed"
+                class="form-checkbox h-4 w-4 shrink-0 cursor-pointer rounded border-[#C9CDD2] text-[#B50000] accent-[#B50000] focus:ring-2 focus:ring-[#EEC7C7] focus:ring-offset-2 disabled:cursor-not-allowed"
                 :disabled="disabled"
             />
         </label>
 
-        <p v-if="error" class="form-error mt-2 text-sm text-[#941B2B]">
+        <p v-if="error" class="form-error mt-2 text-sm text-[#B50000]">
             {{ error }}
         </p>
     </div>

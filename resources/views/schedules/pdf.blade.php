@@ -17,11 +17,11 @@
         * { box-sizing: border-box; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 8px; color: #292D32; margin: 0; }
 
-        .header { width: 100%; border-bottom: 2px solid #941B2B; padding-bottom: 8px; margin-bottom: 10px; }
+        .header { width: 100%; border-bottom: 2px solid #B50000; padding-bottom: 8px; margin-bottom: 10px; }
         .header td { vertical-align: top; }
-        .mark { width: 36px; height: 36px; background: #941B2B; border-radius: 8px; }
+        .mark { width: 36px; height: 36px; background: #B50000; border-radius: 8px; }
         .mark td { color: #fff; font-size: 13px; font-weight: bold; text-align: center; vertical-align: middle; height: 36px; }
-        .university { font-size: 7.5px; letter-spacing: 1.2px; text-transform: uppercase; color: #941B2B; font-weight: bold; }
+        .university { font-size: 7.5px; letter-spacing: 1.2px; text-transform: uppercase; color: #B50000; font-weight: bold; }
         .institution { font-size: 10px; font-weight: bold; margin-top: 1px; }
         .title { font-size: 16px; font-weight: bold; margin-top: 4px; color: #1F2226; }
         .subtitle { color: #737982; margin-top: 2px; }
@@ -29,7 +29,7 @@
         .meta strong { color: #292D32; }
 
         .week { position: relative; width: 100%; border: 1px solid #E3E5E8; }
-        .week-head { position: absolute; top: 0; height: 15px; padding-top: 7px; background: #941B2B; color: #fff; font-size: 7.5px; font-weight: bold; text-transform: uppercase; letter-spacing: .4px; text-align: center; }
+        .week-head { position: absolute; top: 0; height: 15px; padding-top: 7px; background: #B50000; color: #fff; font-size: 7.5px; font-weight: bold; text-transform: uppercase; letter-spacing: .4px; text-align: center; }
         .hour-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid #ECEDEF; }
         .hour-label { position: absolute; left: 0; font-size: 7px; color: #737982; text-align: center; }
         .day-line { position: absolute; width: 0; border-left: 1px solid #E3E5E8; }
@@ -39,7 +39,7 @@
         .block-title { font-size: 7.5px; font-weight: bold; margin-top: 1px; }
         .block-line { font-size: 6.5px; color: #525960; margin-top: 1px; }
 
-        h2 { font-size: 10px; color: #941B2B; margin: 14px 0 6px 0; }
+        h2 { font-size: 10px; color: #B50000; margin: 14px 0 6px 0; }
         table.summary { width: 100%; border-collapse: collapse; }
         table.summary th { text-align: left; font-size: 7px; text-transform: uppercase; letter-spacing: .4px; color: #737982; border-bottom: 1.5px solid #292D32; padding: 4px; }
         table.summary td { padding: 4px; border-bottom: 1px solid #ECEDEF; vertical-align: top; }

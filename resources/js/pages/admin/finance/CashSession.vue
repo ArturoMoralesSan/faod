@@ -79,7 +79,7 @@ const close = (): void => {
         confirmButtonText: 'Sí, cerrar',
         cancelButtonText: 'Cancelar',
         reverseButtons: true,
-        confirmButtonColor: '#941B2B',
+        confirmButtonColor: '#B50000',
         cancelButtonColor: '#737982',
     }).then((result) => {
         if (result.isConfirmed) {
@@ -138,7 +138,7 @@ defineOptions({
                     </div>
                     <div>
                         <dt class="text-xs text-[#737982]">Gastos en efectivo</dt>
-                        <dd class="text-lg font-bold text-[#941B2B]">{{ formatMoney(summary.cash_out) }}</dd>
+                        <dd class="text-lg font-bold text-[#B50000]">{{ formatMoney(summary.cash_out) }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs text-[#737982]">Efectivo esperado</dt>
@@ -164,7 +164,7 @@ defineOptions({
                 </table>
                 <p v-if="summary.deposits || summary.withdrawals" class="mt-3 text-sm text-[#525960]">
                     Movimientos de efectivo: <span class="font-semibold text-[#187744]">+{{ formatMoney(summary.deposits) }}</span> depósitos ·
-                    <span class="font-semibold text-[#941B2B]">−{{ formatMoney(summary.withdrawals) }}</span> retiros
+                    <span class="font-semibold text-[#B50000]">−{{ formatMoney(summary.withdrawals) }}</span> retiros
                 </p>
                 <p v-if="summary.cancelled" class="mt-2 text-xs text-[#858B93]">{{ summary.cancelled }} pago(s) cancelado(s) no se cuentan.</p>
             </AdminCard>
@@ -182,7 +182,7 @@ defineOptions({
                     <p v-if="session.notes" class="whitespace-pre-line text-[#525960]">{{ session.notes }}</p>
                 </dl>
 
-                <p v-if="difference !== null" :class="['mt-3 text-sm font-semibold', difference === 0 ? 'text-[#187744]' : difference < 0 ? 'text-[#941B2B]' : 'text-[#A64B00]']">
+                <p v-if="difference !== null" :class="['mt-3 text-sm font-semibold', difference === 0 ? 'text-[#187744]' : difference < 0 ? 'text-[#B50000]' : 'text-[#A64B00]']">
                     {{ difference === 0 ? 'Cuadra exacto' : `${difference < 0 ? 'Faltante' : 'Sobrante'}: ${formatMoney(Math.abs(difference))}` }}
                 </p>
 
@@ -211,7 +211,7 @@ defineOptions({
                         <span class="font-semibold">{{ m.type === 'retiro' ? 'Retiro' : 'Depósito' }}</span> · {{ m.reason }}
                         <span class="block text-xs text-[#858B93]">{{ formatDateTime(m.created_at) }}<template v-if="m.user"> · {{ m.user.name }}</template></span>
                     </span>
-                    <span :class="['font-semibold', m.type === 'retiro' ? 'text-[#941B2B]' : 'text-[#187744]']">{{ m.type === 'retiro' ? '−' : '+' }}{{ formatMoney(m.amount) }}</span>
+                    <span :class="['font-semibold', m.type === 'retiro' ? 'text-[#B50000]' : 'text-[#187744]']">{{ m.type === 'retiro' ? '−' : '+' }}{{ formatMoney(m.amount) }}</span>
                 </li>
             </ul>
         </AdminCard>
@@ -220,7 +220,7 @@ defineOptions({
             <ul class="divide-y divide-[#E3E5E8]">
                 <li v-for="e in expenses" :key="e.id" class="flex items-center justify-between gap-3 px-5 py-3 text-sm sm:px-6">
                     <span>{{ e.description }} · {{ formatDateTime(e.paid_at) }}</span>
-                    <span class="font-semibold text-[#941B2B]">−{{ formatMoney(e.amount) }}</span>
+                    <span class="font-semibold text-[#B50000]">−{{ formatMoney(e.amount) }}</span>
                 </li>
             </ul>
         </AdminCard>

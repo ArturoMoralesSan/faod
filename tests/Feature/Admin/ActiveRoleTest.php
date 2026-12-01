@@ -74,6 +74,13 @@ class ActiveRoleTest extends TestCase
             'registered_at' => now(),
         ]);
 
+        // El alumno solo abre pacientes que atiende (App\Support\StudentScope).
+        $student = \App\Models\StudentProfile::create([
+            'people_id' => \App\Models\People::create(['user_id' => $user->id, 'first_name' => 'Luis', 'paternal_surname' => 'Ríos'])->id,
+            'registration_number' => '202600009',
+        ]);
+        \App\Models\TreatmentPlan::create(['patient_id' => $patient->id, 'student_profile_id' => $student->id, 'title' => 'Plan', 'started_at' => now()]);
+
         $this->actingAs($user);
         $this->get(route('admin.patients.index'))->assertOk();
         $this->get(route('admin.patients.show', $patient))->assertOk();

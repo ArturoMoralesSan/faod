@@ -15,7 +15,7 @@ class WeeklyScheduleGrid
 {
     /** Colores de fondo y de acento que se van asignando por materia. */
     public const COLORS = [
-        ['#F9ECEE', '#941B2B'],
+        ['#FBEBEB', '#B50000'],
         ['#E8F0FB', '#2A5DA8'],
         ['#E2F3E8', '#187744'],
         ['#FDF6E7', '#8A5A00'],

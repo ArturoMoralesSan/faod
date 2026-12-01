@@ -86,7 +86,7 @@ const toggleActive = (user: User) => {
         confirmButtonText: user.is_active ? 'Sí, desactivar' : 'Sí, activar',
         cancelButtonText: 'Cancelar',
         reverseButtons: true,
-        confirmButtonColor: '#941B2B',
+        confirmButtonColor: '#B50000',
         cancelButtonColor: '#737982',
     }).then((result) => {
         if (result.isConfirmed) {
@@ -104,7 +104,7 @@ const sendReset = (user: User) => {
         confirmButtonText: 'Sí, enviar',
         cancelButtonText: 'Cancelar',
         reverseButtons: true,
-        confirmButtonColor: '#941B2B',
+        confirmButtonColor: '#B50000',
         cancelButtonColor: '#737982',
     }).then((result) => {
         if (result.isConfirmed) {
@@ -137,7 +137,7 @@ const deleteUser = (user: User) => {
         confirmButtonText: 'Sí, eliminar',
         cancelButtonText: 'Cancelar',
         reverseButtons: true,
-        confirmButtonColor: '#941B2B',
+        confirmButtonColor: '#B50000',
         cancelButtonColor: '#737982',
     }).then((result) => {
         if (result.isConfirmed) {
@@ -198,7 +198,7 @@ defineOptions({
                     class="flex flex-wrap items-center gap-2"
                 >
                     <span
-                        class="inline-flex items-center gap-2 rounded-full border border-[#E8C7CC] bg-[#F9ECEE] px-3 py-1.5 text-xs font-medium text-[#941B2B]"
+                        class="inline-flex items-center gap-2 rounded-full border border-[#EEC7C7] bg-[#FBEBEB] px-3 py-1.5 text-xs font-medium text-[#B50000]"
                     >
                         <FilterX class="h-3.5 w-3.5" />
                         Búsqueda: {{ search }}
@@ -239,7 +239,7 @@ defineOptions({
                     <td class="px-5 py-4 sm:px-6">
                         <div class="flex items-center gap-3">
                             <div
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
                             >
                                 <Users class="h-5 w-5" />
                             </div>
@@ -267,7 +267,7 @@ defineOptions({
                             <span
                                 v-for="role in user.roles"
                                 :key="role.id"
-                                class="inline-flex items-center rounded-full border border-[#E8C7CC] bg-[#F9ECEE] px-2.5 py-1 text-xs font-semibold text-[#941B2B]"
+                                class="inline-flex items-center rounded-full border border-[#EEC7C7] bg-[#FBEBEB] px-2.5 py-1 text-xs font-semibold text-[#B50000]"
                             >
                                 {{ role.name }}
                             </span>
@@ -308,7 +308,7 @@ defineOptions({
                             :title="user.is_active ? 'Desactivar cuenta' : 'Activar cuenta'"
                             :class="[
                                 'inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-[#F1F2F4]',
-                                user.is_active ? 'text-[#187744]' : 'text-[#941B2B]',
+                                user.is_active ? 'text-[#187744]' : 'text-[#B50000]',
                             ]"
                             @click="toggleActive(user)"
                         >
@@ -321,7 +321,7 @@ defineOptions({
             <template #empty>
                 <div class="flex flex-col items-center justify-center gap-3 py-8">
                     <div
-                        class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+                        class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
                     >
                         <Users class="h-6 w-6" />
                     </div>

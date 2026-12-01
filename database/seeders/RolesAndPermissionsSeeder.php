@@ -206,6 +206,22 @@ class RolesAndPermissionsSeeder extends Seeder
                 'treatments.view',
                 'activities.view',
             ],
+            // Revisa y autoriza diagnósticos, planes de tratamiento y
+            // procedimientos de los alumnos. Ve todos los pacientes (no solo
+            // los suyos) para poder abrir cualquier registro por revisar. Se
+            // asigna a mano desde Usuarios, junto con el rol docente si aplica.
+            'supervisor_clinico' => [
+                'reviews.view',
+                'reviews.create',
+                'patients.view',
+                'diagnoses.view',
+                'treatments.view',
+                'appointments.view',
+                'clinics.view',
+                'clinical-sessions.view',
+                'clinic-incidents.view',
+                'clinic-incidents.create',
+            ],
             'personal_administrativo' => [
                 'people.view',
                 'people.create',
@@ -265,8 +281,9 @@ class RolesAndPermissionsSeeder extends Seeder
                 ->givePermissionTo($rolePermissions);
         }
 
-        // Alumno y docente quedan exactamente con su lista (se quitan los que se les retiraron).
-        foreach (['alumno', 'docente'] as $name) {
+        // Alumno, docente y supervisor clínico quedan exactamente con su lista
+        // (se quitan los que se les retiraron o agregaron a mano).
+        foreach (['alumno', 'docente', 'supervisor_clinico'] as $name) {
             Role::findByName($name, 'web')->syncPermissions($roles[$name]);
         }
 

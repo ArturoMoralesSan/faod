@@ -50,13 +50,13 @@ defineOptions({
             <AdminButton :icon="Printer" @click="print">Imprimir</AdminButton>
         </div>
 
-        <article class="mx-auto aspect-[11/8.5] w-full max-w-4xl rounded-2xl border-8 border-double border-[#941B2B] bg-white p-10 text-center print:rounded-none">
-            <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#941B2B]">Universidad Juárez del Estado de Durango</p>
+        <article class="mx-auto aspect-[11/8.5] w-full max-w-4xl rounded-2xl border-8 border-double border-[#B50000] bg-white p-10 text-center print:rounded-none">
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#B50000]">Universidad Juárez del Estado de Durango</p>
             <p class="mt-1 text-lg font-semibold text-[#292D32]">Facultad de Odontología</p>
 
             <h1 class="mt-10 text-4xl font-bold tracking-wide text-[#292D32]">CONSTANCIA</h1>
             <p class="mt-6 text-sm text-[#525960]">Se otorga a</p>
-            <p class="mt-2 text-3xl font-semibold text-[#941B2B]">{{ fullName(participant.people) }}</p>
+            <p class="mt-2 text-3xl font-semibold text-[#B50000]">{{ fullName(participant.people) }}</p>
 
             <p class="mx-auto mt-6 max-w-2xl text-base leading-7 text-[#383D43]">
                 por su participación en el {{ label(activity.type).toLowerCase() }}

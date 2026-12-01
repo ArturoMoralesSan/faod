@@ -43,7 +43,7 @@ const submit = (): void => {
     <Head title="Nuevo usuario" />
 
     <div
-        class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F2F7F4] p-4 sm:p-5"
+        class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F7F8FA] p-4 sm:p-5"
     >
         <PageHeader
             title="Nuevo usuario"

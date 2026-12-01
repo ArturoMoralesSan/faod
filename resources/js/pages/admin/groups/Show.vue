@@ -281,13 +281,13 @@ defineOptions({
 
                             <td v-if="canSchedule" class="px-5 py-3 sm:px-6">
                                 <div class="flex justify-end gap-1.5">
-                                    <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Agregar horario" @click="openSchedule(null, section.id)">
+                                    <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Agregar horario" @click="openSchedule(null, section.id)">
                                         <Clock class="h-4 w-4" />
                                     </button>
                                     <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]" title="Cambiar docente" @click="openSection(section)">
                                         <Pencil class="h-4 w-4" />
                                     </button>
-                                    <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Quitar" @click="destroySection(section)">
+                                    <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Quitar" @click="destroySection(section)">
                                         <Trash2 class="h-4 w-4" />
                                     </button>
                                 </div>
@@ -318,7 +318,7 @@ defineOptions({
             >
                 <ul v-if="group.students.length" class="max-h-[480px] divide-y divide-[#E3E5E8] overflow-y-auto">
                     <li v-for="student in group.students" :key="student.id" class="flex items-center gap-3 px-5 py-3 sm:px-6">
-                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F9ECEE] text-[#941B2B]">
+                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FBEBEB] text-[#B50000]">
                             <GraduationCap class="h-4 w-4" />
                         </div>
                         <div class="min-w-0">
@@ -331,7 +331,7 @@ defineOptions({
                 <EmptyState v-else :icon="Users" title="Sin alumnos" description="Agrega alumnos editando el grupo." />
 
                 <template v-if="can('groups.edit')" #footer>
-                    <Link :href="admin.groups.edit(group.id).url" class="text-sm font-semibold text-[#941B2B] hover:underline">
+                    <Link :href="admin.groups.edit(group.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         Administrar alumnos
                     </Link>
                 </template>
@@ -428,7 +428,7 @@ defineOptions({
             <div v-if="editingSchedule" class="md:col-span-2">
                 <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                     @click="destroySchedule"
                 >
                     <Trash2 class="h-4 w-4" /> Eliminar este horario

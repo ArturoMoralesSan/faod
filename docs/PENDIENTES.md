@@ -1,7 +1,7 @@
 # Pendientes del sistema
 
 Sistema integral de gestión interna – Facultad de Odontología
-Última actualización: 21 de noviembre de 2026
+Última actualización: 27 de noviembre de 2026
 
 ## Hecho
 
@@ -170,15 +170,36 @@ Páginas de varias secciones con información real del sistema (se actualizan so
 - [ ] **Datos de demostración de la FAOD (opcional):** `FaodDemoSeeder` (con los seeders de `database/seeders/Demo/`) reemplaza al antiguo `DemoPublicContentSeeder` y llena todos los módulos. Son reales (públicos, del Plan de Desarrollo FAOD 2019-2025): la oferta académica (Licenciatura de Cirujano Dentista, Maestría en Ciencias Estomatológicas y las especialidades en Periodoncia e Implantología, Ortodoncia y Odontopediatría), el organigrama y el domicilio en Predio Canoas. Son ficticios: las personas (27 docentes, 13 administrativos, 101 alumnos y 48 pacientes), los planes de estudio, los horarios, las clínicas, el inventario, los cobros y las actividades. Las fechas se calculan a partir del día en que se corre. No está en `DatabaseSeeder`. Cargar: `php artisan migrate:fresh --seed` y luego `php artisan db:seed --class=FaodDemoSeeder`; no se puede borrar por partes, se recarga con `migrate:fresh`. Todos los usuarios demo entran con `12345678` (`@docentes.faod.test`, `@alumnos.faod.test`, `@faod.test`). **No correrlo en producción** (el seeder se niega a correr ahí).
 - [ ] **Ideas que quedaron fuera:** horario de atención de cada clínica, galería de fotos de las instalaciones, noticias o avisos, y formulario de contacto o de preinscripción en línea (hoy todo se dirige al correo y al teléfono de la facultad).
 
+### Permisos de alumno y docente (24 de noviembre de 2026)
+- **Alumno:** ya no da de alta pacientes ni citas (eso lo hacen recepción y administrativos) ni ve la gestión de grupos. Tiene **Mi horario** (`admin/my-schedule`, con PDF) con sus grupos del periodo. Sigue editando pacientes y citas, y registrando diagnósticos y tratamientos.
+- **Docente:** solo consulta, y solo lo suyo (`App\Support\TeacherScope`): los grupos donde da clase, los alumnos de esos grupos, los pacientes que supervisa y las clínicas donde es supervisor. Ve **Mi expediente** (`admin/my-record`) en solo lectura, pero no a los demás docentes. Perdió las citas, las sesiones clínicas, las incidencias, la revisión de diagnósticos y tratamientos, el inventario y todas las altas y ediciones.
+- `RolesAndPermissionsSeeder` ahora **sincroniza** los permisos de alumno y docente: si se cambian desde la pantalla de Roles, al volver a correr el seeder regresan a la lista del código.
+- Los botones de crear, editar y eliminar se ocultan según los permisos (`auth.permissions` y `resources/js/lib/permissions.ts`) en las listas y detalles de grupos, alumnos, pacientes, clínicas, programas, planes y actividades. En otros módulos el botón todavía aparece, pero el servidor responde 403.
+
+### Alumno: solo lo suyo, y supervisor clínico (27 de noviembre de 2026)
+- **`App\Support\StudentScope`** (como `TeacherScope`): con el rol alumno activo se ven solo los pacientes que atiende (aparece en una de sus citas, consultas, diagnósticos, planes o procedimientos) y solo sus propias citas. Con cualquier otro rol activo no se filtra nada.
+  - Se aplica en la lista y la búsqueda de pacientes, la agenda (día, semana, mes y lista) y el Panel (citas de hoy y pacientes activos).
+  - El middleware `EnsureStudentScope`, en todo el grupo `admin`, responde 404 si una ruta recibe un paciente, una cita o un registro clínico de un paciente ajeno (diagnóstico, odontograma, plan, etapa, procedimiento, material, adjunto). Así quedan cubiertas también las rutas anidadas. Los adjuntos nuevos se revisan en `AttachmentController`.
+  - Al editar o reprogramar su cita, el alumno no puede pasársela a otro alumno: se conserva su `student_profile_id`.
+  - Un paciente nuevo aparece para el alumno en cuanto recepción le asigna una cita o un plan con ese alumno.
+- **Rol `supervisor_clinico`:** revisa y autoriza diagnósticos, planes y procedimientos (`reviews.view` y `reviews.create`). Consulta pacientes, diagnósticos, tratamientos, citas, clínicas y sesiones clínicas, y registra incidencias. No edita expedientes. Ve a todos los pacientes, no solo los suyos. Se asigna desde Usuarios; a un docente que supervisa en clínica se le dan los dos roles. El seeder sincroniza su lista de permisos igual que la de alumno y docente. En los datos demo lo tienen los docentes de clínica.
+- Pruebas en `tests/Feature/Admin/StudentScopeTest.php` (8).
+- [ ] **Asignar el rol de supervisor clínico** a los docentes que correspondan, en el servidor, después de correr `RolesAndPermissionsSeeder`.
+
 ### Falta decidir o hacer
 - [ ] **Probar todo en el navegador.** Hay pruebas automáticas de todo, pero las pantallas nuevas no se han revisado a mano. Lo más nuevo es la agenda de día y mes, los cobros "Otro ingreso" y "Cobrar", y las operaciones nuevas de inventario.
-- [ ] **Foto de la fachada en alta resolución.** La página de inicio (`/`) y el inicio de sesión ya tienen la identidad de la FAOD/UJED (guinda, logo UJED, datos de la facultad). Por ahora usan la panorámica del campus que publica la UJED (1800×300 px), que en la mitad vertical del inicio de sesión se ve borrosa. Pon una foto vertical de la fachada en `public/images/faod/` y cambia la ruta en `resources/js/lib/institution.ts`. Si la facultad tiene su propio logo, también va ahí.
-- [ ] **Errores de TypeScript del kit inicial:** quedan 20 en componentes de Laravel que no se tocaron (`AppHeader`, `NavMain`, `NavFooter`, `NavUser`, `settings/Layout`, `settings/Profile`). No impiden compilar; el código de la facultad no tiene errores.
+- [ ] **Foto de la fachada en alta resolución.** La página de inicio (`/`) y el inicio de sesión ya tienen la identidad de la FAOD/UJED (rojo UJED, logo UJED, datos de la facultad). Por ahora usan la panorámica del campus que publica la UJED (1800×300 px), que en la mitad vertical del inicio de sesión se ve borrosa. Pon una foto vertical de la fachada en `public/images/faod/` y cambia la ruta en `resources/js/lib/institution.ts`. Si la facultad tiene su propio logo, también va ahí.
 - [ ] **Usar PHP 8.4 o superior en el PATH.** Con 8.1 fallan `npm run dev` y `npm run build` (Wayfinder). Mientras, usar `C:\laragon\bin\php\php-8.5.7-nts-Win32-vs17-x64\php.exe`.
 - [ ] **En el servidor:**
   - correr `php artisan migrate` y los seeders `RolesAndPermissionsSeeder`, `MenuSeeder` y `CatalogSeeder`;
   - configurar el cron de `php artisan schedule:run` (recordatorios de citas);
   - configurar el correo (`MAIL_*`) para los recordatorios y el restablecimiento de contraseñas.
+
+### Colores y vistas (27 de noviembre de 2026)
+- **Rojo de ujed.mx:** el guinda `#941B2B` se cambió en todo el sistema por el rojo del pie de página de ujed.mx, `#B50000` (oscuro `#910000`, hover `#A30000`), con sus tonos claros. También cambiaron el favicon, el `theme_color` del manifiesto y los colores de los horarios en PDF. Las variables están en `resources/css/app.css` (`--ujed-red*`, `--primary`). Los acentos verdes (`#187744` y familia) se quedaron igual.
+- **Fondo del dashboard:** todas las vistas Index, crear y editar usan `#F7F8FA` (antes, crear y editar, Permisos y Ajustes tenían un verde claro).
+- **Áreas de conocimiento:** la lista ahora usa `DataTable` y `TableActions` como las demás, con búsqueda y paginación. Crear y editar siguen en el diálogo.
+- **TypeScript:** se corrigieron los 20 errores del kit inicial; `vue-tsc --noEmit` ya no marca ninguno. `toUrl()` y `useCurrentUrl()` aceptan enlaces vacíos.
 
 ### Limpieza técnica (19 de noviembre de 2026)
 - **Restos de Husky eliminados:** componentes, imágenes, el correo de cotizaciones y hojas de estilo sin uso. Los íconos (favicon, ícono de celular), el manifiesto, la imagen para compartir (`public/images/faod/og-faod.jpg`) y `config/seo.php` (sitemap y `llms.txt`) ahora son de la FAOD.
@@ -190,7 +211,7 @@ Páginas de varias secciones con información real del sistema (se actualizan so
 
 ### Pruebas
 - Hay 67 pruebas en `tests/Feature/Admin/`, todas pasando. Cubren cuentas y Panel, rol activo y permisos, clínicas, pacientes, diagnósticos y revisiones, tratamientos, citas, inventario, finanzas, actividades, historial de cambios, reportes y los requerimientos completados (`RequirementsGapTest`).
-- Con las del kit inicial, las del sitio público y las de horarios son 124 pruebas, todas pasando (21-nov, en SQLite).
+- Con las del kit inicial, las del sitio público y las de horarios son 136 pruebas, todas pasando (27-nov, en SQLite).
 - Para correrlas contra MySQL: crear una base vacía y usar `DB_CONNECTION=mysql DB_DATABASE=<base> php vendor/phpunit/phpunit/phpunit`.
 - Se corren con `php -d extension=pdo_sqlite vendor/phpunit/phpunit/phpunit tests/Feature/Admin`. El PHP 8.5 de Laragon no tiene `pdo_sqlite` en php.ini, y `artisan test` no pasa el `-d`.
 

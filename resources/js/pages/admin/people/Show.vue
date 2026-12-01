@@ -159,7 +159,7 @@ defineOptions({
                     <template #footer>
                         <Link
                             :href="`${admin.students.create().url}?student_profile_id=${person.student_profile.id}`"
-                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Inscribir a un programa
                         </Link>
@@ -179,7 +179,7 @@ defineOptions({
                         <span
                             v-for="specialty in person.teacher_profile.specialties"
                             :key="specialty.id"
-                            class="inline-flex items-center rounded-full border border-[#E8C7CC] bg-[#F9ECEE] px-2.5 py-1 text-xs font-semibold text-[#941B2B]"
+                            class="inline-flex items-center rounded-full border border-[#EEC7C7] bg-[#FBEBEB] px-2.5 py-1 text-xs font-semibold text-[#B50000]"
                         >
                             {{ specialty.name }}
                         </span>
@@ -188,7 +188,7 @@ defineOptions({
                     <template #footer>
                         <Link
                             :href="admin.teachers.show(person.teacher_profile.id).url"
-                            class="text-sm font-semibold text-[#941B2B] hover:underline"
+                            class="text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             Ver expediente docente
                         </Link>
@@ -220,7 +220,7 @@ defineOptions({
                                     <span
                                         v-for="role in person.user.roles"
                                         :key="role.id"
-                                        class="inline-flex items-center gap-1 rounded-full border border-[#E8C7CC] bg-[#F9ECEE] px-2.5 py-1 text-xs font-semibold text-[#941B2B]"
+                                        class="inline-flex items-center gap-1 rounded-full border border-[#EEC7C7] bg-[#FBEBEB] px-2.5 py-1 text-xs font-semibold text-[#B50000]"
                                     >
                                         <ShieldCheck class="h-3 w-3" /> {{ label(role.name) }}
                                     </span>
@@ -235,7 +235,7 @@ defineOptions({
                     </p>
 
                     <template v-if="person.user" #footer>
-                        <Link :href="admin.users.edit(person.user.id).url" class="text-sm font-semibold text-[#941B2B] hover:underline">
+                        <Link :href="admin.users.edit(person.user.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                             Administrar roles
                         </Link>
                     </template>

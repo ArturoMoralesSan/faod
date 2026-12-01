@@ -122,7 +122,7 @@ defineOptions({
                     <div class="flex justify-end border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
                         <Link
                             :href="admin.cohorts.create().url"
-                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Nueva generación
                         </Link>

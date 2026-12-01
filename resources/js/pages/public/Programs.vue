@@ -33,7 +33,7 @@ const total = computed(() => props.levels.reduce((sum, group) => sum + group.pro
                 type="button"
                 role="tab"
                 :aria-selected="!selected"
-                :class="['rounded-full border px-4 py-2 text-sm font-semibold transition-colors', !selected ? 'border-white bg-white text-[#941B2B]' : 'border-white/30 text-white hover:bg-white hover:text-[#292D32]']"
+                :class="['rounded-full border px-4 py-2 text-sm font-semibold transition-colors', !selected ? 'border-white bg-white text-[#B50000]' : 'border-white/30 text-white hover:bg-white hover:text-[#292D32]']"
                 @click="selected = null"
             >
                 Todos <span class="ml-1 text-xs opacity-70">{{ total }}</span>
@@ -44,7 +44,7 @@ const total = computed(() => props.levels.reduce((sum, group) => sum + group.pro
                 type="button"
                 role="tab"
                 :aria-selected="selected === group.level"
-                :class="['rounded-full border px-4 py-2 text-sm font-semibold transition-colors', selected === group.level ? 'border-white bg-white text-[#941B2B]' : 'border-white/30 text-white hover:bg-white hover:text-[#292D32]']"
+                :class="['rounded-full border px-4 py-2 text-sm font-semibold transition-colors', selected === group.level ? 'border-white bg-white text-[#B50000]' : 'border-white/30 text-white hover:bg-white hover:text-[#292D32]']"
                 @click="selected = group.level"
             >
                 {{ LEVEL_TITLES[group.level]?.title ?? group.level }} <span class="ml-1 text-xs opacity-70">{{ group.programs.length }}</span>
@@ -59,18 +59,18 @@ const total = computed(() => props.levels.reduce((sum, group) => sum + group.pro
                     <h2 class="font-['Manrope',sans-serif] text-2xl font-extrabold text-[#1F2226]">{{ LEVEL_TITLES[group.level]?.title ?? group.level }}</h2>
                     <p class="mt-1 text-sm text-[#737982]">{{ LEVEL_TITLES[group.level]?.text }}</p>
                 </div>
-                <span class="text-sm font-semibold text-[#941B2B]">{{ group.programs.length }} programa{{ group.programs.length === 1 ? '' : 's' }}</span>
+                <span class="text-sm font-semibold text-[#B50000]">{{ group.programs.length }} programa{{ group.programs.length === 1 ? '' : 's' }}</span>
             </div>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <ProgramCard v-for="program in group.programs" :key="program.code" :program="program" />
             </div>
         </section>
 
-        <div v-if="!levels.length" class="rounded-3xl border border-dashed border-[#E8C7CC] bg-white px-6 py-16 text-center">
-            <GraduationCap class="mx-auto size-12 text-[#941B2B]" />
+        <div v-if="!levels.length" class="rounded-3xl border border-dashed border-[#EEC7C7] bg-white px-6 py-16 text-center">
+            <GraduationCap class="mx-auto size-12 text-[#B50000]" />
             <p class="mt-4 font-['Manrope',sans-serif] text-xl font-bold text-[#1F2226]">La oferta académica se publicará próximamente</p>
             <p class="mx-auto mt-2 max-w-md text-sm text-[#737982]">Mientras tanto, solicita informes de convocatorias y requisitos de ingreso:</p>
-            <a :href="`mailto:${INSTITUTION.email}`" class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#941B2B] px-5 text-sm font-semibold text-white hover:bg-white hover:text-[#292D32] hover:ring-1 hover:ring-inset hover:ring-[#941B2B]">
+            <a :href="`mailto:${INSTITUTION.email}`" class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#B50000] px-5 text-sm font-semibold text-white hover:bg-white hover:text-[#292D32] hover:ring-1 hover:ring-inset hover:ring-[#B50000]">
                 <Mail class="size-4" /> {{ INSTITUTION.email }}
             </a>
         </div>

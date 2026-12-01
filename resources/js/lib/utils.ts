@@ -7,6 +7,7 @@ export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
 }
 
-export function toUrl(href: NonNullable<InertiaLinkProps['href']>) {
-    return typeof href === 'string' ? href : href?.url;
+/** URL de un enlace de Inertia (texto o par URL/método); '' si no tiene. */
+export function toUrl(href: InertiaLinkProps['href'] | null): string {
+    return typeof href === 'string' ? href : (href?.url ?? '');
 }

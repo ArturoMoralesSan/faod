@@ -11,7 +11,7 @@ defineProps<{
 <template>
     <div class="flex flex-col items-center justify-center gap-3 py-8">
         <div
-            class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
         >
             <component :is="icon" class="h-6 w-6" />
         </div>

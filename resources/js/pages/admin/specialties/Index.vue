@@ -96,7 +96,7 @@ defineOptions({
                 >
                     <td class="px-5 py-4 sm:px-6">
                         <div class="flex items-center gap-3">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]">
                                 <Stethoscope class="h-5 w-5" />
                             </div>
 

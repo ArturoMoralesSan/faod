@@ -176,7 +176,7 @@ defineOptions({
 
         <div class="w-fit rounded-2xl border border-[#E3E5E8] bg-white px-5 py-3">
             <p class="text-xs text-[#737982]">Total con los filtros</p>
-            <p class="text-xl font-bold text-[#941B2B]">{{ formatMoney(total) }}</p>
+            <p class="text-xl font-bold text-[#B50000]">{{ formatMoney(total) }}</p>
         </div>
 
         <DataTable
@@ -213,7 +213,7 @@ defineOptions({
                         <p class="font-semibold text-[#292D32]">{{ e.description }}</p>
                         <p class="text-xs text-[#858B93]">{{ [categoryLabel(e.category), formatDateTime(e.paid_at), e.clinic?.name, e.space ? `Lab. ${e.space.name}` : null].filter(Boolean).join(' · ') }}</p>
                         <p v-if="e.attachments.length" class="mt-1 flex flex-wrap gap-2 text-xs">
-                            <a v-for="a in e.attachments" :key="a.id" :href="admin.attachments.download(a.id).url" class="text-[#941B2B] hover:underline">{{ a.title }}</a>
+                            <a v-for="a in e.attachments" :key="a.id" :href="admin.attachments.download(a.id).url" class="text-[#B50000] hover:underline">{{ a.title }}</a>
                         </p>
                     </td>
                     <td class="px-5 py-4 text-[#525960] sm:px-6">{{ e.supplier?.name ?? '—' }}</td>
@@ -230,7 +230,7 @@ defineOptions({
                             <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(e)">
                                 <Pencil class="h-4 w-4" />
                             </button>
-                            <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(e)">
+                            <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(e)">
                                 <Trash2 class="h-4 w-4" />
                             </button>
                         </div>

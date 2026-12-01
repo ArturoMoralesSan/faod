@@ -79,10 +79,10 @@ defineOptions({
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <button
                 type="button"
-                :class="['flex items-center gap-3 rounded-2xl border bg-white p-4 text-left transition', filters.alert === 'low' ? 'border-[#941B2B]' : 'border-[#E3E5E8] hover:border-[#B8BEC6]']"
+                :class="['flex items-center gap-3 rounded-2xl border bg-white p-4 text-left transition', filters.alert === 'low' ? 'border-[#B50000]' : 'border-[#E3E5E8] hover:border-[#B8BEC6]']"
                 @click="setAlert('low')"
             >
-                <PackageMinus :class="['h-6 w-6', alerts.low ? 'text-[#941B2B]' : 'text-[#858B93]']" />
+                <PackageMinus :class="['h-6 w-6', alerts.low ? 'text-[#B50000]' : 'text-[#858B93]']" />
                 <div>
                     <p class="text-xl font-bold text-[#292D32]">{{ alerts.low }}</p>
                     <p class="text-xs text-[#737982]">Bajo el mínimo</p>
@@ -90,7 +90,7 @@ defineOptions({
             </button>
             <button
                 type="button"
-                :class="['flex items-center gap-3 rounded-2xl border bg-white p-4 text-left transition', filters.alert === 'expiring' ? 'border-[#941B2B]' : 'border-[#E3E5E8] hover:border-[#B8BEC6]']"
+                :class="['flex items-center gap-3 rounded-2xl border bg-white p-4 text-left transition', filters.alert === 'expiring' ? 'border-[#B50000]' : 'border-[#E3E5E8] hover:border-[#B8BEC6]']"
                 @click="setAlert('expiring')"
             >
                 <TriangleAlert :class="['h-6 w-6', alerts.expiring ? 'text-[#A64B00]' : 'text-[#858B93]']" />
@@ -100,7 +100,7 @@ defineOptions({
                 </div>
             </button>
             <div class="flex items-center gap-3 rounded-2xl border border-[#E3E5E8] bg-white p-4">
-                <CalendarX :class="['h-6 w-6', alerts.expired ? 'text-[#941B2B]' : 'text-[#858B93]']" />
+                <CalendarX :class="['h-6 w-6', alerts.expired ? 'text-[#B50000]' : 'text-[#858B93]']" />
                 <div>
                     <p class="text-xl font-bold text-[#292D32]">{{ alerts.expired }}</p>
                     <p class="text-xs text-[#737982]">Lotes caducados con existencia</p>
@@ -152,7 +152,7 @@ defineOptions({
                         </p>
                     </td>
                     <td class="px-5 py-4 text-[#525960] sm:px-6">{{ item.category ?? '—' }}</td>
-                    <td :class="['px-5 py-4 text-right font-semibold sm:px-6', isLow(item) ? 'text-[#941B2B]' : 'text-[#292D32]']">
+                    <td :class="['px-5 py-4 text-right font-semibold sm:px-6', isLow(item) ? 'text-[#B50000]' : 'text-[#292D32]']">
                         {{ formatQty(item.stock) }} {{ item.unit }}
                     </td>
                     <td class="px-5 py-4 text-right text-[#525960] sm:px-6">{{ formatQty(item.minimum_stock) }}</td>

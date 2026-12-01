@@ -127,7 +127,7 @@ defineOptions({
     <Head title="Permisos" />
 
     <div
-        class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F2F7F4] p-4 sm:p-6 lg:px-8"
+        class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F7F8FA] p-4 sm:p-6 lg:px-8"
     >
         <PageHeader
             title="Permisos"

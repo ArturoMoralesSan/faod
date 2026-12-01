@@ -388,7 +388,7 @@ defineOptions({
             </template>
         </PageHeader>
 
-        <div v-if="plan.patient.allergies.length" class="flex items-start gap-3 rounded-2xl border border-[#E8C7CC] bg-[#F9ECEE] p-4 text-[#941B2B]">
+        <div v-if="plan.patient.allergies.length" class="flex items-start gap-3 rounded-2xl border border-[#EEC7C7] bg-[#FBEBEB] p-4 text-[#B50000]">
             <TriangleAlert class="mt-0.5 h-5 w-5 shrink-0" />
             <p class="text-sm"><span class="font-bold">Alergias:</span> {{ plan.patient.allergies.map((a) => a.allergen).join(', ') }}</p>
         </div>
@@ -420,7 +420,7 @@ defineOptions({
                         <AdminButton v-if="can.charge && uncharged" variant="secondary" :icon="Receipt" @click="chargePlan">
                             Cobrar {{ uncharged }} procedimiento(s) realizado(s)
                         </AdminButton>
-                        <Link v-if="can.charge" :href="admin.finance.accounts.show({ type: 'patient', id: plan.patient_id }).url" class="inline-flex items-center px-2 text-sm font-semibold text-[#941B2B] hover:underline">
+                        <Link v-if="can.charge" :href="admin.finance.accounts.show({ type: 'patient', id: plan.patient_id }).url" class="inline-flex items-center px-2 text-sm font-semibold text-[#B50000] hover:underline">
                             Estado de cuenta
                         </Link>
                         <AdminButton v-if="can.delete" variant="secondary" :icon="Trash2" @click="destroyPlan">Eliminar</AdminButton>
@@ -466,7 +466,7 @@ defineOptions({
                             <div v-if="p.materials.length" class="mt-2 flex flex-wrap gap-1.5">
                                 <span v-for="m in p.materials" :key="m.id" class="inline-flex items-center gap-1 rounded-full border border-[#E3E5E8] bg-white px-2 py-0.5 text-xs text-[#525960]">
                                     {{ m.name }} · {{ formatQty(m.quantity) }} {{ m.unit }}
-                                    <button v-if="can.edit" type="button" class="text-[#941B2B]" title="Quitar" @click="removeMaterial(m.id)">×</button>
+                                    <button v-if="can.edit" type="button" class="text-[#B50000]" title="Quitar" @click="removeMaterial(m.id)">×</button>
                                 </span>
                             </div>
                         </div>
@@ -487,7 +487,7 @@ defineOptions({
                                 <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="openProcedure(p.id)">
                                     <Pencil class="h-4 w-4" />
                                 </button>
-                                <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeProcedure(p.id)">
+                                <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeProcedure(p.id)">
                                     <Trash2 class="h-4 w-4" />
                                 </button>
                             </template>
@@ -499,7 +499,7 @@ defineOptions({
 
             <template v-if="can.edit" #footer>
                 <div class="flex flex-wrap items-center gap-4">
-                    <button type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline" @click="openProcedure(null, group.stage?.id ?? null)">
+                    <button type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline" @click="openProcedure(null, group.stage?.id ?? null)">
                         <Plus class="h-4 w-4" /> Agregar procedimiento
                     </button>
                     <template v-if="group.stage">
@@ -570,7 +570,7 @@ defineOptions({
                         :disabled="!procedureForm.tooth"
                         :class="[
                             'h-10 w-10 rounded-lg border text-sm font-bold transition disabled:opacity-40',
-                            procedureForm.surfaces.includes(surface) ? 'border-[#941B2B] bg-[#941B2B] text-white' : 'border-[#E3E5E8] bg-white text-[#383D43]',
+                            procedureForm.surfaces.includes(surface) ? 'border-[#B50000] bg-[#B50000] text-white' : 'border-[#E3E5E8] bg-white text-[#383D43]',
                         ]"
                         @click="toggleSurface(surface)"
                     >

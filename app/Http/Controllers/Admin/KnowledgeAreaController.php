@@ -15,10 +15,18 @@ use Inertia\Response;
  */
 class KnowledgeAreaController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $areas = KnowledgeArea::query()
+            ->withCount('teachers')
+            ->when($request->search, fn ($q, $search) => $q->where('name', 'like', "%{$search}%"))
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
         return Inertia::render('admin/knowledge-areas/Index', [
-            'areas' => KnowledgeArea::withCount('teachers')->orderBy('name')->get(),
+            'areas' => $areas,
+            'filters' => $request->only('search'),
         ]);
     }
 

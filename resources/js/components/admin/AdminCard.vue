@@ -29,7 +29,7 @@ withDefaults(
                 <div class="flex items-start gap-3">
                     <div
                         v-if="icon"
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B]"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"
                     >
                         <component
                             :is="icon"
@@ -42,7 +42,7 @@ withDefaults(
                     <div class="min-w-0">
                         <h2
                             v-if="title"
-                            class="font-['Manrope',sans-serif] text-base font-semibold tracking-[-0.02em] text-[#941B2B]"
+                            class="font-['Manrope',sans-serif] text-base font-semibold tracking-[-0.02em] text-[#B50000]"
                         >
                             {{ title }}
                         </h2>

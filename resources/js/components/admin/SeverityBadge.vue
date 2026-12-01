@@ -14,7 +14,7 @@ const TONES: Record<string, string> = {
     baja: 'border-[#E3E5E8] bg-[#F7F8FA] text-[#525960]',
     media: 'border-[#F1DDB0] bg-[#FDF6E7] text-[#8A5A00]',
     alta: 'border-[#F5C9A8] bg-[#FDEFE4] text-[#A64B00]',
-    critica: 'border-[#941B2B] bg-[#941B2B] text-white',
+    critica: 'border-[#B50000] bg-[#B50000] text-white',
 };
 
 const tone = computed(() => TONES[props.value] ?? TONES.baja);

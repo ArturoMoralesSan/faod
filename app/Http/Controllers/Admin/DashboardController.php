@@ -18,6 +18,8 @@ use App\Models\Review;
 use App\Models\StudentEnrollment;
 use App\Models\TeacherProfile;
 use App\Models\User;
+use App\Support\StudentScope;
+use App\Support\TeacherScope;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,9 +36,10 @@ class DashboardController extends Controller
 
         return Inertia::render('Dashboard', [
             'period' => AcademicPeriod::current()?->only('id', 'name'),
-            'stats' => array_values(array_filter($this->stats($can))),
+            'stats' => array_values(array_filter($this->stats($can, $user))),
             'todayAppointments' => $can('appointments.view')
                 ? Appointment::query()
+                    ->tap(fn ($q) => StudentScope::apply($q, StudentScope::studentId($user)))
                     ->whereDate('date', today())
                     ->whereIn('status', ['programada', 'confirmada', 'atendida'])
                     ->with([
@@ -82,7 +85,7 @@ class DashboardController extends Controller
      *
      * @return array<int, array{label: string, value: int, url: string, icon: string, tone?: string}|null>
      */
-    private function stats(callable $can): array
+    private function stats(callable $can, User $user): array
     {
         $periodId = AcademicPeriod::current()?->id;
 
@@ -107,7 +110,11 @@ class DashboardController extends Controller
             ] : null,
             $can('appointments.view') ? [
                 'label' => 'Citas de hoy',
-                'value' => Appointment::whereDate('date', today())->whereIn('status', Appointment::ACTIVE_STATUSES)->count(),
+                'value' => Appointment::query()
+                    ->tap(fn ($q) => StudentScope::apply($q, StudentScope::studentId($user)))
+                    ->whereDate('date', today())
+                    ->whereIn('status', Appointment::ACTIVE_STATUSES)
+                    ->count(),
                 'url' => route('admin.appointments.index'),
                 'icon' => 'CalendarRange',
             ] : null,
@@ -120,7 +127,11 @@ class DashboardController extends Controller
             ] : null,
             $can('patients.view') ? [
                 'label' => 'Pacientes activos',
-                'value' => Patient::where('status', 'activo')->count(),
+                'value' => Patient::query()
+                    ->tap(fn ($q) => TeacherScope::apply($q, TeacherScope::teacherId($user)))
+                    ->tap(fn ($q) => StudentScope::apply($q, StudentScope::studentId($user)))
+                    ->where('status', 'activo')
+                    ->count(),
                 'url' => route('admin.patients.index'),
                 'icon' => 'Contact',
             ] : null,

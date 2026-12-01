@@ -144,7 +144,7 @@ defineOptions({
         <AdminCard title="Información de la sesión" :icon="Info">
             <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 <DetailItem label="Clínica">
-                    <Link :href="admin.clinics.show(session.clinic.id).url" class="text-sm font-semibold text-[#941B2B] hover:underline">
+                    <Link :href="admin.clinics.show(session.clinic.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         {{ session.clinic.name }}
                     </Link>
                 </DetailItem>
@@ -152,7 +152,7 @@ defineOptions({
                 <DetailItem label="Supervisor" :value="session.supervisor ? fullName(session.supervisor.people) : null" />
                 <DetailItem label="Periodo" :value="session.academic_period?.name" />
                 <DetailItem label="Grupo">
-                    <Link v-if="session.group" :href="admin.groups.show(session.group.id).url" class="text-sm font-semibold text-[#941B2B] hover:underline">
+                    <Link v-if="session.group" :href="admin.groups.show(session.group.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         {{ session.group.code }}
                     </Link>
                     <span v-else class="text-sm text-[#858B93]">—</span>
@@ -180,7 +180,7 @@ defineOptions({
                     <button
                         v-if="form.students.length"
                         type="button"
-                        class="text-xs font-semibold text-[#941B2B] hover:underline"
+                        class="text-xs font-semibold text-[#B50000] hover:underline"
                         @click="markAll('asistio')"
                     >
                         Marcar todos como asistió
@@ -214,7 +214,7 @@ defineOptions({
                                 <td class="py-2 text-right">
                                     <button
                                         type="button"
-                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]"
                                         title="Quitar de la sesión"
                                         @click="form.students.splice(index, 1)"
                                     >
@@ -264,7 +264,7 @@ defineOptions({
                 <template #footer>
                     <Link
                         :href="admin.clinicIncidents.create({ query: { clinic_id: session.clinic.id, clinical_session_id: session.id, space_id: session.space?.id } }).url"
-                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                     >
                         <Plus class="h-4 w-4" /> Reportar incidencia
                     </Link>

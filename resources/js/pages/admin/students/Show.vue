@@ -186,7 +186,7 @@ defineOptions({
                 <AdminCard title="Programa académico" :icon="GraduationCap">
                     <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         <DetailItem label="Programa">
-                            <Link :href="admin.academicPrograms.show(enrollment.academic_program.id).url" class="text-[#941B2B] hover:underline">
+                            <Link :href="admin.academicPrograms.show(enrollment.academic_program.id).url" class="text-[#B50000] hover:underline">
                                 {{ enrollment.academic_program.name }}
                             </Link>
                         </DetailItem>
@@ -201,7 +201,7 @@ defineOptions({
                         <DetailItem v-if="enrollment.status === 'baja'" label="Baja" :value="formatDate(enrollment.withdrawn_at)" />
                     </dl>
 
-                    <p v-if="enrollment.withdrawal_reason" class="mt-5 rounded-xl border border-[#E8C7CC] bg-[#F9ECEE] p-4 text-sm text-[#721421]">
+                    <p v-if="enrollment.withdrawal_reason" class="mt-5 rounded-xl border border-[#EEC7C7] bg-[#FBEBEB] p-4 text-sm text-[#910000]">
                         <strong>Motivo de la baja:</strong> {{ enrollment.withdrawal_reason }}
                     </p>
 
@@ -233,7 +233,7 @@ defineOptions({
                                     <button v-if="canEdit" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]" title="Editar" @click="openRegistration(registration)">
                                         <Pencil class="h-4 w-4" />
                                     </button>
-                                    <button v-if="canEdit" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroyRegistration(registration)">
+                                    <button v-if="canEdit" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroyRegistration(registration)">
                                         <Trash2 class="h-4 w-4" />
                                     </button>
                                 </div>
@@ -264,7 +264,7 @@ defineOptions({
                 <AdminCard title="Historial interno" :icon="History">
                     <ol v-if="enrollment.status_changes.length" class="relative ml-2 border-l border-[#E3E5E8]">
                         <li v-for="change in enrollment.status_changes" :key="change.id" class="mb-5 ml-5 last:mb-0">
-                            <span class="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-[#941B2B]" />
+                            <span class="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-[#B50000]" />
                             <p class="text-sm font-semibold text-[#292D32]">
                                 {{ change.from_status ? `${label(change.from_status)} → ` : '' }}{{ label(change.to_status) }}
                             </p>

@@ -71,9 +71,9 @@ defineOptions({
                     v-for="report in section.reports"
                     :key="report.key"
                     :href="admin.reports.show(report.key).url"
-                    class="group flex items-start gap-4 rounded-2xl border border-[#E3E5E8] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B8BEC6] hover:shadow-[0_8px_24px_-12px_rgba(41,45,50,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#941B2B] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                    class="group flex items-start gap-4 rounded-2xl border border-[#E3E5E8] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B8BEC6] hover:shadow-[0_8px_24px_-12px_rgba(41,45,50,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B50000] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F9ECEE] text-[#941B2B] transition-colors group-hover:bg-[#34383D] group-hover:text-white">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000] transition-colors group-hover:bg-[#34383D] group-hover:text-white">
                         <component :is="reportIcon(report.icon)" class="h-5 w-5" />
                     </span>
 

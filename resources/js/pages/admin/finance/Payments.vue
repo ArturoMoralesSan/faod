@@ -110,7 +110,7 @@ defineOptions({
             <template #table-body>
                 <tr v-for="p in payments.data" :key="p.id" class="transition-colors hover:bg-[#F4F5F6]">
                     <td class="px-5 py-4 sm:px-6">
-                        <Link :href="admin.finance.payments.show(p.id).url" class="font-semibold text-[#941B2B] hover:underline">{{ p.folio }}</Link>
+                        <Link :href="admin.finance.payments.show(p.id).url" class="font-semibold text-[#B50000] hover:underline">{{ p.folio }}</Link>
                         <p class="text-xs text-[#858B93]">{{ formatDateTime(p.paid_at) }}<template v-if="p.receiver"> · {{ p.receiver.name }}</template></p>
                     </td>
                     <td class="px-5 py-4 sm:px-6">

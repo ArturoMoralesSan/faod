@@ -40,7 +40,7 @@ defineProps<{
                             {{ [m.lot?.lot_number ? `Lote ${m.lot.lot_number}` : null, m.lot?.expires_at ? `Cad. ${m.lot.expires_at.substring(0, 10)}` : null].filter(Boolean).join(' · ') }}
                         </p>
                     </td>
-                    <td :class="['whitespace-nowrap px-4 py-3 text-right font-semibold', m.quantity >= 0 ? 'text-[#187744]' : 'text-[#941B2B]']">
+                    <td :class="['whitespace-nowrap px-4 py-3 text-right font-semibold', m.quantity >= 0 ? 'text-[#187744]' : 'text-[#B50000]']">
                         {{ m.quantity > 0 ? '+' : '' }}{{ formatQty(m.quantity) }} {{ unit ?? m.item?.unit }}
                     </td>
                     <td class="whitespace-nowrap px-4 py-3 text-right text-[#292D32]">{{ formatQty(m.balance_after) }}</td>

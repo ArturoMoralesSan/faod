@@ -32,12 +32,12 @@ withDefaults(
             'transition-[transform,background-color,color,border-color] duration-[250ms] ease-in-out',
             'motion-reduce:transition-none',
             'hover:-translate-y-0.5 active:translate-y-0',
-            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#E8C7CC] focus-visible:outline-offset-2',
+            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#EEC7C7] focus-visible:outline-offset-2',
             'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0',
             block ? 'w-full' : '',
 
             variant === 'primary'
-                ? 'border-[#941B2B] bg-[#941B2B] text-white hover:border-[#941B2B] hover:bg-white hover:text-[#292D32]'
+                ? 'border-[#B50000] bg-[#B50000] text-white hover:border-[#B50000] hover:bg-white hover:text-[#292D32]'
                 : '',
 
             variant === 'secondary'
@@ -45,7 +45,7 @@ withDefaults(
                 : '',
 
             variant === 'danger'
-                ? 'border-[#721421] bg-[#721421] text-white hover:border-[#721421] hover:bg-white hover:text-[#292D32]'
+                ? 'border-[#910000] bg-[#910000] text-white hover:border-[#910000] hover:bg-white hover:text-[#292D32]'
                 : '',
         ]"
     >

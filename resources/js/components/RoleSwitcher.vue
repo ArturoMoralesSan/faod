@@ -47,11 +47,11 @@ const switchRole = (role: RoleSummary): void => {
                 <DropdownMenuTrigger as-child>
                     <SidebarMenuButton
                         size="lg"
-                        class="border border-[#E8C7CC] bg-[#F9ECEE]/60 data-[state=open]:bg-[#F1F2F4]"
+                        class="border border-[#EEC7C7] bg-[#FBEBEB]/60 data-[state=open]:bg-[#F1F2F4]"
                         tooltip="Cambiar rol"
                     >
                         <div
-                            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#941B2B] text-white"
+                            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#B50000] text-white"
                         >
                             <ShieldCheck class="size-4" />
                         </div>
@@ -61,12 +61,12 @@ const switchRole = (role: RoleSummary): void => {
                                 Navegando como
                             </span>
 
-                            <span class="truncate text-sm font-semibold text-[#941B2B]">
+                            <span class="truncate text-sm font-semibold text-[#B50000]">
                                 {{ label(activeRole?.name) }}
                             </span>
                         </div>
 
-                        <ChevronsUpDown class="ml-auto size-4 text-[#941B2B]" />
+                        <ChevronsUpDown class="ml-auto size-4 text-[#B50000]" />
                     </SidebarMenuButton>
                 </DropdownMenuTrigger>
 
@@ -88,13 +88,13 @@ const switchRole = (role: RoleSummary): void => {
                         class="cursor-pointer gap-2"
                         @click="switchRole(role)"
                     >
-                        <ShieldCheck class="size-4 text-[#941B2B]" />
+                        <ShieldCheck class="size-4 text-[#B50000]" />
 
                         <span class="flex-1">{{ label(role.name) }}</span>
 
                         <Check
                             v-if="role.id === activeRole?.id"
-                            class="size-4 text-[#941B2B]"
+                            class="size-4 text-[#B50000]"
                         />
                     </DropdownMenuItem>
                 </DropdownMenuContent>

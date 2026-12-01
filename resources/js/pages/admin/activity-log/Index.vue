@@ -51,7 +51,7 @@ const { filters, hasFilters, submit, clear } = useIndexFilters(
 const EVENTS: Record<string, { label: string; classes: string }> = {
     created: { label: 'Creó', classes: 'bg-[#E8F5EE] text-[#1F7A4D]' },
     updated: { label: 'Modificó', classes: 'bg-[#EAF1FB] text-[#2457A6]' },
-    deleted: { label: 'Eliminó', classes: 'bg-[#F9ECEE] text-[#941B2B]' },
+    deleted: { label: 'Eliminó', classes: 'bg-[#FBEBEB] text-[#B50000]' },
     restored: { label: 'Restauró', classes: 'bg-[#FDF4E3] text-[#8A5A00]' },
 };
 
@@ -171,7 +171,7 @@ defineOptions({
                             <button
                                 v-if="log.changes"
                                 type="button"
-                                class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#941B2B] hover:bg-[#F1F2F4]"
+                                class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#B50000] hover:bg-[#F1F2F4]"
                                 :aria-expanded="expanded.has(log.id)"
                                 @click="toggle(log.id)"
                             >
@@ -195,7 +195,7 @@ defineOptions({
                                 <tbody class="divide-y divide-[#E3E5E8]">
                                     <tr v-for="(pair, field) in log.changes" :key="field">
                                         <td class="py-2 pr-3 font-medium capitalize text-[#383D43]">{{ label(String(field)) }}</td>
-                                        <td v-if="log.event !== 'created'" class="break-words py-2 pr-3 text-[#941B2B]">{{ display(pair[0]) }}</td>
+                                        <td v-if="log.event !== 'created'" class="break-words py-2 pr-3 text-[#B50000]">{{ display(pair[0]) }}</td>
                                         <td class="break-words py-2 text-[#1F7A4D]">{{ display(pair[1]) }}</td>
                                     </tr>
                                 </tbody>

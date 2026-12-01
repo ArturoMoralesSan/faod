@@ -14,8 +14,8 @@ defineProps<{
 </script>
 
 <template>
-    <section class="relative isolate overflow-hidden bg-[#5E0F1B] text-white">
-        <div class="absolute inset-0 -z-10 bg-gradient-to-br from-[#2A060C] via-[#5E0F1B] to-[#941B2B]" />
+    <section class="relative isolate overflow-hidden bg-[#700000] text-white">
+        <div class="absolute inset-0 -z-10 bg-gradient-to-br from-[#2E0000] via-[#700000] to-[#B50000]" />
         <div class="pointer-events-none absolute -right-32 -top-32 -z-10 size-[420px] rounded-full border border-white/10" />
         <div class="pointer-events-none absolute -right-12 -top-12 -z-10 size-[260px] rounded-full border border-white/10" />
 
@@ -28,7 +28,7 @@ defineProps<{
                     <span v-else class="text-white/90">{{ crumb.label }}</span>
                 </template>
             </nav>
-            <p v-if="eyebrow" class="mt-8 text-xs font-bold uppercase tracking-[0.16em] text-[#F6D6DB]">{{ eyebrow }}</p>
+            <p v-if="eyebrow" class="mt-8 text-xs font-bold uppercase tracking-[0.16em] text-[#F7D6D6]">{{ eyebrow }}</p>
             <h1 :class="['font-[\'Manrope\',sans-serif] text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl', eyebrow ? 'mt-2' : 'mt-8']">{{ title }}</h1>
             <p v-if="text" class="mt-4 max-w-2xl text-base leading-7 text-white/80 sm:text-lg">{{ text }}</p>
             <slot />

@@ -24,7 +24,7 @@ withDefaults(
             'transition-[transform,background-color,color,border-color] duration-[250ms] ease-in-out motion-reduce:transition-none',
             'hover:-translate-y-0.5 hover:border-[#B8BEC6] hover:bg-[#F1F2F4] hover:text-[#292D32]',
             'active:translate-y-0',
-            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#E8C7CC] focus-visible:outline-offset-2',
+            'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#EEC7C7] focus-visible:outline-offset-2',
             block ? 'w-full' : '',
         ]"
     >

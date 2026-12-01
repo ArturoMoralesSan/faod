@@ -76,11 +76,11 @@
     color-scheme: light;
 
     /* Colores institucionales */
-    --ujed-red: #941B2B;
-    --ujed-red-dark: #721421;
-    --ujed-red-hover: #831827;
-    --ujed-red-light: #F9ECEE;
-    --ujed-red-border: #E8C7CC;
+    --ujed-red: #B50000;
+    --ujed-red-dark: #910000;
+    --ujed-red-hover: #A30000;
+    --ujed-red-light: #FBEBEB;
+    --ujed-red-border: #EEC7C7;
 
     /* Grises institucionales */
     --ujed-gray: #5F646C;
@@ -100,7 +100,7 @@
     --popover-foreground: #292D32;
 
     /* Color principal */
-    --primary: #941B2B;
+    --primary: #B50000;
     --primary-foreground: #FFFFFF;
 
     /* Secundarios */
@@ -122,10 +122,10 @@
     /* Bordes y controles */
     --border: #E3E5E8;
     --input: #DDE0E4;
-    --ring: #941B2B;
+    --ring: #B50000;
 
     /* Gráficas */
-    --chart-1: #941B2B;
+    --chart-1: #B50000;
     --chart-2: #647D70;
     --chart-3: #A78B58;
     --chart-4: #687B99;
@@ -138,14 +138,14 @@
     --sidebar-background: #FFFFFF;
     --sidebar-foreground: #383D43;
 
-    --sidebar-primary: #941B2B;
+    --sidebar-primary: #B50000;
     --sidebar-primary-foreground: #FFFFFF;
 
     --sidebar-accent: #F1F2F4;
     --sidebar-accent-foreground: #292D32;
 
     --sidebar-border: #E9EAED;
-    --sidebar-ring: #941B2B;
+    --sidebar-ring: #B50000;
 
     --sidebar: #FFFFFF;
 }
@@ -196,7 +196,7 @@
 
 * {
     scrollbar-width: thin;
-    scrollbar-color: #C9B2B5 transparent;
+    scrollbar-color: #CBB0B0 transparent;
 }
 
 *::-webkit-scrollbar {
@@ -209,7 +209,7 @@
 }
 
 *::-webkit-scrollbar-thumb {
-    background: #C9B2B5;
+    background: #CBB0B0;
     border-radius: 10px;
 }
 
@@ -282,7 +282,7 @@
 }
 
 [data-sidebar="menu-sub-button"]:hover {
-    background-color: #F8F2F3;
+    background-color: #F9F1F1;
     color: var(--ujed-red);
 }
 
@@ -382,7 +382,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-    background-color: #FAF6F7;
+    background-color: #FAF5F5;
 }
 
 /* =========================================================

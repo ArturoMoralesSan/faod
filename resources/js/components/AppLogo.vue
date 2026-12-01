@@ -13,7 +13,7 @@ const logoUrl =
         />
 
         <div class="flex min-w-0 flex-col leading-tight">
-            <span class="truncate text-[11px] font-extrabold tracking-wide text-[#991B2B]">
+            <span class="truncate text-[11px] font-extrabold tracking-wide text-[#B50000]">
                 FACULTAD DE ODONTOLOGÍA
             </span>
 

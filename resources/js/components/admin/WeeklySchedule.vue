@@ -23,7 +23,7 @@ const emit = defineEmits<{
 }>();
 
 const PALETTE = [
-    'border-[#E8C7CC] bg-[#F9ECEE] text-[#721421]',
+    'border-[#EEC7C7] bg-[#FBEBEB] text-[#910000]',
     'border-[#BFE3CC] bg-[#E2F3E8] text-[#145F37]',
     'border-[#C7D7EE] bg-[#EAF1FB] text-[#1F4F8F]',
     'border-[#F1DDB0] bg-[#FDF6E7] text-[#7A4F00]',

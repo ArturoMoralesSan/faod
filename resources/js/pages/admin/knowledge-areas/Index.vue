@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { BookOpen, Pencil, Plus } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 import ActiveSwitch from '@/components/admin/ActiveSwitch.vue';
-import AdminButton from '@/components/admin/AdminButton.vue';
-import AdminCard from '@/components/admin/AdminCard.vue';
+import DataTable from '@/components/admin/DataTable.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
+import FilterChip from '@/components/admin/FilterChip.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
+import TableActions from '@/components/admin/TableActions.vue';
+import { filterValue, useIndexFilters } from '@/composables/useIndexFilters';
 import { confirmDelete } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
+import type { Paginated } from '@/types/admin';
 
 interface KnowledgeArea {
     id: number;
@@ -21,9 +25,15 @@ interface KnowledgeArea {
     teachers_count: number;
 }
 
-defineProps<{
-    areas: KnowledgeArea[];
+const props = defineProps<{
+    areas: Paginated<KnowledgeArea>;
+    filters: { search?: string };
 }>();
+
+const { filters, hasFilters, submit: search, clear } = useIndexFilters(
+    () => admin.knowledgeAreas.index().url,
+    { search: filterValue(props.filters.search) },
+);
 
 const dialogOpen = ref(false);
 const editing = ref<KnowledgeArea | null>(null);
@@ -96,49 +106,66 @@ defineOptions({
             @action="openCreate"
         />
 
-        <AdminCard :padding="false">
-            <table v-if="areas.length" class="w-full border-collapse text-left text-sm">
-                <thead class="bg-[#F7F8FA] text-xs font-semibold uppercase tracking-wide text-[#383D43]">
-                    <tr>
-                        <th class="px-5 py-4 sm:px-6">Área</th>
-                        <th class="px-5 py-4 sm:px-6">Docentes</th>
-                        <th class="px-5 py-4 sm:px-6">Estado</th>
-                        <th class="px-5 py-4 text-right sm:px-6">Acciones</th>
-                    </tr>
-                </thead>
+        <DataTable
+            v-model:search="filters.search"
+            :pagination="areas"
+            :is-empty="areas.data.length === 0"
+            :empty-colspan="4"
+            search-placeholder="Buscar por nombre..."
+            :has-filters="hasFilters"
+            @search="search"
+            @clear-filters="clear"
+        >
+            <template #active-filters>
+                <FilterChip v-if="filters.search">Búsqueda: {{ filters.search }}</FilterChip>
+            </template>
 
-                <tbody class="divide-y divide-[#E3E5E8]">
-                    <tr v-for="area in areas" :key="area.id" class="hover:bg-[#F4F5F6]">
-                        <td class="px-5 py-4 font-semibold text-[#292D32] sm:px-6">{{ area.name }}</td>
-                        <td class="px-5 py-4 text-[#525960] sm:px-6">{{ area.teachers_count }}</td>
-                        <td class="px-5 py-4 sm:px-6"><StatusBadge :value="area.is_active" /></td>
-                        <td class="px-5 py-4 sm:px-6">
-                            <div class="flex justify-end gap-1.5">
-                                <AdminButton variant="secondary" :icon="Pencil" @click="openEdit(area)">
-                                    Editar
-                                </AdminButton>
+            <template #table-head>
+                <tr>
+                    <th class="px-5 py-4 font-semibold text-[#383D43] sm:px-6">Área</th>
+                    <th class="px-5 py-4 font-semibold text-[#383D43] sm:px-6">Docentes</th>
+                    <th class="px-5 py-4 font-semibold text-[#383D43] sm:px-6">Estado</th>
+                    <th class="px-5 py-4 text-right font-semibold text-[#383D43] sm:px-6">Acciones</th>
+                </tr>
+            </template>
 
-                                <button
-                                    type="button"
-                                    class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#E8C7CC] text-[#941B2B] transition-colors hover:bg-[#F1F2F4] hover:text-[#292D32]"
-                                    title="Eliminar"
-                                    @click="destroy(area)"
-                                >
-                                    <Trash2 class="h-4 w-4" />
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <template #table-body>
+                <tr v-for="area in areas.data" :key="area.id" class="transition-colors hover:bg-[#F4F5F6]">
+                    <td class="px-5 py-4 font-semibold text-[#292D32] sm:px-6">{{ area.name }}</td>
+                    <td class="px-5 py-4 text-[#525960] sm:px-6">{{ area.teachers_count }}</td>
+                    <td class="px-5 py-4 sm:px-6"><StatusBadge :value="area.is_active" /></td>
 
-            <EmptyState
-                v-else
-                :icon="BookOpen"
-                title="Sin áreas registradas"
-                description="Agrega la primera área de conocimiento."
-            />
-        </AdminCard>
+                    <TableActions
+                        :show-view="false"
+                        :show-edit="false"
+                        item-name="área"
+                        permission="knowledge-areas"
+                        @delete="destroy(area)"
+                    >
+                        <!-- Editar abre el diálogo, no otra página -->
+                        <button
+                            v-if="can('knowledge-areas.edit')"
+                            type="button"
+                            title="Editar área"
+                            aria-label="Editar área"
+                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#E3E5E8] bg-white px-3 text-xs font-semibold text-[#383D43] transition-colors duration-[250ms] ease-in-out hover:border-[#B8BEC6] hover:bg-[#F1F2F4] hover:text-[#292D32] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B50000] focus-visible:outline-offset-2 motion-reduce:transition-none"
+                            @click="openEdit(area)"
+                        >
+                            <Pencil :size="15" :stroke-width="1.8" />
+                            <span>Editar</span>
+                        </button>
+                    </TableActions>
+                </tr>
+            </template>
+
+            <template #empty>
+                <EmptyState
+                    :icon="BookOpen"
+                    title="No se encontraron áreas"
+                    :description="hasFilters ? 'Prueba con otra búsqueda.' : 'Agrega la primera área de conocimiento.'"
+                />
+            </template>
+        </DataTable>
 
         <FormDialog
             v-model:open="dialogOpen"

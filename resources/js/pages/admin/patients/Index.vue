@@ -120,7 +120,7 @@ defineOptions({
                     <td class="px-5 py-4 sm:px-6">
                         <p class="flex items-center gap-1.5 font-semibold text-[#292D32]">
                             {{ fullName(patient.people) }}
-                            <TriangleAlert v-if="patient.allergies_count" class="h-4 w-4 text-[#941B2B]" title="Tiene alergias registradas" />
+                            <TriangleAlert v-if="patient.allergies_count" class="h-4 w-4 text-[#B50000]" title="Tiene alergias registradas" />
                         </p>
                         <p class="mt-0.5 text-xs text-[#858B93]">
                             {{ patient.record_number }}

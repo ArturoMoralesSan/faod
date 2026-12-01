@@ -128,6 +128,6 @@ const submit = (): void => {
         <div class="md:col-span-2">
             <FormTextarea id="in_notes" v-model="form.notes" label="Notas" :rows="2" :error="form.errors.notes" />
         </div>
-        <p v-if="form.errors.activity_participant_id" class="md:col-span-2 text-sm text-[#941B2B]">{{ form.errors.activity_participant_id }}</p>
+        <p v-if="form.errors.activity_participant_id" class="md:col-span-2 text-sm text-[#B50000]">{{ form.errors.activity_participant_id }}</p>
     </FormDialog>
 </template>

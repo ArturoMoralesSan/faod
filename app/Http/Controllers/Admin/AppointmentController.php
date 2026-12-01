@@ -12,6 +12,7 @@ use App\Models\StudentProfile;
 use App\Models\TeacherProfile;
 use App\Models\TreatmentPlan;
 use App\Notifications\AppointmentReminder;
+use App\Support\StudentScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -32,6 +33,7 @@ class AppointmentController extends Controller
         $people = ':id,first_name,middle_name,paternal_surname,maternal_surname,phone,personal_email';
 
         $query = Appointment::query()
+            ->tap(fn ($q) => StudentScope::apply($q, StudentScope::studentId($request->user())))
             ->with([
                 "patient.people{$people}",
                 'clinic:id,name',
@@ -149,7 +151,7 @@ class AppointmentController extends Controller
     {
         abort_if($appointment->isClosed(), 422, 'La cita ya está cerrada.');
 
-        $appointment->update($request->validated());
+        $appointment->update($this->keepOwnStudent($request, $request->validated()));
 
         return redirect()
             ->route('admin.appointments.index', ['date' => $appointment->date->toDateString(), 'clinic_id' => $appointment->clinic_id])
@@ -201,7 +203,7 @@ class AppointmentController extends Controller
 
         DB::transaction(function () use ($request, $appointment) {
             Appointment::create([
-                ...$request->validated(),
+                ...$this->keepOwnStudent($request, $request->validated()),
                 'status' => 'programada',
                 'rescheduled_from_id' => $appointment->id,
                 'created_by' => $request->user()->id,
@@ -274,5 +276,17 @@ class AppointmentController extends Controller
                 : [],
             'patientSearchUrl' => route('admin.patients.search'),
         ];
+    }
+
+    /** Con el rol alumno la cita sigue siendo suya: no puede pasársela a otro alumno. */
+    private function keepOwnStudent(Request $request, array $data): array
+    {
+        $studentId = StudentScope::studentId($request->user());
+
+        if ($studentId !== null) {
+            $data['student_profile_id'] = $studentId;
+        }
+
+        return $data;
     }
 }

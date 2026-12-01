@@ -88,7 +88,7 @@ defineOptions({
                 <div class="mt-4">
                     <template v-if="r.open_session">
                         <p class="text-xs text-[#737982]">Abierta {{ formatDateTime(r.open_session.opened_at) }}<template v-if="r.open_session.opener"> por {{ r.open_session.opener.name }}</template></p>
-                        <Link :href="admin.finance.cashSessions.show(r.open_session.id).url" class="mt-2 inline-block text-sm font-semibold text-[#941B2B] hover:underline">Ver turno y hacer corte</Link>
+                        <Link :href="admin.finance.cashSessions.show(r.open_session.id).url" class="mt-2 inline-block text-sm font-semibold text-[#B50000] hover:underline">Ver turno y hacer corte</Link>
                     </template>
                     <AdminButton v-else :icon="LockOpen" @click="startOpening(r.id)">Abrir caja</AdminButton>
                 </div>
@@ -111,7 +111,7 @@ defineOptions({
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span v-if="difference(s) !== null && difference(s) !== 0" :class="['text-xs font-semibold', difference(s)! < 0 ? 'text-[#941B2B]' : 'text-[#187744]']">
+                            <span v-if="difference(s) !== null && difference(s) !== 0" :class="['text-xs font-semibold', difference(s)! < 0 ? 'text-[#B50000]' : 'text-[#187744]']">
                                 {{ difference(s)! > 0 ? 'Sobrante' : 'Faltante' }} {{ formatMoney(Math.abs(difference(s)!)) }}
                             </span>
                             <StatusBadge :value="s.status" />

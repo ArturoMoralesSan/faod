@@ -237,7 +237,7 @@ defineOptions({
                                         <button v-if="canEdit" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]" title="Editar" @click="openSubject(subject)">
                                             <Pencil class="h-4 w-4" />
                                         </button>
-                                        <button v-if="canEdit" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Quitar" @click="removeSubject(subject)">
+                                        <button v-if="canEdit" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Quitar" @click="removeSubject(subject)">
                                             <Trash2 class="h-4 w-4" />
                                         </button>
                                     </div>
@@ -271,7 +271,7 @@ defineOptions({
                                 <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]" title="Editar" @click="openModule(module)">
                                     <Pencil class="h-4 w-4" />
                                 </button>
-                                <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroyModule(module)">
+                                <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroyModule(module)">
                                     <Trash2 class="h-4 w-4" />
                                 </button>
                             </div>

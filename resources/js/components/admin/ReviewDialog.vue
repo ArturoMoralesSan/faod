@@ -38,7 +38,7 @@ watch(open, (isOpen) => {
 const TONES: Record<string, string> = {
     autorizado: 'border-[#187744] bg-[#E2F3E8] text-[#187744]',
     correcciones: 'border-[#8A5A00] bg-[#FDF6E7] text-[#8A5A00]',
-    rechazado: 'border-[#941B2B] bg-[#F9ECEE] text-[#941B2B]',
+    rechazado: 'border-[#B50000] bg-[#FBEBEB] text-[#B50000]',
 };
 
 const submit = (): void => {

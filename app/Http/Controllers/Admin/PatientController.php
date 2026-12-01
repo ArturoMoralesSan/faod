@@ -17,6 +17,7 @@ use App\Models\People;
 use App\Models\Specialty;
 use App\Models\StudentProfile;
 use App\Models\TeacherProfile;
+use App\Support\StudentScope;
 use App\Support\TeacherScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -35,6 +36,7 @@ class PatientController extends Controller
     {
         $patients = Patient::query()
             ->tap(fn ($q) => TeacherScope::apply($q, TeacherScope::teacherId($request->user())))
+            ->tap(fn ($q) => StudentScope::apply($q, StudentScope::studentId($request->user())))
             ->with([
                 'people:id,first_name,middle_name,paternal_surname,maternal_surname,phone,birth_date,curp',
                 'clinic:id,name',
@@ -82,6 +84,8 @@ class PatientController extends Controller
             Patient::query()
                 ->with('people:id,first_name,middle_name,paternal_surname,maternal_surname,phone')
                 ->where('status', '!=', 'baja')
+                ->tap(fn ($q) => TeacherScope::apply($q, TeacherScope::teacherId($request->user())))
+                ->tap(fn ($q) => StudentScope::apply($q, StudentScope::studentId($request->user())))
                 ->where(fn ($q) => $q
                     ->where('record_number', 'like', "%{$search}%")
                     ->orWhereHas('people', fn ($q) => $q->search($search)))

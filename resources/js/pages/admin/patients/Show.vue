@@ -240,7 +240,7 @@ const toggleSymptom = (symptom: string): void => {
 
 /** Color de la escala de dolor: verde (leve), ámbar (moderado), rojo (intenso). */
 const painTone = (value: number | null): string =>
-    value === null ? '' : value >= 7 ? 'bg-[#941B2B] text-white' : value >= 4 ? 'bg-[#D99A1E] text-white' : 'bg-[#187744] text-white';
+    value === null ? '' : value >= 7 ? 'bg-[#B50000] text-white' : value >= 4 ? 'bg-[#D99A1E] text-white' : 'bg-[#187744] text-white';
 
 /* --------------------------- Registros del expediente --------------------------- */
 
@@ -506,7 +506,7 @@ const money = formatMoney;
 const ALLERGY_TONES: Record<string, string> = {
     leve: 'border-[#F1DDB0] bg-[#FDF6E7] text-[#8A5A00]',
     moderada: 'border-[#F5C9A8] bg-[#FDEFE4] text-[#A64B00]',
-    grave: 'border-[#941B2B] bg-[#941B2B] text-white',
+    grave: 'border-[#B50000] bg-[#B50000] text-white',
 };
 
 defineOptions({
@@ -537,7 +537,7 @@ defineOptions({
             <template #details>
                 <div class="mt-2 flex flex-wrap items-center gap-3">
                     <StatusBadge :value="patient.status" />
-                    <Link v-if="can.billing" :href="admin.finance.accounts.show({ type: 'patient', id: patient.id }).url" class="text-sm font-semibold text-[#941B2B] hover:underline">
+                    <Link v-if="can.billing" :href="admin.finance.accounts.show({ type: 'patient', id: patient.id }).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         Estado de cuenta
                     </Link>
                 </div>
@@ -547,7 +547,7 @@ defineOptions({
         <!-- Alerta de alergias -->
         <div
             v-if="patient.allergies.length"
-            class="flex items-start gap-3 rounded-2xl border border-[#E8C7CC] bg-[#F9ECEE] p-4 text-[#941B2B]"
+            class="flex items-start gap-3 rounded-2xl border border-[#EEC7C7] bg-[#FBEBEB] p-4 text-[#B50000]"
         >
             <TriangleAlert class="mt-0.5 h-5 w-5 shrink-0" />
             <div>
@@ -627,7 +627,7 @@ defineOptions({
                                         <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]" title="Editar" @click="openDiagnosis(d.id)">
                                             <Pencil class="h-4 w-4" />
                                         </button>
-                                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeDiagnosis(d.id)">
+                                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeDiagnosis(d.id)">
                                             <Trash2 class="h-4 w-4" />
                                         </button>
                                     </template>
@@ -638,7 +638,7 @@ defineOptions({
                     <p v-else class="text-sm italic text-[#858B93]">Sin diagnósticos registrados.</p>
 
                     <template v-if="can.diagnose" #footer>
-                        <button type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline" @click="openDiagnosis()">
+                        <button type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline" @click="openDiagnosis()">
                             <Plus class="h-4 w-4" /> Registrar diagnóstico
                         </button>
                     </template>
@@ -672,7 +672,7 @@ defineOptions({
                     <p v-else class="text-sm italic text-[#858B93]">Sin planes de tratamiento.</p>
 
                     <template v-if="can.treat" #footer>
-                        <button type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline" @click="openPlan">
+                        <button type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline" @click="openPlan">
                             <Plus class="h-4 w-4" /> Nuevo plan de tratamiento
                         </button>
                     </template>
@@ -701,7 +701,7 @@ defineOptions({
                                     <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]" title="Editar" @click="openRecord('consultations', c.id)">
                                         <Pencil class="h-4 w-4" />
                                     </button>
-                                    <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeRecord('consultations', c.id)">
+                                    <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeRecord('consultations', c.id)">
                                         <Trash2 class="h-4 w-4" />
                                     </button>
                                 </div>
@@ -711,7 +711,7 @@ defineOptions({
                     <p v-else class="text-sm italic text-[#858B93]">Sin consultas registradas.</p>
 
                     <template v-if="canEdit" #footer>
-                        <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline" @click="openRecord('consultations')">
+                        <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline" @click="openRecord('consultations')">
                             <Plus class="h-4 w-4" /> Registrar consulta
                         </button>
                     </template>
@@ -721,7 +721,7 @@ defineOptions({
                 <AdminCard title="Notas de evolución" :icon="NotebookPen">
                     <ol v-if="patient.progress_notes.length" class="relative ml-2 border-l border-[#E3E5E8]">
                         <li v-for="n in patient.progress_notes" :key="n.id" class="mb-5 ml-5 last:mb-0">
-                            <span class="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-[#941B2B]" />
+                            <span class="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-[#B50000]" />
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="text-xs font-semibold text-[#858B93]">{{ formatDateTime(n.noted_at) }}</p>
@@ -734,7 +734,7 @@ defineOptions({
                                     <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]" title="Editar" @click="openRecord('notes', n.id)">
                                         <Pencil class="h-4 w-4" />
                                     </button>
-                                    <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeRecord('notes', n.id)">
+                                    <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeRecord('notes', n.id)">
                                         <Trash2 class="h-4 w-4" />
                                     </button>
                                 </div>
@@ -744,7 +744,7 @@ defineOptions({
                     <p v-else class="text-sm italic text-[#858B93]">Sin notas de evolución.</p>
 
                     <template v-if="canEdit" #footer>
-                        <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline" @click="openRecord('notes')">
+                        <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline" @click="openRecord('notes')">
                             <Plus class="h-4 w-4" /> Agregar nota
                         </button>
                     </template>
@@ -766,7 +766,7 @@ defineOptions({
                     <p v-else class="text-sm italic text-[#858B93]">Sin citas próximas.</p>
 
                     <template v-if="can.schedule" #footer>
-                        <Link :href="admin.appointments.create({ query: { patient_id: patient.id } }).url" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline">
+                        <Link :href="admin.appointments.create({ query: { patient_id: patient.id } }).url" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline">
                             <Plus class="h-4 w-4" /> Agendar cita
                         </Link>
                     </template>
@@ -785,7 +785,7 @@ defineOptions({
                                 <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="openRecord('allergies', a.id)">
                                     <Pencil class="h-4 w-4" />
                                 </button>
-                                <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeRecord('allergies', a.id)">
+                                <button v-if="canEdit" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeRecord('allergies', a.id)">
                                     <Trash2 class="h-4 w-4" />
                                 </button>
                             </div>
@@ -794,7 +794,7 @@ defineOptions({
                     <p v-else class="text-sm italic text-[#858B93]">Sin alergias conocidas.</p>
 
                     <template v-if="canEdit" #footer>
-                        <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline" @click="openRecord('allergies')">
+                        <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline" @click="openRecord('allergies')">
                             <Plus class="h-4 w-4" /> Agregar alergia
                         </button>
                     </template>
@@ -815,7 +815,7 @@ defineOptions({
                                         <button v-if="canEdit" type="button" class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="openRecord('conditions', c.id)">
                                             <Pencil class="h-3.5 w-3.5" />
                                         </button>
-                                        <button v-if="canEdit" type="button" class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeRecord('conditions', c.id)">
+                                        <button v-if="canEdit" type="button" class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="removeRecord('conditions', c.id)">
                                             <Trash2 class="h-3.5 w-3.5" />
                                         </button>
                                     </div>
@@ -826,7 +826,7 @@ defineOptions({
                     <p v-else class="text-sm italic text-[#858B93]">Sin antecedentes registrados.</p>
 
                     <template v-if="canEdit" #footer>
-                        <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline" @click="openRecord('conditions')">
+                        <button v-if="canEdit" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline" @click="openRecord('conditions')">
                             <Plus class="h-4 w-4" /> Agregar antecedente
                         </button>
                     </template>
@@ -901,7 +901,7 @@ defineOptions({
                         :disabled="!diagnosisForm.tooth"
                         :class="[
                             'h-10 w-10 rounded-lg border text-sm font-bold transition disabled:opacity-40',
-                            diagnosisForm.surfaces.includes(surface) ? 'border-[#941B2B] bg-[#941B2B] text-white' : 'border-[#E3E5E8] bg-white text-[#383D43]',
+                            diagnosisForm.surfaces.includes(surface) ? 'border-[#B50000] bg-[#B50000] text-white' : 'border-[#E3E5E8] bg-white text-[#383D43]',
                         ]"
                         @click="toggleSurface(surface)"
                     >
@@ -1018,7 +1018,7 @@ defineOptions({
                                     :key="symptom"
                                     type="button"
                                     class="rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
-                                    :class="recordForm.symptoms?.includes(symptom) ? 'border-[#941B2B] bg-[#941B2B] text-white' : 'border-[#E3E5E8] bg-white text-[#525960] hover:border-[#B8BEC6] hover:text-[#292D32]'"
+                                    :class="recordForm.symptoms?.includes(symptom) ? 'border-[#B50000] bg-[#B50000] text-white' : 'border-[#E3E5E8] bg-white text-[#525960] hover:border-[#B8BEC6] hover:text-[#292D32]'"
                                     :aria-pressed="recordForm.symptoms?.includes(symptom)"
                                     @click="toggleSymptom(symptom)"
                                 >
@@ -1027,7 +1027,7 @@ defineOptions({
                             </div>
                         </div>
                     </div>
-                    <p v-if="recordForm.errors.symptoms" class="mt-1 text-xs text-[#941B2B]">{{ recordForm.errors.symptoms }}</p>
+                    <p v-if="recordForm.errors.symptoms" class="mt-1 text-xs text-[#B50000]">{{ recordForm.errors.symptoms }}</p>
                 </fieldset>
 
                 <fieldset class="md:col-span-2">
@@ -1045,7 +1045,7 @@ defineOptions({
                             {{ n - 1 }}
                         </button>
                     </div>
-                    <p v-if="recordForm.errors.pain_intensity" class="mt-1 text-xs text-[#941B2B]">{{ recordForm.errors.pain_intensity }}</p>
+                    <p v-if="recordForm.errors.pain_intensity" class="mt-1 text-xs text-[#B50000]">{{ recordForm.errors.pain_intensity }}</p>
                 </fieldset>
 
                 <div class="md:col-span-2">

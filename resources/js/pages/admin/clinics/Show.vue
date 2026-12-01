@@ -251,7 +251,7 @@ defineOptions({
                         </Link>
                         <Link
                             :href="admin.clinicalSessions.create({ query: { clinic_id: clinic.id } }).url"
-                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Programar sesión
                         </Link>
@@ -284,7 +284,7 @@ defineOptions({
                     <div class="flex justify-end border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
                         <Link
                             :href="admin.spaces.create({ query: { clinic_id: clinic.id } }).url"
-                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Nuevo espacio
                         </Link>
@@ -328,7 +328,7 @@ defineOptions({
                                 <p class="text-xs text-[#525960]">
                                     {{ [item.code, item.brand, item.model, item.space?.name].filter(Boolean).join(' · ') }}
                                 </p>
-                                <p v-if="item.next_maintenance_at" :class="['text-xs', maintenanceDue(item) ? 'font-semibold text-[#941B2B]' : 'text-[#858B93]']">
+                                <p v-if="item.next_maintenance_at" :class="['text-xs', maintenanceDue(item) ? 'font-semibold text-[#B50000]' : 'text-[#858B93]']">
                                     Próximo mantenimiento: {{ formatDate(item.next_maintenance_at) }}
                                 </p>
                             </div>
@@ -345,7 +345,7 @@ defineOptions({
                                 </button>
                                 <Link
                                     :href="admin.clinicIncidents.create({ query: { clinic_id: clinic.id, clinic_equipment_id: item.id } }).url"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#941B2B] hover:bg-[#F1F2F4]"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]"
                                     title="Reportar incidencia"
                                 >
                                     <TriangleAlert class="h-4 w-4" />
@@ -359,7 +359,7 @@ defineOptions({
                     <template v-if="canEdit" #footer>
                         <button v-if="canEdit"
                             type="button"
-                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                             @click="openRecord('equipment')"
                         >
                             <Plus class="h-4 w-4" /> Agregar equipo
@@ -387,7 +387,7 @@ defineOptions({
                     <template #footer>
                         <Link
                             :href="admin.clinicIncidents.create({ query: { clinic_id: clinic.id } }).url"
-                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#941B2B] hover:underline"
+                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Reportar incidencia
                         </Link>
@@ -472,7 +472,7 @@ defineOptions({
                     <FormTextarea id="eq_notes" v-model="recordForm.notes" label="Notas" :rows="2" :error="recordForm.errors.notes" />
                 </div>
                 <div v-if="editingId" class="md:col-span-2">
-                    <button type="button" class="text-sm font-semibold text-[#941B2B] hover:underline" @click="dialogOpen = false; removeRecord('equipment', editingId)">
+                    <button type="button" class="text-sm font-semibold text-[#B50000] hover:underline" @click="dialogOpen = false; removeRecord('equipment', editingId)">
                         Eliminar este equipo
                     </button>
                 </div>
