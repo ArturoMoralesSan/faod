@@ -18,7 +18,10 @@ const form = useForm<AcademicPeriodFormData>({
     name: props.period.name,
     starts_at: toDateInput(props.period.starts_at),
     ends_at: toDateInput(props.period.ends_at),
+    type: props.period.type ?? 'ordinario',
     is_current: props.period.is_current,
+    enrollment_starts_at: toDateInput(props.period.enrollment_starts_at),
+    enrollment_ends_at: toDateInput(props.period.enrollment_ends_at),
 });
 
 const submit = (): void => {

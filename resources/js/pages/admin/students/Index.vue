@@ -22,6 +22,7 @@ interface Enrollment {
     academic_program: Option & { specialty: Option | null };
     cohort: Option | null;
     university_registrations: { id: number; status: string }[];
+    standing?: string;
 }
 
 const props = defineProps<{
@@ -33,6 +34,7 @@ const props = defineProps<{
         cohort_id?: string;
         status?: string;
         university_status?: string;
+        standing?: string;
         academic_period_id?: number | string | null;
     };
     statuses: string[];
@@ -51,6 +53,7 @@ const { filters, hasFilters, submit, clear } = useIndexFilters(
         cohort_id: filterValue(props.filters.cohort_id),
         status: filterValue(props.filters.status),
         university_status: filterValue(props.filters.university_status),
+        standing: filterValue(props.filters.standing),
         academic_period_id: filterValue(props.filters.academic_period_id),
     },
 );
@@ -114,6 +117,7 @@ defineOptions({
                 <FilterSelect v-if="filters.academic_program_id" v-model="filters.cohort_id" placeholder="Todas las generaciones" :options="cohortOptions" @change="submit" />
                 <FilterSelect v-model="filters.specialty_id" placeholder="Todas las especialidades" :options="recordOptions(specialties)" @change="submit" />
                 <FilterSelect v-model="filters.status" placeholder="Cualquier situación" :options="enumOptions(statuses)" @change="submit" />
+                <FilterSelect v-model="filters.standing" placeholder="Regulares e irregulares" :options="enumOptions(['regular', 'irregular'])" @change="submit" />
                 <FilterSelect v-model="filters.academic_period_id" placeholder="Periodo vigente" :options="recordOptions(periods)" @change="submit" />
                 <FilterSelect v-model="filters.university_status" placeholder="Inscripción UJED" :options="enumOptions(universityStatuses)" @change="submit" />
             </template>
@@ -124,6 +128,7 @@ defineOptions({
                 <FilterChip v-if="filters.cohort_id">Generación: {{ cohortOptions.find((o) => String(o.value) === filters.cohort_id)?.label }}</FilterChip>
                 <FilterChip v-if="filters.specialty_id">Especialidad: {{ nameOf(specialties, filters.specialty_id) }}</FilterChip>
                 <FilterChip v-if="filters.status">Situación: {{ label(filters.status) }}</FilterChip>
+                <FilterChip v-if="filters.standing">{{ label(filters.standing) }}</FilterChip>
                 <FilterChip v-if="filters.academic_period_id">Periodo: {{ nameOf(periods, filters.academic_period_id) }}</FilterChip>
                 <FilterChip v-if="filters.university_status">Universidad: {{ label(filters.university_status) }}</FilterChip>
             </template>
@@ -166,7 +171,12 @@ defineOptions({
                     </td>
 
                     <td class="px-5 py-4 text-[#525960] sm:px-6">{{ enrollment.cohort?.name ?? '—' }}</td>
-                    <td class="px-5 py-4 sm:px-6"><StatusBadge :value="enrollment.status" /></td>
+                    <td class="px-5 py-4 sm:px-6">
+                        <div class="flex flex-wrap gap-1.5">
+                            <StatusBadge :value="enrollment.status" />
+                            <StatusBadge v-if="enrollment.standing === 'irregular'" value="irregular" />
+                        </div>
+                    </td>
                     <td class="px-5 py-4 sm:px-6"><StatusBadge :value="universityStatus(enrollment)" /></td>
 
                     <TableActions

@@ -57,9 +57,12 @@ export interface AcademicProgramFormData {
 export interface AcademicPeriodFormData {
     code: string;
     name: string;
+    type: string;
     starts_at: string;
     ends_at: string;
     is_current: boolean;
+    enrollment_starts_at: string;
+    enrollment_ends_at: string;
 }
 
 export interface CohortFormData {

@@ -15,6 +15,7 @@ import {
 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
+import AcademicHistoryCard from '@/components/admin/AcademicHistoryCard.vue';
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
 import AttachmentsCard from '@/components/admin/AttachmentsCard.vue';
@@ -30,7 +31,7 @@ import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { confirmDelete, enumOptions, formatDate, fullName, label, recordOptions, toDateInput } from '@/lib/admin';
 import { can as hasPermission } from '@/lib/permissions';
 import admin from '@/routes/admin';
-import type { Attachment, Option, PersonName } from '@/types/admin';
+import type { AcademicHistoryData, Attachment, Option, PersonName, SelectOption } from '@/types/admin';
 
 interface Registration {
     id: number;
@@ -90,6 +91,8 @@ const props = defineProps<{
     universityStatuses: string[];
     periods: Option[];
     canEdit: boolean;
+    history: AcademicHistoryData | null;
+    sectionOptions: SelectOption[];
 }>();
 
 const person = props.enrollment.student.people;
@@ -176,6 +179,7 @@ defineOptions({
             <template #details>
                 <div class="mt-2 flex flex-wrap gap-2">
                     <StatusBadge :value="enrollment.status" />
+                    <StatusBadge v-if="history" :value="history.summary.standing" />
                 </div>
             </template>
         </PageHeader>
@@ -209,6 +213,15 @@ defineOptions({
                         {{ enrollment.notes }}
                     </p>
                 </AdminCard>
+
+                <!-- Carga e historial académico -->
+                <AcademicHistoryCard
+                    v-if="history"
+                    :history="history"
+                    :pdf-href="admin.students.historyPdf(enrollment.id).url"
+                    :student-enrollment-id="enrollment.id"
+                    :section-options="sectionOptions"
+                />
 
                 <!-- Inscripción universidad -->
                 <AdminCard

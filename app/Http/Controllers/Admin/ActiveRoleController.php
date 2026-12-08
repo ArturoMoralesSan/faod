@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Labels;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
@@ -18,10 +19,13 @@ class ActiveRoleController extends Controller
             'role_id' => ['required', 'integer', 'exists:roles,id'],
         ]);
 
-        $request->user()->switchRole(Role::findOrFail($data['role_id']));
+        $user = $request->user();
+        $user->switchRole(Role::findOrFail($data['role_id']));
 
         return redirect()
             ->route('admin.dashboard')
-            ->with('success', 'Rol cambiado correctamente.');
+            ->with('success', $user->isViewingAs()
+                ? 'Ahora ves el sistema como '.Labels::get($user->currentRole()->name).'.'
+                : 'Rol cambiado correctamente.');
     }
 }

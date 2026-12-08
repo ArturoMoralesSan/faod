@@ -12,6 +12,7 @@ use App\Models\Space;
 use App\Models\StudentProfile;
 use App\Models\Subject;
 use App\Models\TeacherProfile;
+use App\Support\AcademicLoad;
 use App\Support\TeacherScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,6 +59,7 @@ class AcademicGroupController extends Controller
 
             $group = AcademicGroup::create(Arr::except($data, 'student_ids'));
             $group->students()->sync($data['student_ids'] ?? []);
+            AcademicLoad::syncGroup($group);
 
             return $group;
         });
@@ -129,6 +131,9 @@ class AcademicGroupController extends Controller
             if (array_key_exists('student_ids', $data)) {
                 $group->students()->sync($data['student_ids'] ?? []);
             }
+
+            // Carga académica de los alumnos que entran o salen del grupo.
+            AcademicLoad::syncGroup($group->fresh());
         });
 
         return redirect()

@@ -38,7 +38,9 @@ class TeacherScope
 
         return match ($query->getModel()::class) {
             AcademicGroup::class => $query->whereHas('classSections', $mine),
-            StudentEnrollment::class => $query->whereHas('student.groups.classSections', $mine),
+            StudentEnrollment::class => $query->where(fn ($q) => $q
+                ->whereHas('student.groups.classSections', $mine)
+                ->orWhereHas('student.courseEnrollments.classSection', $mine)),
             Clinic::class => $query->whereHas('supervisors', $mine),
             Patient::class => $query->where(fn ($q) => $q
                 ->whereHas('appointments', $mine)

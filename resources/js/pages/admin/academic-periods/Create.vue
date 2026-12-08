@@ -13,7 +13,10 @@ const form = useForm<AcademicPeriodFormData>({
     name: '',
     starts_at: '',
     ends_at: '',
+    type: 'ordinario',
     is_current: false,
+    enrollment_starts_at: '',
+    enrollment_ends_at: '',
 });
 
 const submit = (): void => {

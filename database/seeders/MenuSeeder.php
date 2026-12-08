@@ -92,6 +92,13 @@ class MenuSeeder extends Seeder
         $this->link($academic, 'Periodos', 'CalendarDays', 6, 'admin.academic-periods.index', 'academic-periods.view');
         $this->link($academic, 'Grupos y horarios', 'CalendarClock', 7, 'admin.groups.index', 'groups.view');
         $this->link($academic, 'Mi horario', 'CalendarClock', 0, 'admin.my-schedule.index', 'my-schedule.view');
+        $this->link($academic, 'Inscripción y calificaciones', 'ClipboardCheck', 0, 'admin.my-enrollment.index', 'my-enrollment.view');
+        $this->link($academic, 'Mis materias', 'BookOpenCheck', 0, 'admin.my-classes.index', 'my-classes.view');
+        $this->link($academic, 'Actas y calificaciones', 'FileCheck2', 9, 'admin.grade-reports.index', 'grades.view');
+        $this->link($academic, 'Inscripciones', 'ClipboardCheck', 10, 'admin.enrollments.index', 'academic-load.edit');
+        $this->link($academic, 'Mis restricciones de horario', 'CalendarClock', 0, 'admin.my-restrictions.index', 'schedule-restrictions.request');
+        $this->link($academic, 'Restricciones de horario', 'CalendarCheck', 11, 'admin.schedule-restrictions.index', 'schedule-restrictions.review');
+        $this->link($academic, 'Permanencia docente', 'MapPinCheck', 12, 'admin.presence-checks.index', 'presence-checks.view');
         $this->link($academic, 'Cursos y actividades', 'Presentation', 8, 'admin.activities.index', 'activities.view');
 
         /*

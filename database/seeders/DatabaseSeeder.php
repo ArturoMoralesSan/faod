@@ -2,30 +2,26 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Corre todo: datos base del sistema y, fuera de producción, los datos de
+ * demostración.
+ *
+ *   php artisan migrate:fresh --seed
+ *
+ * Solo la base (p. ej. en producción): php artisan db:seed --class=BaseSeeder
+ * Solo la demostración (sobre una base ya sembrada): php artisan db:seed --class=FaodDemoSeeder
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        $this->call([
-            // Acceso: permisos y roles antes del menú (los enlaces guardan permission_id).
-            RolesAndPermissionsSeeder::class,
-            MenuSeeder::class,
+        $this->call(BaseSeeder::class);
 
-            // Datos base del sistema.
-            CatalogSeeder::class,
-            InstitutionSeeder::class,
-            AcademicSeeder::class,
-
-            // Usuarios al final: el de prueba necesita los roles docente y alumno.
-            UserSeeder::class,
-        ]);
+        // La demostración sí necesita los eventos de los modelos (folios, bitácora, tokens QR).
+        if (! app()->environment('production')) {
+            $this->call(FaodDemoSeeder::class);
+        }
     }
 }

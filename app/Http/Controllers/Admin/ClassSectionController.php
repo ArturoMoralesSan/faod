@@ -7,6 +7,7 @@ use App\Models\AcademicGroup;
 use App\Models\ClassSchedule;
 use App\Models\ClassSection;
 use App\Models\TeacherAvailability;
+use App\Support\AcademicLoad;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -29,6 +30,9 @@ class ClassSectionController extends Controller
         ]);
 
         $group->classSections()->create($data);
+
+        // Los alumnos del grupo cursan la nueva materia.
+        AcademicLoad::syncGroup($group->fresh());
 
         return back()->with('success', 'Materia asignada al grupo.');
     }
@@ -84,6 +88,14 @@ class ClassSectionController extends Controller
 
     public function destroy(ClassSection $classSection): RedirectResponse
     {
+        $hasGrades = $classSection->evaluations()->has('scores')->exists()
+            || $classSection->attendanceSessions()->exists()
+            || $classSection->gradeReport()->where('status', '!=', 'captura')->exists();
+
+        if ($hasGrades) {
+            return back()->with('error', 'La materia ya tiene asistencias, calificaciones o acta: no se puede quitar del grupo.');
+        }
+
         $classSection->delete();
 
         return back()->with('success', 'Materia quitada del grupo.');

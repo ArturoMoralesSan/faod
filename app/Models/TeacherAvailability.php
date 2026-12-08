@@ -15,18 +15,38 @@ class TeacherAvailability extends Model
         'day_of_week',
         'start_time',
         'end_time',
+        'status',
+        'reason',
+        'requested_by',
+        'reviewed_by',
+        'reviewed_at',
+        'review_notes',
     ];
+
+    /** Las que solicita el docente esperan la revisión de Secretaría Académica. */
+    public const STATUSES = ['pendiente_revision', 'aprobada', 'rechazada'];
 
     protected function casts(): array
     {
         return [
             'day_of_week' => 'integer',
+            'reviewed_at' => 'datetime',
         ];
     }
 
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(TeacherProfile::class, 'teacher_profile_id');
+    }
+
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'requested_by');
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function academicPeriod(): BelongsTo
@@ -52,6 +72,8 @@ class TeacherAvailability extends Model
     {
         $blocks = static::query()
             ->where('teacher_profile_id', $teacherId)
+            // Solo cuentan las aprobadas por Secretaría Académica.
+            ->where('status', 'aprobada')
             ->forPeriod($periodId)
             ->orderBy('day_of_week')
             ->orderBy('start_time')

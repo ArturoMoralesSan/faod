@@ -2,6 +2,19 @@
 
 use App\Http\Controllers\Admin\AcademicActivityController;
 use App\Http\Controllers\Admin\AcademicGroupController;
+use App\Http\Controllers\Admin\AcademicHistoryController;
+use App\Http\Controllers\Admin\ClassAttendanceController;
+use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\CourseEnrollmentController;
+use App\Http\Controllers\Admin\EnrollmentAdminController;
+use App\Http\Controllers\Admin\EvaluationConditionController;
+use App\Http\Controllers\Admin\EvaluationController;
+use App\Http\Controllers\Admin\EvaluationCriterionController;
+use App\Http\Controllers\Admin\EvaluationScoreController;
+use App\Http\Controllers\Admin\GradeReportController;
+use App\Http\Controllers\Admin\MyClassesController;
+use App\Http\Controllers\Admin\MyEnrollmentController;
+use App\Http\Controllers\Admin\ScheduleRestrictionController;
 use App\Http\Controllers\Admin\AcademicPeriodController;
 use App\Http\Controllers\Admin\AcademicProgramController;
 use App\Http\Controllers\Admin\ActiveRoleController;
@@ -34,6 +47,7 @@ use App\Http\Controllers\Admin\PatientRecordController;
 use App\Http\Controllers\Admin\PeopleController;
 use App\Http\Controllers\Admin\PeoplePhotoController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\PresenceCheckController;
 use App\Http\Controllers\Admin\ProcedureController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewController;
@@ -89,6 +103,7 @@ Route::name('public.')->group(function () {
     Route::get('cursos-y-actividades/{activity}', [HomeController::class, 'activity'])->whereNumber('activity')->name('activities.show');
     Route::get('atencion-clinica', [HomeController::class, 'clinical'])->name('clinical');
 });
+
 /*
 |--------------------------------------------------------------------------
 | Administración
@@ -608,6 +623,149 @@ Route::middleware(['auth', 'verified', EnsureStudentScope::class])
             Route::resource('class-schedules', ClassScheduleController::class)
                 ->only(['store', 'update', 'destroy']);
         });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Inscripción, calificaciones y actas
+        |--------------------------------------------------------------------------
+        */
+
+        // Alumno: elige su grupo y consulta su carga e historial académico.
+        Route::middleware('permission:my-enrollment.view')->group(function () {
+            Route::get('my-enrollment', [MyEnrollmentController::class, 'index'])
+                ->name('my-enrollment.index');
+            Route::post('my-enrollment/groups/{group}', [MyEnrollmentController::class, 'select'])
+                ->name('my-enrollment.select');
+            Route::get('my-enrollment/history-pdf', [AcademicHistoryController::class, 'mine'])
+                ->name('my-enrollment.history-pdf');
+            Route::post('my-enrollment/documents/{document}', [MyEnrollmentController::class, 'upload'])
+                ->whereIn('document', ['receipt', 'schedule_letter', 'commitment'])
+                ->name('my-enrollment.upload');
+            Route::get('my-enrollment/schedule-letter', [MyEnrollmentController::class, 'scheduleLetter'])
+                ->name('my-enrollment.schedule-letter');
+        });
+
+        // Documentos de la solicitud: el alumno dueño o Control Escolar (se revisa en el controlador).
+        Route::get('enrollment-requests/{enrollmentRequest}/documents/{document}', [EnrollmentAdminController::class, 'document'])
+            ->whereIn('document', ['receipt', 'schedule_letter', 'commitment'])
+            ->name('enrollment-requests.document');
+
+        // Control Escolar: calendario de inscripciones y revisión de solicitudes.
+        Route::middleware('permission:academic-load.edit')->group(function () {
+            Route::get('enrollments', [EnrollmentAdminController::class, 'index'])
+                ->name('enrollments.index');
+            Route::post('enrollments/{period}/slots', [EnrollmentAdminController::class, 'generate'])
+                ->name('enrollments.slots.generate');
+            Route::put('enrollment-slots/{slot}', [EnrollmentAdminController::class, 'updateSlot'])
+                ->name('enrollment-slots.update');
+            Route::post('enrollment-requests/{enrollmentRequest}/review', [EnrollmentAdminController::class, 'review'])
+                ->name('enrollment-requests.review');
+        });
+
+        // Docente: sus materias.
+        Route::get('my-classes', [MyClassesController::class, 'index'])
+            ->name('my-classes.index')
+            ->middleware('permission:my-classes.view');
+
+        // Materia: lista, asistencia, criterios, calificaciones y acta. Cada
+        // acción revisa que sea el docente de la materia (App\Support\GradeAccess).
+        Route::middleware('permission:grades.capture|grades.view')->group(function () {
+            Route::get('courses/{class_section}', [CourseController::class, 'show'])
+                ->name('courses.show');
+            Route::get('courses/{class_section}/acta-pdf', [GradeReportController::class, 'pdf'])
+                ->name('courses.acta-pdf');
+        });
+
+        Route::middleware('permission:grades.capture')->group(function () {
+            Route::put('courses/{class_section}', [CourseController::class, 'update'])
+                ->name('courses.update');
+
+            Route::post('courses/{class_section}/criteria', [EvaluationCriterionController::class, 'store'])
+                ->name('courses.criteria.store');
+            Route::post('courses/{class_section}/criteria/template', [EvaluationCriterionController::class, 'template'])
+                ->name('courses.criteria.template');
+            Route::put('evaluation-criteria/{criterion}', [EvaluationCriterionController::class, 'update'])
+                ->name('evaluation-criteria.update');
+            Route::delete('evaluation-criteria/{criterion}', [EvaluationCriterionController::class, 'destroy'])
+                ->name('evaluation-criteria.destroy');
+
+            Route::post('courses/{class_section}/evaluations', [EvaluationController::class, 'store'])
+                ->name('courses.evaluations.store');
+            Route::put('evaluations/{evaluation}', [EvaluationController::class, 'update'])
+                ->name('evaluations.update');
+            Route::delete('evaluations/{evaluation}', [EvaluationController::class, 'destroy'])
+                ->name('evaluations.destroy');
+
+            Route::put('courses/{class_section}/scores', [EvaluationScoreController::class, 'update'])
+                ->name('courses.scores.update');
+
+            Route::post('courses/{class_section}/attendance', [ClassAttendanceController::class, 'store'])
+                ->name('courses.attendance.store');
+            Route::put('attendance/{attendance}', [ClassAttendanceController::class, 'update'])
+                ->name('attendance.update');
+            Route::delete('attendance/{attendance}', [ClassAttendanceController::class, 'destroy'])
+                ->name('attendance.destroy');
+
+            Route::post('courses/{class_section}/conditions', [EvaluationConditionController::class, 'store'])
+                ->name('courses.conditions.store');
+            Route::delete('evaluation-conditions/{condition}', [EvaluationConditionController::class, 'destroy'])
+                ->name('evaluation-conditions.destroy');
+
+            Route::post('courses/{class_section}/submit', [GradeReportController::class, 'submit'])
+                ->name('courses.submit');
+            Route::post('courses/{class_section}/request-correction', [GradeReportController::class, 'requestCorrection'])
+                ->name('courses.request-correction');
+        });
+
+        // Restricciones de horario: el docente las solicita, Secretaría Académica las revisa.
+        Route::middleware('permission:schedule-restrictions.request')->group(function () {
+            Route::get('my-restrictions', [ScheduleRestrictionController::class, 'mine'])
+                ->name('my-restrictions.index');
+            Route::post('my-restrictions', [ScheduleRestrictionController::class, 'store'])
+                ->name('my-restrictions.store');
+            Route::delete('my-restrictions/{restriction}', [ScheduleRestrictionController::class, 'destroy'])
+                ->name('my-restrictions.destroy');
+        });
+
+        Route::middleware('permission:schedule-restrictions.review')->group(function () {
+            Route::get('schedule-restrictions', [ScheduleRestrictionController::class, 'index'])
+                ->name('schedule-restrictions.index');
+            Route::put('schedule-restrictions/{restriction}', [ScheduleRestrictionController::class, 'review'])
+                ->name('schedule-restrictions.review');
+        });
+
+        // Chequeo de permanencia de docentes por WhatsApp.
+        Route::get('presence-checks', [PresenceCheckController::class, 'index'])
+            ->name('presence-checks.index')
+            ->middleware('permission:presence-checks.view');
+        Route::put('presence-checks/{presence_check}/sent', [PresenceCheckController::class, 'sent'])
+            ->name('presence-checks.sent')
+            ->middleware('permission:presence-checks.edit');
+        Route::put('presence-checks/{presence_check}/mark', [PresenceCheckController::class, 'mark'])
+            ->name('presence-checks.mark')
+            ->middleware('permission:presence-checks.edit');
+        Route::put('presence-checks/{presence_check}/justify', [PresenceCheckController::class, 'justify'])
+            ->name('presence-checks.justify')
+            ->middleware('permission:presence-checks.edit');
+
+        // Control Escolar.
+        Route::get('grade-reports', [GradeReportController::class, 'index'])
+            ->name('grade-reports.index')
+            ->middleware('permission:grades.view');
+        Route::post('courses/{class_section}/review', [GradeReportController::class, 'review'])
+            ->name('courses.review')
+            ->middleware('permission:grades.authorize');
+
+        Route::middleware('permission:academic-load.edit')->group(function () {
+            Route::post('students/{student}/courses', [CourseEnrollmentController::class, 'store'])
+                ->name('students.courses.store');
+            Route::delete('course-enrollments/{course}', [CourseEnrollmentController::class, 'destroy'])
+                ->name('course-enrollments.destroy');
+        });
+
+        Route::get('students/{student}/history-pdf', [AcademicHistoryController::class, 'pdf'])
+            ->name('students.history-pdf')
+            ->middleware('permission:academic-history.view');
 
         /*
         |--------------------------------------------------------------------------

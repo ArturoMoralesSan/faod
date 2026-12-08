@@ -65,6 +65,45 @@ class ActiveRoleTest extends TestCase
         $this->get(route('admin.users.index'))->assertForbidden();
     }
 
+    public function test_super_admin_can_view_as_a_role_it_does_not_have(): void
+    {
+        $user = User::factory()->create()->assignRole('SuperAdmin');
+
+        $this->actingAs($user)
+            ->put(route('admin.active-role.update'), ['role_id' => Role::findByName('alumno')->id])
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('success', 'Ahora ves el sistema como Alumno.');
+
+        $user = $user->fresh();
+        $this->assertTrue($user->isViewingAs());
+        $this->assertFalse($user->isSuperAdmin());
+        $this->get(route('admin.users.index'))->assertForbidden();
+        $this->get(route('admin.patients.index'))->assertOk();
+
+        $this->get(route('admin.dashboard'))->assertInertia(fn ($page) => $page
+            ->where('auth.activeRole.name', 'alumno')
+            ->where('auth.viewingAs', true)
+            ->where('auth.permissions', fn ($permissions) => ! collect($permissions)->contains('*')));
+
+        // Vuelve a su rol.
+        $this->switchTo($user, 'SuperAdmin');
+        $this->assertFalse($user->fresh()->isViewingAs());
+        $this->get(route('admin.users.index'))->assertOk();
+    }
+
+    public function test_view_as_roles_are_offered_only_to_super_admin(): void
+    {
+        $this->actingAs(User::factory()->create()->assignRole('SuperAdmin'))
+            ->get(route('admin.dashboard'))
+            ->assertInertia(fn ($page) => $page
+                ->where('auth.viewAsRoles', fn ($roles) => collect($roles)->pluck('name')->contains('docente')
+                    && ! collect($roles)->pluck('name')->contains('SuperAdmin')));
+
+        $this->actingAs(User::factory()->create()->assignRole('admin', 'docente'))
+            ->get(route('admin.dashboard'))
+            ->assertInertia(fn ($page) => $page->where('auth.viewAsRoles', []));
+    }
+
     public function test_resource_routes_require_only_the_action_permission(): void
     {
         // El alumno ve y edita pacientes pero no puede eliminarlos.

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\View\Composers\MenuComposer;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Spatie\Permission\Models\Role;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -52,6 +53,17 @@ class HandleInertiaRequests extends Middleware
                 'activeRole' => fn () => ($role = $request->user()?->currentRole())
                     ? ['id' => $role->id, 'name' => $role->name]
                     : null,
+
+                // "Ver como": roles que no tiene pero puede usar (solo quien tiene SuperAdmin).
+                'viewAsRoles' => fn () => $request->user()?->canViewAsAnyRole()
+                    ? Role::whereNotIn('id', $request->user()->roles->pluck('id'))
+                        ->orderBy('name')
+                        ->get(['id', 'name'])
+                        ->map(fn ($role) => ['id' => $role->id, 'name' => $role->name])
+                        ->values()
+                    : [],
+
+                'viewingAs' => fn () => (bool) $request->user()?->isViewingAs(),
 
                 // Para ocultar botones sin permiso (el servidor valida de nuevo).
                 'permissions' => fn () => match (true) {

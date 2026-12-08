@@ -108,8 +108,9 @@ class UserController extends Controller
 
         $user->syncRoles($validated['roles']);
 
-        // Si el rol activo ya no le pertenece, currentRole() toma el primero.
-        if ($user->active_role_id && ! $user->roles()->whereKey($user->active_role_id)->exists()) {
+        // Si el rol activo ya no le pertenece (y no puede "ver como"), currentRole() toma el primero.
+        $user->unsetRelation('roles');
+        if ($user->active_role_id && ! ($user->activeRole && $user->canUseRole($user->activeRole))) {
             $user->forceFill(['active_role_id' => null])->save();
         }
 

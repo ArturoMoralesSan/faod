@@ -9,6 +9,7 @@ use Database\Seeders\Demo\FaodActivityDemoSeeder;
 use Database\Seeders\Demo\FaodClinicDemoSeeder;
 use Database\Seeders\Demo\FaodClinicOperationDemoSeeder;
 use Database\Seeders\Demo\FaodFinanceDemoSeeder;
+use Database\Seeders\Demo\FaodGradesDemoSeeder;
 use Database\Seeders\Demo\FaodInventoryDemoSeeder;
 use Database\Seeders\Demo\FaodPatientDemoSeeder;
 use Database\Seeders\Demo\FaodPeopleDemoSeeder;
@@ -18,7 +19,7 @@ use Spatie\Permission\Models\Role;
 
 /**
  * SOLO PARA DEMOSTRACIÓN: datos de ejemplo de la Facultad de Odontología de la UJED.
- * No está en DatabaseSeeder; NO correrlo en producción.
+ * DatabaseSeeder lo corre al final, salvo en producción.
  *
  * Reales (públicos): nombre, domicilio, programas académicos y organigrama.
  * Ficticios: personas, pacientes, planes de estudio, horarios, inventario y
@@ -28,7 +29,8 @@ use Spatie\Permission\Models\Role;
  *   php artisan db:seed --class=FaodDemoSeeder
  *
  * Todos los usuarios de demostración entran con la contraseña 12345678:
- * docentes (@docentes.faod.test), alumnos (@alumnos.faod.test) y personal (@faod.test).
+ * docentes (@docentes.faod.test), alumnos (@alumnos.faod.test) y personal
+ * (@faod.test, incluidos Control Escolar y Secretaría Académica).
  */
 class FaodDemoSeeder extends Seeder
 {
@@ -40,7 +42,7 @@ class FaodDemoSeeder extends Seeder
             return;
         }
 
-        if (! Role::where('name', 'docente')->exists()) {
+        if (! Role::where('name', 'control_escolar')->exists()) {
             $this->command?->error('Primero corre los seeders base: php artisan db:seed');
 
             return;
@@ -63,6 +65,7 @@ class FaodDemoSeeder extends Seeder
                 FaodClinicDemoSeeder::class,
                 FaodPeopleDemoSeeder::class,
                 FaodClinicOperationDemoSeeder::class,
+                FaodGradesDemoSeeder::class,
                 FaodInventoryDemoSeeder::class,
                 FaodPatientDemoSeeder::class,
                 FaodFinanceDemoSeeder::class,

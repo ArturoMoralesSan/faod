@@ -124,6 +124,20 @@ class RolesAndPermissionsSeeder extends Seeder
             // Caja: consultar cortes y operar (abrir, cerrar).
             'cash.view',
             'cash.operate',
+            // Inscripción y calificaciones.
+            'my-enrollment.view',     // alumno: elegir grupo, su carga e historial
+            'my-classes.view',        // docente: sus materias
+            'grades.capture',         // docente: asistencia, criterios y calificaciones de sus materias
+            'grades.view',            // consultar cualquier materia y las actas
+            'grades.authorize',       // Control Escolar: autorizar, devolver y reabrir actas
+            'academic-load.edit',     // Control Escolar: ajustar la carga de un alumno
+            'academic-history.view',  // historial académico (kárdex) de cualquier alumno
+            // Restricciones de horario de los docentes.
+            'schedule-restrictions.request', // docente: solicitar
+            'schedule-restrictions.review',  // Secretaría Académica: aprobar o rechazar
+            // Chequeo de permanencia de docentes por WhatsApp.
+            'presence-checks.view',
+            'presence-checks.edit',          // justificar
         );
 
         /*
@@ -177,6 +191,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'alumno' => [
                 // Solo su horario; no ve la gestión de grupos.
                 'my-schedule.view',
+                // Elige su grupo y consulta su carga e historial académico.
+                'my-enrollment.view',
                 // Atiende pacientes en clínica bajo supervisión. El alta de
                 // pacientes y de citas la hacen recepción y los docentes.
                 'patients.view',
@@ -195,6 +211,10 @@ class RolesAndPermissionsSeeder extends Seeder
             // clínicas y su propio expediente.
             'docente' => [
                 'my-record.view',
+                // Portal del docente: sus materias, asistencia, criterios y calificaciones.
+                'my-classes.view',
+                'grades.capture',
+                'schedule-restrictions.request',
                 'groups.view',
                 'students.view',
                 'study-plans.view',
@@ -221,6 +241,58 @@ class RolesAndPermissionsSeeder extends Seeder
                 'clinical-sessions.view',
                 'clinic-incidents.view',
                 'clinic-incidents.create',
+            ],
+            // Servicios Escolares: alumnos, docentes, materias, grupos, carga
+            // académica, revisión y autorización de actas e historial académico.
+            'control_escolar' => [
+                'people.view',
+                'people.create',
+                'people.edit',
+                'students.view',
+                'students.create',
+                'students.edit',
+                'teachers.view',
+                'teachers.edit',
+                'academic-programs.view',
+                'academic-periods.view',
+                'academic-periods.create',
+                'academic-periods.edit',
+                'cohorts.view',
+                'cohorts.create',
+                'cohorts.edit',
+                'subjects.view',
+                'subjects.create',
+                'subjects.edit',
+                'study-plans.view',
+                'study-plans.create',
+                'study-plans.edit',
+                'groups.view',
+                'groups.create',
+                'groups.edit',
+                'schedules.edit',
+                'spaces.view',
+                'grades.view',
+                'grades.authorize',
+                'academic-load.edit',
+                'academic-history.view',
+                'reports.view',
+            ],
+            // Secretaría Académica: revisa las restricciones de horario de los
+            // docentes y consulta la información académica para evaluarlas.
+            'secretaria_academica' => [
+                'schedule-restrictions.review',
+                'presence-checks.view',
+                'presence-checks.edit',
+                'teachers.view',
+                'groups.view',
+                'academic-programs.view',
+                'academic-periods.view',
+                'cohorts.view',
+                'subjects.view',
+                'study-plans.view',
+                'spaces.view',
+                'grades.view',
+                'reports.view',
             ],
             'personal_administrativo' => [
                 'people.view',
@@ -281,9 +353,9 @@ class RolesAndPermissionsSeeder extends Seeder
                 ->givePermissionTo($rolePermissions);
         }
 
-        // Alumno, docente y supervisor clínico quedan exactamente con su lista
+        // Alumno, docente, supervisor clínico, Control Escolar y Secretaría Académica quedan exactamente con su lista
         // (se quitan los que se les retiraron o agregaron a mano).
-        foreach (['alumno', 'docente', 'supervisor_clinico'] as $name) {
+        foreach (['alumno', 'docente', 'supervisor_clinico', 'control_escolar', 'secretaria_academica'] as $name) {
             Role::findByName($name, 'web')->syncPermissions($roles[$name]);
         }
 

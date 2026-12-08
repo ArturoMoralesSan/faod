@@ -21,6 +21,10 @@ export type Auth = {
     roles: RoleSummary[];
     /** Rol con el que navega actualmente. */
     activeRole: RoleSummary | null;
+    /** Roles que puede usar con "Ver como" sin tenerlos (solo SuperAdmin). */
+    viewAsRoles: RoleSummary[];
+    /** Navega con un rol que no tiene asignado. */
+    viewingAs: boolean;
     /** Permisos del usuario ("*" para SuperAdmin). */
     permissions: string[];
 };

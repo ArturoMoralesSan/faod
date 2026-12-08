@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasAttachments;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -50,5 +51,37 @@ class StudentProfile extends Model
     {
         return $this->belongsToMany(AcademicGroup::class, 'academic_group_student')
             ->withTimestamps();
+    }
+
+    /** Carga académica de todos los periodos. */
+    public function courseEnrollments(): HasMany
+    {
+        return $this->hasMany(CourseEnrollment::class);
+    }
+
+    /**
+     * Irregular: reprobó una materia y todavía no la aprueba. Regular: lo demás.
+     */
+    public function scopeIrregular(Builder $query, bool $irregular = true): Builder
+    {
+        $pending = fn ($q) => $q
+            ->where('course_enrollments.status', 'reprobado')
+            ->whereNotExists(fn ($q) => $q
+                ->selectRaw('1')
+                ->from('course_enrollments as passed')
+                ->join('class_sections as passed_sections', 'passed_sections.id', '=', 'passed.class_section_id')
+                ->join('class_sections as failed_sections', 'failed_sections.id', '=', 'course_enrollments.class_section_id')
+                ->whereColumn('passed.student_profile_id', 'course_enrollments.student_profile_id')
+                ->whereColumn('passed_sections.subject_id', 'failed_sections.subject_id')
+                ->where('passed.status', 'aprobado'));
+
+        return $irregular
+            ? $query->whereHas('courseEnrollments', $pending)
+            : $query->whereDoesntHave('courseEnrollments', $pending);
+    }
+
+    public function isIrregular(): bool
+    {
+        return static::query()->whereKey($this->getKey())->irregular()->exists();
     }
 }

@@ -10,10 +10,17 @@ class AcademicPeriod extends Model
     protected $fillable = [
         'code',
         'name',
+        'type',
         'starts_at',
         'ends_at',
         'is_current',
+        'enrollment_starts_at',
+        'enrollment_ends_at',
+        'enrollment_slot_minutes',
     ];
+
+    /** Ordinario (semestre) o intersemestral (verano / invierno). */
+    public const TYPES = ['ordinario', 'intersemestral'];
 
     protected function casts(): array
     {
@@ -21,6 +28,9 @@ class AcademicPeriod extends Model
             'starts_at' => 'date',
             'ends_at' => 'date',
             'is_current' => 'boolean',
+            'enrollment_starts_at' => 'date',
+            'enrollment_ends_at' => 'date',
+            'enrollment_slot_minutes' => 'integer',
         ];
     }
 
@@ -49,6 +59,34 @@ class AcademicPeriod extends Model
             ->whereDate('starts_at', '<=', $date)
             ->whereDate('ends_at', '>=', $date)
             ->first();
+    }
+
+    /** Hoy está abierta la selección de grupo para los alumnos. */
+    public function enrollmentIsOpen(): bool
+    {
+        return $this->enrollment_starts_at !== null
+            && $this->enrollment_ends_at !== null
+            && today()->betweenIncluded($this->enrollment_starts_at, $this->enrollment_ends_at);
+    }
+
+    /** Periodo con la selección de grupo abierta hoy (el más reciente). */
+    public static function openForEnrollment(): ?self
+    {
+        return static::query()
+            ->whereDate('enrollment_starts_at', '<=', today())
+            ->whereDate('enrollment_ends_at', '>=', today())
+            ->orderByDesc('starts_at')
+            ->first();
+    }
+
+    public function enrollmentSlots(): HasMany
+    {
+        return $this->hasMany(EnrollmentSlot::class)->orderBy('position');
+    }
+
+    public function enrollmentRequests(): HasMany
+    {
+        return $this->hasMany(EnrollmentRequest::class);
     }
 
     public function groups(): HasMany

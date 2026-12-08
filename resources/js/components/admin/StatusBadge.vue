@@ -18,9 +18,9 @@ const props = withDefaults(
 const tone = computed(() => {
     const value = props.value;
 
-    const positive = ['activo', 'active', 'inscrito', 'en_curso', 'egresado', 'operativo', 'concluida', 'asistio', 'resuelta', 'cerrada', 'autorizado', 'concluido', 'realizado', 'confirmada', 'atendida', 'pagado', 'acreditado', 'becado', 'vigente', 'suficiente', 'entrada'];
-    const negative = ['baja', 'inactive', 'no_inscrito', 'fuera_servicio', 'cancelada', 'falta', 'abierta', 'rechazado', 'cancelado', 'suspendido', 'no_asistio', 'no_acreditado', 'vencido', 'sin_existencia', 'critica'];
-    const pending = ['pendiente', 'planeada', 'programada', 'mantenimiento', 'en_proceso', 'justificada', 'correcciones', 'planeado', 'parcial', 'bajo_minimo'];
+    const positive = ['activo', 'active', 'inscrito', 'en_curso', 'egresado', 'operativo', 'concluida', 'asistio', 'resuelta', 'cerrada', 'autorizado', 'concluido', 'realizado', 'confirmada', 'atendida', 'pagado', 'acreditado', 'becado', 'vigente', 'suficiente', 'entrada', 'aprobado', 'autorizada', 'presente', 'regular', 'validada', 'aprobada', 'checo'];
+    const negative = ['baja', 'inactive', 'no_inscrito', 'fuera_servicio', 'cancelada', 'falta', 'abierta', 'rechazado', 'cancelado', 'suspendido', 'no_asistio', 'no_acreditado', 'vencido', 'sin_existencia', 'critica', 'reprobado', 'irregular', 'devuelta', 'con_observaciones', 'rechazada', 'sin_derecho', 'no_checo'];
+    const pending = ['pendiente', 'planeada', 'programada', 'mantenimiento', 'en_proceso', 'justificada', 'correcciones', 'planeado', 'parcial', 'bajo_minimo', 'captura', 'enviada', 'correccion_solicitada', 'cursando', 'retardo', 'documentos_pendientes', 'en_revision', 'pendiente_revision'];
 
     if (value === true || positive.includes(String(value))) {
         return 'border-[#BFE3CC] bg-[#E2F3E8] text-[#187744]';

@@ -28,8 +28,16 @@ class AcademicGroupRequest extends FormRequest
             ],
             'capacity' => ['nullable', 'integer', 'min:1'],
 
-            'student_ids' => ['nullable', 'array'],
+            // No más alumnos que el cupo del grupo.
+            'student_ids' => ['nullable', 'array', ...($this->filled('capacity') ? ['max:'.(int) $this->input('capacity')] : [])],
             'student_ids.*' => ['integer', 'exists:student_profiles,id'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'student_ids.max' => 'El grupo tiene cupo para :max alumnos.',
         ];
     }
 }

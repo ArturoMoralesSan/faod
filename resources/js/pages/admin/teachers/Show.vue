@@ -26,11 +26,11 @@ import FormInput from '@/components/admin/FormInput.vue';
 import FormSelect from '@/components/admin/FormSelect.vue';
 import FormTextarea from '@/components/admin/FormTextarea.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
+import PrintLink from '@/components/admin/PrintLink.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import TeacherRecordList from '@/components/admin/TeacherRecordList.vue';
 import WeeklySchedule from '@/components/admin/WeeklySchedule.vue';
 import { confirmDelete, enumOptions, formatDate, formatTime, fullName, label, recordOptions, toDateInput } from '@/lib/admin';
-import PrintLink from '@/components/admin/PrintLink.vue';
 import admin from '@/routes/admin';
 import type { Attachment, Days, Option, PersonName, ScheduleBlock } from '@/types/admin';
 
@@ -39,7 +39,7 @@ type RecordType = 'degrees' | 'certifications' | 'experiences' | 'availabilities
 interface Degree { id: number; level: string; title: string; institution: string; license_number: string | null; obtained_at: string | null }
 interface Certification { id: number; name: string; issuer: string | null; folio: string | null; issued_at: string | null; expires_at: string | null }
 interface Experience { id: number; institution: string; position: string; started_at: string | null; ended_at: string | null; description: string | null }
-interface Availability { id: number; academic_period_id: number | null; day_of_week: number; start_time: string; end_time: string; academic_period: Option | null }
+interface Availability { id: number; academic_period_id: number | null; day_of_week: number; start_time: string; end_time: string; status?: string; academic_period: Option | null }
 
 const props = defineProps<{
     teacher: {
@@ -395,6 +395,8 @@ defineOptions({
                             id: a.id,
                             title: `${days[a.day_of_week]} ${formatTime(a.start_time)} – ${formatTime(a.end_time)}`,
                             subtitle: a.academic_period?.name ?? 'Todos los periodos',
+                            // Las solicitudes del docente no aplican hasta que Secretaría Académica las aprueba.
+                            meta: a.status && a.status !== 'aprobada' ? label(a.status) : undefined,
                         }))"
                         :readonly="!canEdit"
                         empty-text="Sin horarios de disponibilidad."

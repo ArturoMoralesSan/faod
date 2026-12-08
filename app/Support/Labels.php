@@ -25,11 +25,11 @@ class Labels
     }
 
     /** Mismos grupos de color que resources/js/components/admin/StatusBadge.vue. */
-    private const POSITIVE = ['activo', 'active', 'inscrito', 'en_curso', 'egresado', 'operativo', 'concluida', 'asistio', 'resuelta', 'cerrada', 'autorizado', 'concluido', 'realizado', 'confirmada', 'atendida', 'pagado', 'acreditado', 'becado', 'vigente', 'suficiente', 'entrada'];
+    private const POSITIVE = ['activo', 'active', 'inscrito', 'en_curso', 'egresado', 'operativo', 'concluida', 'asistio', 'resuelta', 'cerrada', 'autorizado', 'concluido', 'realizado', 'confirmada', 'atendida', 'pagado', 'acreditado', 'becado', 'vigente', 'suficiente', 'entrada', 'aprobado', 'autorizada', 'presente', 'regular', 'validada', 'aprobada', 'checo'];
 
-    private const NEGATIVE = ['baja', 'inactive', 'no_inscrito', 'fuera_servicio', 'cancelada', 'falta', 'abierta', 'rechazado', 'cancelado', 'suspendido', 'no_asistio', 'no_acreditado', 'vencido', 'sin_existencia', 'critica'];
+    private const NEGATIVE = ['baja', 'inactive', 'no_inscrito', 'fuera_servicio', 'cancelada', 'falta', 'abierta', 'rechazado', 'cancelado', 'suspendido', 'no_asistio', 'no_acreditado', 'vencido', 'sin_existencia', 'critica', 'reprobado', 'irregular', 'devuelta', 'con_observaciones', 'rechazada', 'sin_derecho', 'no_checo'];
 
-    private const PENDING = ['pendiente', 'planeada', 'programada', 'mantenimiento', 'en_proceso', 'justificada', 'correcciones', 'planeado', 'parcial', 'bajo_minimo'];
+    private const PENDING = ['pendiente', 'planeada', 'programada', 'mantenimiento', 'en_proceso', 'justificada', 'correcciones', 'planeado', 'parcial', 'bajo_minimo', 'captura', 'enviada', 'correccion_solicitada', 'cursando', 'retardo', 'documentos_pendientes', 'en_revision', 'pendiente_revision'];
 
     /** Tono de color de un estado: positive, negative, warning o neutral. */
     public static function tone(string $value): string

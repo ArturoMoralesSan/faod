@@ -83,8 +83,33 @@ class User extends Authenticatable implements PasskeyUser
     public function currentRole(): ?Role
     {
         $roles = $this->roles;
+        $role = $roles->firstWhere('id', $this->active_role_id);
 
-        return $roles->firstWhere('id', $this->active_role_id) ?? $roles->first();
+        // "Ver como": quien tiene SuperAdmin puede navegar con un rol que no tiene.
+        if (! $role && $this->active_role_id && $this->canViewAsAnyRole()) {
+            $role = $this->activeRole;
+        }
+
+        return $role ?? $roles->first();
+    }
+
+    /** Tiene asignado SuperAdmin (aunque navegue con otro rol): puede "ver como" cualquier rol. */
+    public function canViewAsAnyRole(): bool
+    {
+        return $this->roles->contains('name', 'SuperAdmin');
+    }
+
+    public function canUseRole(Role $role): bool
+    {
+        return $this->roles->contains('id', $role->id) || $this->canViewAsAnyRole();
+    }
+
+    /** Navega con un rol que no tiene asignado ("ver como"). */
+    public function isViewingAs(): bool
+    {
+        $role = $this->currentRole();
+
+        return $role !== null && ! $this->roles->contains('id', $role->id);
     }
 
     /**
@@ -111,8 +136,9 @@ class User extends Authenticatable implements PasskeyUser
 
     public function switchRole(Role $role): void
     {
-        abort_unless($this->roles->contains('id', $role->id), 403);
+        abort_unless($this->canUseRole($role), 403);
 
         $this->forceFill(['active_role_id' => $role->id])->save();
+        $this->setRelation('activeRole', $role);
     }
 }

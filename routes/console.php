@@ -10,3 +10,7 @@ Artisan::command('inspire', function () {
 
 // Recordatorios de las citas de mañana (requiere `php artisan schedule:run` en el cron del servidor).
 Schedule::command('appointments:send-reminders')->dailyAt('09:00');
+
+// Chequeo de permanencia de docentes: se eligen temprano las horas del día; el
+// aviso por WhatsApp se manda desde Permanencia docente (ver PresenceCheckService).
+Schedule::command('presence:plan')->dailyAt('06:00');

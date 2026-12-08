@@ -107,6 +107,78 @@ Sistema integral de gestión interna – Facultad de Odontología
 - Se corrigió un error en las rutas `Route::resource`: `->middleware([...])` exigía los cuatro permisos (ver, crear, editar, eliminar) en todas las acciones. Por ejemplo, un alumno no podía abrir la lista de pacientes por no tener `patients.delete`. Ahora se usa `->permissions([...])`, un *macro* que aplica un permiso por acción.
 - Los adjuntos validan el permiso del módulo del registro: ver para descargar, crear o editar para adjuntar, editar o eliminar para borrar.
 
+### Inscripción, calificaciones y actas (4 de diciembre de 2026)
+- **Periodos:** tienen una ventana de inscripción (`enrollment_starts_at` y `enrollment_ends_at`) en la que los alumnos eligen su grupo.
+- **Selección de grupo (alumno):** en Académico → Inscripción y calificaciones. Solo dentro de la ventana, en grupos de su generación y con cupo. Si dos alumnos piden el último lugar a la vez, solo uno lo obtiene. Puede cambiarse de grupo mientras no tenga asistencias ni calificaciones. Un alumno **irregular** no elige grupo: su carga la arma Control Escolar.
+- **Cupo:** ahora también se valida al asignar alumnos a mano al grupo.
+- **Carga académica** (`course_enrollments`, `App\Support\AcademicLoad`): se genera sola al entrar al grupo y al agregar una materia al grupo. Control Escolar agrega materias de otro grupo como "recursamiento" o da de baja una materia desde el expediente del alumno. Si la materia ya tiene asistencias o calificaciones, queda como baja en vez de borrarse. Una materia con calificaciones no se puede quitar del grupo.
+- **Regular o irregular:** se calcula, no se guarda. Es irregular quien reprobó una materia y todavía no la aprueba. Hay filtro en la lista de alumnos.
+- **Portal del docente:** Mis materias (`admin/my-classes`) y la vista de cada materia (`admin/courses/{id}`) con estas pestañas:
+  - calificaciones, con captura de 0 a 10 y promedios por parcial, teórica, clínica, promedio y final;
+  - asistencia: presente, retardo, falta o justificada, una lista por día, con el porcentaje por alumno;
+  - criterios y evaluaciones: porcentajes configurables por materia que deben sumar 100 %, modalidad teórica o clínica y número de parciales. Hay botón para cargar los criterios sugeridos del ejemplo;
+  - acta.
+- **Cálculo** (`App\Support\GradeCalculator`): el promedio de un criterio es la media de sus evaluaciones. El parcial y la final son promedios ponderados.
+- **Flujo del acta** (`App\Support\GradeWorkflow`):
+  - el docente envía; Control Escolar autoriza o devuelve con motivo;
+  - al autorizar se asigna folio `A-AAAA-00001`, se guarda la calificación final con aprobado o reprobado en la carga del alumno y el acta queda bloqueada;
+  - para corregir, el docente solicita la corrección con su motivo y Control Escolar reabre el acta o rechaza la solicitud;
+  - cada paso queda en `grade_report_events` con usuario, fecha, comentario y una copia de las calificaciones;
+  - el acta se imprime en PDF; mientras no está autorizada sale como borrador.
+- **Auditoría:** cada calificación guarda `captured_by` y `updated_by`. Además, calificaciones, criterios, evaluaciones, carga y actas quedan en el Historial de cambios con alumno, materia, grupo y periodo.
+- **Control Escolar:** rol nuevo `control_escolar`, sincronizado por el seeder. Tiene alumnos, docentes, materias, planes, periodos, grupos y horarios; la pantalla **Actas y calificaciones**, con conteo por estado; autorización; carga académica; e historial académico (kárdex) en el expediente del alumno, con PDF. El alumno consulta y descarga su propio historial.
+- **Parámetros nuevos** (grupo "calificaciones"):
+  - `grades.passing`: calificación mínima aprobatoria; 6 por omisión;
+  - `grades.round_final`: redondear la final a entero; sí por omisión;
+  - `grades.min_attendance`: 80 %, solo como aviso; no se impide la calificación.
+- **Permisos nuevos:** `my-enrollment.view` (alumno), `my-classes.view` y `grades.capture` (docente), `grades.view`, `grades.authorize`, `academic-load.edit` y `academic-history.view`. Solo captura el docente asignado a la materia (`App\Support\GradeAccess`).
+- Pruebas en `tests/Feature/Admin/GradesTest.php` (13).
+- [ ] **Confirmar con Control Escolar:** la calificación mínima (6), si la final se redondea a entero, la asistencia mínima, y si la asistencia debe impedir el derecho a calificación (hoy solo avisa).
+- [ ] **En el servidor:** correr `migrate`, `RolesAndPermissionsSeeder`, `MenuSeeder` e `InstitutionSeeder` (este último crea los parámetros nuevos). Asignar el rol `control_escolar`.
+- [ ] Revisar en el navegador la captura de calificaciones y el acta en PDF.
+
+### Inscripción en línea y restricciones de los docentes (4 de diciembre de 2026)
+Sustituye al formulario de Google de inscripción ("un formulario por grupo").
+- **Calendario de inscripciones** (Académico → Inscripciones, Control Escolar):
+  - el mejor promedio elige grupo primero (`App\Support\EnrollmentCalendar`);
+  - promedio general = todas las finales autorizadas; los alumnos sin calificaciones van al final, por matrícula;
+  - se reparten en turnos de N alumnos cada X minutos (20 por omisión), entre la hora de inicio y la de fin de cada día, saltando fines de semana;
+  - Control Escolar puede mover la hora de un alumno o capturar su promedio a mano (útil mientras el historial no esté en el sistema) y volver a generar.
+  - Si el periodo no tiene turnos, rigen las fechas de inscripción del periodo.
+- **Inscripción del alumno:**
+  - solo en su turno; **única**: no se cambia de grupo ni se repite;
+  - el irregular también se inscribe;
+  - contesta las preguntas del formulario: adeuda materias, adelantó o regularizó en intersemestral. Vienen prellenadas con su historial (materias que adeuda y cuántas veces las ha cursado);
+  - después sube el recibo de la cuota interna y la carta de aceptación de horario firmada. El sistema genera la carta ya llenada con su grupo y horario;
+  - si es su **tercera oportunidad** (lo marca él, o el sistema ve 2 reprobadas sin aprobar), también sube la carta compromiso con identificaciones;
+  - con todo completo pasa a "en revisión"; Control Escolar valida o regresa con observaciones, y el alumno vuelve a subir.
+- **Periodos intersemestrales:** los periodos tienen tipo (ordinario o intersemestral) y la carga tiene los tipos "adelanto" y "regularización".
+- **Restricciones de horario:**
+  - el docente las solicita en "Mis restricciones de horario": día, horas, periodo y motivo;
+  - **Secretaría Académica** (rol nuevo `secretaria_academica`) las aprueba o rechaza con motivo;
+  - solo las aprobadas limitan los horarios (`TeacherAvailability::blocksFor`); las que registra administración en el expediente ya están aprobadas.
+- **Condiciones de evaluación:** el docente pone condiciones a su materia: asistencia mínima, mínimo en un criterio o mínimo en la parte teórica o clínica. Quien no cumple queda **SD (sin derecho)**: sin calificación, cuenta como reprobada y así aparece en el acta y en el kárdex. Las condiciones se bloquean junto con el acta.
+- Pruebas: 5 nuevas en `GradesTest` (18 en total).
+- [ ] **Confirmar con Control Escolar:**
+  - ¿el promedio para el turno incluye las reprobadas? (hoy sí);
+  - ¿después de su turno el alumno ya no puede inscribirse en línea? (hoy no: acude a Control Escolar);
+  - el texto de la carta de aceptación (dice "Durango, Dgo.").
+- [ ] **En el servidor:** `php artisan migrate`, `php artisan db:seed --class=BaseSeeder` (NO `db:seed` a secas en un servidor que no sea de producción: también carga la demostración) y asignar los roles `control_escolar` y `secretaria_academica`.
+
+### "Ver como" (4 de diciembre de 2026)
+- Quien tiene asignado **SuperAdmin** ve en el selector de rol, además de "Mis roles", la sección **"Ver como"** con todos los demás roles del sistema. Al elegir uno navega con el menú, los permisos y los filtros de ese rol, aunque no lo tenga asignado.
+- Mientras tanto, el selector se pone en ámbar ("Viendo como …") y el botón "Volver a Super administrador" regresa a su rol. El cambio se guarda en `active_role_id`: sigue al cerrar y abrir sesión hasta que vuelva.
+- Con "ver como" alumno o docente se aplican `StudentScope` y `TeacherScope` con la persona del propio SuperAdmin. Si no tiene perfil de alumno o docente, las listas de pacientes, citas, grupos, etc. salen vacías. Sirve para revisar menús y permisos, no para ver los datos de un alumno o docente en particular.
+- Código: `User::currentRole()`, `canViewAsAnyRole()`, `canUseRole()` e `isViewingAs()`; props `auth.viewAsRoles` y `auth.viewingAs`; `RoleSwitcher.vue`. Pruebas en `ActiveRoleTest` (2 nuevas).
+
+### Chequeo de permanencia de docentes por WhatsApp (8 de diciembre de 2026)
+- Cada mañana (`presence:plan`, 06:00) se toma el horario de clase de cada docente activo en el periodo que contiene la fecha. Las clases seguidas o traslapadas forman un bloque, y se eligen **al azar horas en punto dentro del bloque**: nunca la hora de entrada y siempre con `presence.response_minutes` de margen antes de que el bloque termine, para que alcance a llegar al checador. Ejemplo: clase de 08:00 a 12:00 → 09:00, 10:00 u 11:00.
+- **Sin Meta ni API de WhatsApp, sin enlace.** A la hora elegida, en **Académico → Permanencia docente** aparece el botón **Enviar WhatsApp**: abre WhatsApp (web o celular) de quien lo manda con el número del docente y este texto ya escrito: *"Hola {nombre}, por favor acude a checar tu permanencia en el checador escolar más cercano. Gracias. Facultad de Odontología."* (se cambia en `presence.message`). Al pulsarlo el chequeo queda **enviado** (con hora y quién lo mandó); se puede reenviar.
+- Secretaría Académica revisa el checador escolar y marca **Checó** o **No checó** (se puede corregir). Un "no checó" se puede **Justificar** con motivo. Estados: programada → enviada → checó / no checó → justificada.
+- Permisos `presence-checks.view` y `presence-checks.edit` (enviar, marcar y justificar), asignados a Secretaría Académica.
+- Ajustes en **Configuración → Permanencia**: activar la programación, chequeos por docente al día, minutos para llegar al checador, mensaje y lada (52) para teléfonos de 10 dígitos. Se usa `people.phone` del docente; los docentes sin teléfono válido se omiten y el comando los lista.
+- Código: `App\Services\PresenceCheckService`, `Admin\PresenceCheckController`. Pruebas en `PresenceCheckTest`.
+
 ### Requerimientos completados el 19 de noviembre de 2026
 Se compararon contra el documento "Desglose de actividades por módulo" (el número es el del requerimiento) y ya están todos en el código:
 
@@ -167,7 +239,7 @@ Páginas de varias secciones con información real del sistema (se actualizan so
 - [ ] **Revisarlo en el navegador.** Compila y tiene pruebas, pero no se ha visto en pantalla.
 - [ ] **Capturar el contenido real** en el sistema: programas (con descripción, duración, objetivos, perfiles y plan de estudios activo), especialidades con descripción, clínicas con ubicación, descripción y áreas, y actividades con descripción. Sin datos, cada sección muestra un mensaje de "próximamente".
 - [ ] **Verificar los textos fijos con la facultad:** el mensaje de la portada, los pasos de "¿Cómo me atienden?" y la lista de "¿Qué debo llevar?" (`resources/js/pages/public/Clinical.vue`) son una propuesta y no vienen de una fuente oficial.
-- [ ] **Datos de demostración de la FAOD (opcional):** `FaodDemoSeeder` (con los seeders de `database/seeders/Demo/`) reemplaza al antiguo `DemoPublicContentSeeder` y llena todos los módulos. Son reales (públicos, del Plan de Desarrollo FAOD 2019-2025): la oferta académica (Licenciatura de Cirujano Dentista, Maestría en Ciencias Estomatológicas y las especialidades en Periodoncia e Implantología, Ortodoncia y Odontopediatría), el organigrama y el domicilio en Predio Canoas. Son ficticios: las personas (27 docentes, 13 administrativos, 101 alumnos y 48 pacientes), los planes de estudio, los horarios, las clínicas, el inventario, los cobros y las actividades. Las fechas se calculan a partir del día en que se corre. No está en `DatabaseSeeder`. Cargar: `php artisan migrate:fresh --seed` y luego `php artisan db:seed --class=FaodDemoSeeder`; no se puede borrar por partes, se recarga con `migrate:fresh`. Todos los usuarios demo entran con `12345678` (`@docentes.faod.test`, `@alumnos.faod.test`, `@faod.test`). **No correrlo en producción** (el seeder se niega a correr ahí).
+- [ ] **Datos de demostración de la FAOD (opcional):** `FaodDemoSeeder` (con los seeders de `database/seeders/Demo/`) reemplaza al antiguo `DemoPublicContentSeeder` y llena todos los módulos. Son reales (públicos, del Plan de Desarrollo FAOD 2019-2025): la oferta académica (Licenciatura de Cirujano Dentista, Maestría en Ciencias Estomatológicas y las especialidades en Periodoncia e Implantología, Ortodoncia y Odontopediatría), el organigrama y el domicilio en Predio Canoas. Son ficticios: las personas (27 docentes, 13 administrativos, 101 alumnos y 48 pacientes), los planes de estudio, los horarios, las clínicas, el inventario, los cobros y las actividades. Las fechas se calculan a partir del día en que se corre. `FaodGradesDemoSeeder` agrega: usuarios de Control Escolar y Secretaría Académica; el periodo anterior con actas autorizadas (historial, promedios y algunos reprobados); el periodo vigente con carga académica, criterios, parciales, asistencia, condiciones (SD) y actas en captura, enviada, autorizada y con corrección solicitada; el periodo siguiente con grupos, turnos de inscripción por promedio (los primeros ya inscritos con solicitudes en todos los estados y documentos PDF de muestra; un turno abierto al momento de sembrar), y restricciones de horario pendientes, aprobada y rechazada. **`DatabaseSeeder` corre todo:** `BaseSeeder` (permisos, roles, menú, catálogos, institución, académico y usuarios) y, fuera de producción, `FaodDemoSeeder`. Cargar todo: `php artisan migrate:fresh --seed`. Solo la base (producción): `php artisan db:seed --class=BaseSeeder`; no se puede borrar por partes, se recarga con `migrate:fresh`. Todos los usuarios demo entran con `12345678` (`@docentes.faod.test`, `@alumnos.faod.test`, `@faod.test`). **No correrlo en producción** (el seeder se niega a correr ahí).
 - [ ] **Ideas que quedaron fuera:** horario de atención de cada clínica, galería de fotos de las instalaciones, noticias o avisos, y formulario de contacto o de preinscripción en línea (hoy todo se dirige al correo y al teléfono de la facultad).
 
 ### Permisos de alumno y docente (24 de noviembre de 2026)
@@ -194,6 +266,8 @@ Páginas de varias secciones con información real del sistema (se actualizan so
   - correr `php artisan migrate` y los seeders `RolesAndPermissionsSeeder`, `MenuSeeder` y `CatalogSeeder`;
   - configurar el cron de `php artisan schedule:run` (recordatorios de citas);
   - configurar el correo (`MAIL_*`) para los recordatorios y el restablecimiento de contraseñas.
+- [ ] **Permanencia: activarla** en Configuración → Permanencia y revisar que los docentes tengan su celular en su ficha. Quien envíe los avisos necesita WhatsApp (web o celular) con el número de la facultad abierto en ese equipo.
+- [ ] **Permanencia: decidir con Secretaría Académica** cuántos chequeos al día, cuántos minutos para llegar al checador y si un "no checó" cuenta como falta o solo como aviso.
 
 ### Colores y vistas (27 de noviembre de 2026)
 - **Rojo de ujed.mx:** el guinda `#941B2B` se cambió en todo el sistema por el rojo del pie de página de ujed.mx, `#B50000` (oscuro `#910000`, hover `#A30000`), con sus tonos claros. También cambiaron el favicon, el `theme_color` del manifiesto y los colores de los horarios en PDF. Las variables están en `resources/css/app.css` (`--ujed-red*`, `--primary`). Los acentos verdes (`#187744` y familia) se quedaron igual.
@@ -211,7 +285,7 @@ Páginas de varias secciones con información real del sistema (se actualizan so
 
 ### Pruebas
 - Hay 67 pruebas en `tests/Feature/Admin/`, todas pasando. Cubren cuentas y Panel, rol activo y permisos, clínicas, pacientes, diagnósticos y revisiones, tratamientos, citas, inventario, finanzas, actividades, historial de cambios, reportes y los requerimientos completados (`RequirementsGapTest`).
-- Con las del kit inicial, las del sitio público y las de horarios son 136 pruebas, todas pasando (27-nov, en SQLite).
+- Con las del kit inicial, las del sitio público y las de horarios son 156 pruebas, todas pasando (4-dic, en SQLite).
 - Para correrlas contra MySQL: crear una base vacía y usar `DB_CONNECTION=mysql DB_DATABASE=<base> php vendor/phpunit/phpunit/phpunit`.
 - Se corren con `php -d extension=pdo_sqlite vendor/phpunit/phpunit/phpunit tests/Feature/Admin`. El PHP 8.5 de Laragon no tiene `pdo_sqlite` en php.ini, y `artisan test` no pasa el `-d`.
 

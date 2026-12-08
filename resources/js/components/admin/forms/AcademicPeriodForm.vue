@@ -5,6 +5,8 @@ import { CalendarDays, Hash } from 'lucide-vue-next';
 import ActiveSwitch from '@/components/admin/ActiveSwitch.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
 import FormInput from '@/components/admin/FormInput.vue';
+import FormSelect from '@/components/admin/FormSelect.vue';
+import { enumOptions } from '@/lib/admin';
 import type { AcademicPeriodFormData } from '@/types/forms';
 
 defineProps<{
@@ -39,6 +41,18 @@ defineProps<{
                 required
             />
 
+            <FormSelect
+                id="type"
+                v-model="form.type"
+                label="Tipo"
+                :options="enumOptions(['ordinario', 'intersemestral'])"
+                help="Intersemestral: cursos de verano o invierno para adelantar o regularizar materias."
+                :error="form.errors.type"
+                required
+            />
+
+            <div class="hidden md:block"></div>
+
             <FormInput
                 id="starts_at"
                 v-model="form.starts_at"
@@ -55,6 +69,24 @@ defineProps<{
                 label="Fecha de término"
                 :error="form.errors.ends_at"
                 required
+            />
+
+            <FormInput
+                id="enrollment_starts_at"
+                v-model="form.enrollment_starts_at"
+                type="date"
+                label="Inscripción: desde"
+                help="Desde este día los alumnos regulares eligen su grupo."
+                :error="form.errors.enrollment_starts_at"
+            />
+
+            <FormInput
+                id="enrollment_ends_at"
+                v-model="form.enrollment_ends_at"
+                type="date"
+                label="Inscripción: hasta"
+                help="Último día para elegir o cambiar de grupo."
+                :error="form.errors.enrollment_ends_at"
             />
 
             <div class="md:col-span-2">

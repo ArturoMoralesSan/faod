@@ -154,3 +154,34 @@ export interface SelectOption {
     value: string | number;
     label: string;
 }
+
+/** Materia del historial académico (App\Support\AcademicHistory). */
+export interface HistoryCourse {
+    id: number;
+    class_section_id: number | null;
+    subject_code: string | null;
+    subject: string | null;
+    credits: number | string | null;
+    group: string | null;
+    semester: number | null;
+    teacher: string | null;
+    type: string;
+    status: string;
+    final_grade: number | null;
+    without_right: boolean;
+    folio: string | null;
+}
+
+export interface AcademicHistoryData {
+    periods: { id: number | null; name: string | null; courses: HistoryCourse[] }[];
+    summary: {
+        standing: 'regular' | 'irregular';
+        pending_subjects: string[];
+        approved: number;
+        failed: number;
+        in_progress: number;
+        credits: number;
+        average: number | null;
+        graded: number;
+    };
+}

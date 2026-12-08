@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StudentEnrollmentRequest;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicProgram;
+use App\Models\ClassSection;
 use App\Models\Specialty;
 use App\Models\StudentEnrollment;
 use App\Models\StudentProfile;
 use App\Models\UniversityRegistration;
+use App\Support\AcademicHistory;
 use App\Support\TeacherScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,14 +61,28 @@ class StudentEnrollmentController extends Controller
                         ->where('academic_period_id', $periodId)
                         ->where('status', $status));
             })
+            ->when(in_array($request->standing, ['regular', 'irregular'], true), fn ($q) => $q
+                ->whereHas('student', fn ($q) => $q->irregular($request->standing === 'irregular')))
             ->latest('started_at')
             ->paginate(20)
             ->withQueryString();
 
+        // Regular o irregular (reprobó una materia que todavía no aprueba).
+        $irregular = StudentProfile::query()
+            ->whereKey($enrollments->getCollection()->pluck('student_profile_id'))
+            ->irregular()
+            ->pluck('id')
+            ->all();
+
+        $enrollments->getCollection()->each(fn ($enrollment) => $enrollment->setAttribute(
+            'standing',
+            in_array($enrollment->student_profile_id, $irregular, true) ? 'irregular' : 'regular',
+        ));
+
         return Inertia::render('admin/students/Index', [
             'enrollments' => $enrollments,
             'filters' => [
-                ...$request->only('search', 'academic_program_id', 'specialty_id', 'cohort_id', 'status', 'university_status'),
+                ...$request->only('search', 'academic_program_id', 'specialty_id', 'cohort_id', 'status', 'university_status', 'standing'),
                 'academic_period_id' => $periodId,
             ],
             'statuses' => StudentEnrollment::STATUSES,
@@ -134,7 +150,41 @@ class StudentEnrollmentController extends Controller
             'universityStatuses' => UniversityRegistration::STATUSES,
             'periods' => AcademicPeriod::orderByDesc('starts_at')->get(['id', 'name']),
             'canEdit' => (bool) auth()->user()?->can('students.edit'),
+            // Carga e historial académico (kárdex).
+            'history' => auth()->user()?->can('academic-history.view') ? AcademicHistory::for($student->student) : null,
+            // Materias del periodo vigente que Control Escolar puede agregar a su carga.
+            'sectionOptions' => auth()->user()?->can('academic-load.edit') ? $this->sectionOptions() : [],
         ]);
+    }
+
+    /** Materias del periodo vigente (y posteriores) con su grupo y docente. */
+    private function sectionOptions(): array
+    {
+        $current = AcademicPeriod::current();
+
+        return ClassSection::query()
+            ->whereHas('group.academicPeriod', fn ($q) => $current
+                ? $q->where('starts_at', '>=', $current->starts_at)
+                : $q)
+            ->with([
+                'subject:id,code,name',
+                'group:id,code,academic_period_id',
+                'group.academicPeriod:id,name',
+                'teacher.people:id,first_name,paternal_surname,maternal_surname',
+            ])
+            ->get()
+            ->map(fn (ClassSection $section) => [
+                'value' => $section->id,
+                'label' => collect([
+                    $section->subject?->code.' · '.$section->subject?->name,
+                    'Grupo '.$section->group?->code,
+                    $section->group?->academicPeriod?->name,
+                    $section->teacher?->people?->full_name,
+                ])->filter()->implode(' · '),
+            ])
+            ->sortBy('label')
+            ->values()
+            ->all();
     }
 
     public function edit(StudentEnrollment $student): Response
