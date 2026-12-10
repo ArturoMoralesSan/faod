@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ClassAttendanceRecord;
 use App\Models\ClassSection;
+use App\Models\EvaluationCondition;
 use App\Models\EvaluationCriterion;
 use App\Support\GradeAccess;
 use App\Support\GradeCalculator;
@@ -44,6 +45,13 @@ class CourseController extends Controller
             'events.user:id,name',
         ]);
 
+        $plan = $classSection->plan()->load([
+            'submitter:id,name',
+            'reviewer:id,name',
+            'approvalEvents.user:id,name',
+        ]);
+        $classSection->setRelation('evaluationPlan', $plan);
+
         $calculator = new GradeCalculator($classSection);
         $rows = $calculator->rows();
 
@@ -53,6 +61,7 @@ class CourseController extends Controller
         return Inertia::render('admin/courses/Show', [
             'section' => $classSection,
             'report' => $report,
+            'plan' => $plan,
             'rows' => $rows,
             'issues' => $calculator->issues(),
             'totalWeight' => $calculator->totalWeight(),
@@ -67,10 +76,11 @@ class CourseController extends Controller
             'passingGrade' => $passing,
             'minAttendance' => GradeCalculator::minAttendance(),
             'modalities' => EvaluationCriterion::MODALITIES,
-            'conditionTypes' => \App\Models\EvaluationCondition::TYPES,
+            'conditionTypes' => EvaluationCondition::TYPES,
             'attendanceStatuses' => ClassAttendanceRecord::STATUSES,
             'canCapture' => GradeAccess::canCapture($request->user(), $classSection),
             'canAuthorize' => $request->user()->can('grades.authorize'),
+            'canReviewPlan' => $request->user()->can('evaluation-plans.review'),
         ]);
     }
 
@@ -78,7 +88,7 @@ class CourseController extends Controller
     public function update(Request $request, ClassSection $classSection): RedirectResponse
     {
         GradeAccess::ensureCanCapture($request->user(), $classSection);
-        GradeWorkflow::ensureEditable($classSection);
+        GradeWorkflow::ensureConfigEditable($classSection);
 
         $data = $request->validate([
             'partials' => ['required', 'integer', 'min:1', 'max:6', 'gte:'.(int) $classSection->evaluations()->max('partial')],

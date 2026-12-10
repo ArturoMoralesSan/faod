@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { BadgePercent, Ban, Plus, Receipt, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import ChargeDialog from '@/components/admin/ChargeDialog.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
@@ -17,6 +18,7 @@ import SearchSelect from '@/components/admin/SearchSelect.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { filterValue, useIndexFilters } from '@/composables/useIndexFilters';
 import { enumOptions, formatDate, formatMoney, label, recordOptions, todayInput } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { ChargeData, Option, Paginated } from '@/types/admin';
 
@@ -126,7 +128,7 @@ defineOptions({
     <Head title="Adeudos" />
 
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
-        <PageHeader title="Adeudos" description="Cuotas de alumnos y cargos de pacientes." section="Finanzas" :icon="Receipt" :action-icon="Plus" action-label="Nuevo adeudo" @action="openNew" />
+        <PageHeader title="Adeudos" description="Cuotas de alumnos y cargos de pacientes." section="Finanzas" :icon="Receipt" :action-icon="Plus" action-label="Nuevo adeudo" action-permission="charges.create" @action="openNew" />
 
         <div class="flex flex-wrap items-center gap-3">
             <div class="rounded-2xl border border-[#E3E5E8] bg-white px-5 py-3">
@@ -138,7 +140,7 @@ defineOptions({
                 <p class="text-xl font-bold text-[#B50000]">{{ formatMoney(totals.overdue) }}</p>
             </div>
             <span class="flex-1" />
-            <AdminButton variant="secondary" :icon="Users" @click="bulkOpen = true">Generar cuotas a alumnos</AdminButton>
+            <AdminButton v-if="can('charges.create')" variant="secondary" :icon="Users" @click="bulkOpen = true">Generar cuotas a alumnos</AdminButton>
         </div>
 
         <DataTable
@@ -183,7 +185,7 @@ defineOptions({
                         </p>
                     </td>
                     <td class="px-5 py-4 sm:px-6">
-                        <Link v-if="c.payer_info?.url" :href="c.payer_info.url" class="font-semibold text-[#B50000] hover:underline">{{ c.payer_info.name }}</Link>
+                        <AdminLink v-if="c.payer_info?.url" :href="c.payer_info.url" class="font-semibold text-[#B50000] hover:underline">{{ c.payer_info.name }}</AdminLink>
                         <p v-if="c.payer_info" class="text-xs text-[#858B93]">{{ label(c.payer_info.type) }} · {{ c.payer_info.code }}</p>
                     </td>
                     <td class="px-5 py-4 text-right text-[#525960] sm:px-6">
@@ -194,10 +196,10 @@ defineOptions({
                     <td class="px-5 py-4 sm:px-6"><StatusBadge :value="c.status" /></td>
                     <td class="px-5 py-4 sm:px-6">
                         <div v-if="isOpenCharge(c)" class="flex justify-end gap-1">
-                            <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Descuento" @click="openAction(c, 'discount')">
+                            <button v-if="can('charges.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Descuento" @click="openAction(c, 'discount')">
                                 <BadgePercent class="h-4 w-4" />
                             </button>
-                            <button v-if="!c.paid_amount" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Cancelar" @click="openAction(c, 'cancel')">
+                            <button v-if="!c.paid_amount && can('charges.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Cancelar" @click="openAction(c, 'cancel')">
                                 <Ban class="h-4 w-4" />
                             </button>
                         </div>

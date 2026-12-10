@@ -134,7 +134,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'academic-history.view',  // historial académico (kárdex) de cualquier alumno
             // Restricciones de horario de los docentes.
             'schedule-restrictions.request', // docente: solicitar
-            'schedule-restrictions.review',  // Secretaría Académica: aprobar o rechazar
+            'schedule-restrictions.review',  // Secretaría Académica: aprobar, devolver o reabrir
+            'evaluation-plans.review',       // Secretaría Académica: aprobar los criterios de evaluación de cada materia
             // Chequeo de permanencia de docentes por WhatsApp.
             'presence-checks.view',
             'presence-checks.edit',          // justificar
@@ -215,8 +216,9 @@ class RolesAndPermissionsSeeder extends Seeder
                 'my-classes.view',
                 'grades.capture',
                 'schedule-restrictions.request',
+                // Solo sus grupos (TeacherScope). Sin el módulo Alumnos: a sus
+                // alumnos los ve en sus grupos y en sus materias.
                 'groups.view',
-                'students.view',
                 'study-plans.view',
                 'academic-programs.view',
                 'clinics.view',
@@ -277,10 +279,12 @@ class RolesAndPermissionsSeeder extends Seeder
                 'academic-history.view',
                 'reports.view',
             ],
-            // Secretaría Académica: revisa las restricciones de horario de los
-            // docentes y consulta la información académica para evaluarlas.
+            // Secretaría Académica: aprueba las restricciones de horario y los
+            // criterios de evaluación de los docentes, y consulta la información
+            // académica para evaluarlos.
             'secretaria_academica' => [
                 'schedule-restrictions.review',
+                'evaluation-plans.review',
                 'presence-checks.view',
                 'presence-checks.edit',
                 'teachers.view',

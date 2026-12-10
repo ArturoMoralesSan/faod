@@ -185,3 +185,12 @@ export interface AcademicHistoryData {
         graded: number;
     };
 }
+
+/** Paso del flujo de aprobación de Secretaría Académica. */
+export interface ApprovalEvent {
+    id: number;
+    action: string;
+    comment: string | null;
+    created_at: string;
+    user: { id: number; name: string } | null;
+}

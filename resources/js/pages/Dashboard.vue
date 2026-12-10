@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import {
     Banknote,
+    BookOpenCheck,
     CalendarCheck,
     CalendarClock,
     CalendarRange,
@@ -10,6 +11,7 @@ import {
     Contact,
     GraduationCap,
     LayoutGrid,
+    ListChecks,
     Package,
     LogOut,
     MousePointerClick,
@@ -21,6 +23,7 @@ import {
 } from 'lucide-vue-next';
 import type { Component } from 'vue';
 
+import AdminLink from '@/components/admin/AdminLink.vue';
 import SeverityBadge from '@/components/admin/SeverityBadge.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { formatDate, formatDateTime, formatMoney, formatTime, fullName } from '@/lib/admin';
@@ -65,6 +68,8 @@ const props = defineProps<{
 
 const icons: Record<string, Component> = {
     Banknote,
+    BookOpenCheck,
+    ListChecks,
     Receipt,
     CalendarCheck,
     CalendarClock,
@@ -150,7 +155,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
             </div>
 
             <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-                <Link
+                <AdminLink
                     v-for="stat in stats"
                     :key="stat.label"
                     :href="stat.url"
@@ -166,7 +171,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                     </div>
                     <p class="mt-3 text-2xl font-bold text-[#292D32]">{{ stat.format === 'money' ? formatMoney(stat.value) : stat.value.toLocaleString('es-MX') }}</p>
                     <p class="text-xs font-medium text-[#737982]">{{ stat.label }}</p>
-                </Link>
+                </AdminLink>
             </div>
         </section>
 
@@ -179,13 +184,13 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                 </div>
                 <ul v-if="todayAppointments.length" class="divide-y divide-[#E3E5E8]">
                     <li v-for="a in todayAppointments" :key="a.id">
-                        <Link :href="admin.appointments.index().url" class="flex items-center justify-between gap-2 py-2.5 hover:text-[#292D32]">
+                        <AdminLink :href="admin.appointments.index().url" class="flex items-center justify-between gap-2 py-2.5 hover:text-[#292D32]">
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold">{{ formatTime(a.start_time) }} · {{ fullName(a.patient.people) }}</p>
                                 <p class="truncate text-xs text-[#858B93]">{{ [a.clinic.name, a.space?.code, a.reason].filter(Boolean).join(' · ') }}</p>
                             </div>
                             <StatusBadge :value="a.status" />
-                        </Link>
+                        </AdminLink>
                     </li>
                 </ul>
                 <p v-else class="text-sm italic text-[#858B93]">No hay citas para hoy.</p>
@@ -198,7 +203,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                 </div>
                 <ul v-if="todaySessions.length" class="divide-y divide-[#E3E5E8]">
                     <li v-for="session in todaySessions" :key="session.id">
-                        <Link :href="admin.clinicalSessions.show(session.id).url" class="flex items-center justify-between gap-2 py-2.5 hover:text-[#292D32]">
+                        <AdminLink :href="admin.clinicalSessions.show(session.id).url" class="flex items-center justify-between gap-2 py-2.5 hover:text-[#292D32]">
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold">{{ formatTime(session.start_time) }}–{{ formatTime(session.end_time) }} · {{ session.clinic.name }}</p>
                                 <p class="truncate text-xs text-[#858B93]">
@@ -206,7 +211,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                                 </p>
                             </div>
                             <StatusBadge :value="session.status" />
-                        </Link>
+                        </AdminLink>
                     </li>
                 </ul>
                 <p v-else class="text-sm italic text-[#858B93]">No hay sesiones programadas para hoy.</p>
@@ -219,13 +224,13 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                 </div>
                 <ul v-if="openIncidents.length" class="divide-y divide-[#E3E5E8]">
                     <li v-for="incident in openIncidents" :key="incident.id">
-                        <Link :href="admin.clinicIncidents.show(incident.id).url" class="flex items-center justify-between gap-2 py-2.5 hover:text-[#292D32]">
+                        <AdminLink :href="admin.clinicIncidents.show(incident.id).url" class="flex items-center justify-between gap-2 py-2.5 hover:text-[#292D32]">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold">{{ incident.title }}</p>
                                 <p class="text-xs text-[#858B93]">{{ incident.clinic.name }} · {{ formatDateTime(incident.occurred_at) }}</p>
                             </div>
                             <SeverityBadge :value="incident.severity" />
-                        </Link>
+                        </AdminLink>
                     </li>
                 </ul>
                 <p v-else class="text-sm italic text-[#858B93]">Sin incidencias pendientes.</p>
@@ -238,7 +243,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                 </div>
                 <ul v-if="maintenanceDue.length" class="divide-y divide-[#E3E5E8]">
                     <li v-for="item in maintenanceDue" :key="item.id">
-                        <Link :href="admin.clinics.show(item.clinic.id).url" class="flex items-center justify-between gap-2 py-2.5 hover:text-[#292D32]">
+                        <AdminLink :href="admin.clinics.show(item.clinic.id).url" class="flex items-center justify-between gap-2 py-2.5 hover:text-[#292D32]">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold">{{ item.name }}</p>
                                 <p class="text-xs text-[#858B93]">{{ item.code }} · {{ item.clinic.name }}</p>
@@ -246,7 +251,7 @@ const hasLists = [props.todayAppointments, props.todaySessions, props.openIncide
                             <span :class="['whitespace-nowrap text-xs font-semibold', overdue(item.next_maintenance_at) ? 'text-[#B50000]' : 'text-[#8A5A00]']">
                                 {{ overdue(item.next_maintenance_at) ? 'Vencido' : 'Vence' }} {{ formatDate(item.next_maintenance_at) }}
                             </span>
-                        </Link>
+                        </AdminLink>
                     </li>
                 </ul>
                 <p v-else class="text-sm italic text-[#858B93]">Ningún equipo requiere mantenimiento pronto.</p>

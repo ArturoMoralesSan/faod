@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { MapPinCheck, MessageCircle, TriangleAlert } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormTextarea from '@/components/admin/FormTextarea.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { formatDate, fullName, label } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Paginated, PersonName } from '@/types/admin';
 
@@ -39,6 +41,9 @@ const props = defineProps<{
     filters: { date: string; status: string; search: string };
     config: { enabled: boolean; per_day: number };
 }>();
+
+/** Enviar, marcar y justificar: permiso de edición. */
+const canEdit = can('presence-checks.edit');
 
 const filters = reactive({ ...props.filters });
 
@@ -158,9 +163,9 @@ defineOptions({
                     <div class="w-14 shrink-0 text-lg font-bold text-[#292D32]">{{ time(check.scheduled_at) }}</div>
                     <div class="min-w-0 flex-1">
                         <p class="font-semibold text-[#292D32]">
-                            <Link v-if="check.teacher" :href="admin.teachers.show(check.teacher.id).url" class="hover:underline">
+                            <AdminLink v-if="check.teacher" :href="admin.teachers.show(check.teacher.id).url" class="hover:underline">
                                 {{ fullName(check.teacher.people) }}
-                            </Link>
+                            </AdminLink>
                         </p>
                         <p v-if="check.class_section" class="text-sm text-[#525960]">
                             {{ check.class_section.subject?.name }}<template v-if="check.class_section.group"> · Grupo {{ check.class_section.group.code }}</template>
@@ -178,7 +183,7 @@ defineOptions({
                     <div class="flex flex-col items-end gap-2">
                         <StatusBadge :value="check.status" />
                         <a
-                            v-if="check.whatsapp_url && (check.status === 'enviada' || (check.status === 'programada' && check.due))"
+                            v-if="canEdit && check.whatsapp_url && (check.status === 'enviada' || (check.status === 'programada' && check.due))"
                             :href="check.whatsapp_url"
                             target="_blank"
                             rel="noopener"
@@ -189,11 +194,11 @@ defineOptions({
                             {{ check.status === 'enviada' ? 'Reenviar WhatsApp' : 'Enviar WhatsApp' }}
                         </a>
                         <span v-else-if="check.status === 'programada'" class="text-xs text-[#858B93]">Se envía a las {{ time(check.scheduled_at) }}</span>
-                        <div v-if="markable.includes(check.status)" class="flex gap-2">
+                        <div v-if="canEdit && markable.includes(check.status)" class="flex gap-2">
                             <AdminButton v-if="check.status !== 'checo'" variant="secondary" @click="mark(check, 'checo')">Checó</AdminButton>
                             <AdminButton v-if="check.status !== 'no_checo'" variant="secondary" @click="mark(check, 'no_checo')">No checó</AdminButton>
                         </div>
-                        <AdminButton v-if="justifiable.includes(check.status)" variant="secondary" @click="openJustify(check)">Justificar</AdminButton>
+                        <AdminButton v-if="canEdit && justifiable.includes(check.status)" variant="secondary" @click="openJustify(check)">Justificar</AdminButton>
                     </div>
                 </li>
             </ul>
@@ -206,7 +211,7 @@ defineOptions({
         </AdminCard>
 
         <div v-if="checks.last_page > 1" class="flex justify-center gap-2">
-            <Link
+            <AdminLink
                 v-for="link in checks.links"
                 :key="link.label"
                 :href="link.url ?? '#'"
@@ -215,7 +220,7 @@ defineOptions({
                 preserve-scroll
             >
                 <span v-html="link.label" />
-            </Link>
+            </AdminLink>
         </div>
 
         <FormDialog

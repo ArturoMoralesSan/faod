@@ -1,7 +1,7 @@
 # Pendientes del sistema
 
 Sistema integral de gestión interna – Facultad de Odontología
-Última actualización: 27 de noviembre de 2026
+Última actualización: 10 de diciembre de 2026
 
 ## Hecho
 
@@ -153,10 +153,7 @@ Sustituye al formulario de Google de inscripción ("un formulario por grupo").
   - si es su **tercera oportunidad** (lo marca él, o el sistema ve 2 reprobadas sin aprobar), también sube la carta compromiso con identificaciones;
   - con todo completo pasa a "en revisión"; Control Escolar valida o regresa con observaciones, y el alumno vuelve a subir.
 - **Periodos intersemestrales:** los periodos tienen tipo (ordinario o intersemestral) y la carga tiene los tipos "adelanto" y "regularización".
-- **Restricciones de horario:**
-  - el docente las solicita en "Mis restricciones de horario": día, horas, periodo y motivo;
-  - **Secretaría Académica** (rol nuevo `secretaria_academica`) las aprueba o rechaza con motivo;
-  - solo las aprobadas limitan los horarios (`TeacherAvailability::blocksFor`); las que registra administración en el expediente ya están aprobadas.
+- **Restricciones de horario:** las aprueba **Secretaría Académica** (rol nuevo `secretaria_academica`). Desde el 10 de diciembre van por semestre (ver abajo).
 - **Condiciones de evaluación:** el docente pone condiciones a su materia: asistencia mínima, mínimo en un criterio o mínimo en la parte teórica o clínica. Quien no cumple queda **SD (sin derecho)**: sin calificación, cuenta como reprobada y así aparece en el acta y en el kárdex. Las condiciones se bloquean junto con el acta.
 - Pruebas: 5 nuevas en `GradesTest` (18 en total).
 - [ ] **Confirmar con Control Escolar:**
@@ -164,6 +161,43 @@ Sustituye al formulario de Google de inscripción ("un formulario por grupo").
   - ¿después de su turno el alumno ya no puede inscribirse en línea? (hoy no: acude a Control Escolar);
   - el texto de la carta de aceptación (dice "Durango, Dgo.").
 - [ ] **En el servidor:** `php artisan migrate`, `php artisan db:seed --class=BaseSeeder` (NO `db:seed` a secas en un servidor que no sea de producción: también carga la demostración) y asignar los roles `control_escolar` y `secretaria_academica`.
+
+### Restricciones por semestre y criterios aprobados por Secretaría Académica (10 de diciembre de 2026)
+Mismo flujo para las dos cosas (`App\Support\ApprovalWorkflow`, trait `RequiresApproval`, historial en `approval_events`):
+**en captura → enviada → aprobada** (o devuelta a captura con motivo). **Aprobado queda bloqueado**: el docente ya no lo modifica; si se equivocó, pulsa **"Reportar un error"** con su motivo y Secretaría Académica lo **reabre** (vuelve a captura, el docente corrige y lo envía otra vez) o **rechaza el reporte** (sigue aprobado). Secretaría también puede reabrir algo aprobado por su cuenta.
+
+- **Restricciones de horario por semestre** (`schedule_restriction_sets`, uno por docente y periodo):
+  - en "Mis restricciones de horario" el docente elige el semestre (por omisión el próximo), agrega sus horarios con motivo (no se enciman) y los envía. Solo se aceptan semestres que no han terminado;
+  - botón **"Copiar del semestre anterior"** (copia el último juego aprobado);
+  - solo los horarios de un juego **aprobado** (o con error reportado, mientras se decide) limitan la programación de clases. Al reabrirse dejan de aplicar hasta que se aprueben de nuevo;
+  - Secretaría Académica revisa en Académico → Restricciones de horario, con filtro por estado y semestre;
+  - en el expediente del docente se ven, pero administración ya no puede editarlas ni borrarlas (sí las que registra ella misma).
+- **Criterios de evaluación por materia** (`evaluation_plans`, uno por materia): criterios y porcentajes, número de parciales y condiciones (SD).
+  - el docente los captura en la pestaña "Criterios y evaluaciones" y los envía (deben sumar 100 %);
+  - **las evaluaciones y calificaciones se capturan después de la primera aprobación**; el **acta solo se envía con los criterios aprobados** (si se reabrieron, hay que aprobarlos otra vez);
+  - Secretaría Académica revisa en Académico → **Criterios de evaluación** (permiso nuevo `evaluation-plans.review`) o desde la propia materia. Control Escolar no los aprueba.
+- **Datos que ya existían:** la migración agrupa las restricciones que los docentes ya habían pedido en su juego del semestre, y **da por aprobados los criterios de las materias que ya los tenían**, para no detener la captura en curso.
+- Demo: criterios aprobados en las materias con calificaciones, uno con error reportado; en el periodo siguiente, criterios enviados, devueltos y en captura; restricciones del periodo siguiente en todos los estados.
+- Pruebas: `GradesTest` (20; 2 nuevas y la de restricciones reescrita).
+- [ ] **Confirmar con Secretaría Académica:** ¿una fecha límite para cargar restricciones al inicio del semestre? (hoy se aceptan mientras el semestre no termine) y ¿los criterios ya existentes se dan por aprobados? (así lo hace la migración).
+- [ ] **En el servidor:** `php artisan migrate`, `RolesAndPermissionsSeeder` y `MenuSeeder`.
+- [ ] **Fecha límite para los criterios** ("antes de empezar el curso"): hoy no se exige; definir con Secretaría Académica si habrá plazo y qué pasa si no se cumple.
+- [ ] Revisar en el navegador "Mis restricciones de horario", "Restricciones de horario", "Criterios de evaluación" y la pestaña de criterios de la materia.
+
+### Avisos de lo pendiente y nada que dé 403 (10 de diciembre de 2026)
+- **Mis materias:** cada materia muestra el estado de sus criterios (sin enviar, en revisión, por corregir, aprobados, error reportado) y arriba un aviso: "Tienes N materias sin criterios aprobados: no podrás calificar…", por periodo (vigente y próximos), con enlace a cada uno.
+- **Panel:** el docente ve "Materias sin criterios aprobados"; Secretaría Académica ve "Restricciones por aprobar", "Criterios por aprobar" y "Errores reportados por docentes".
+- **Criterios de evaluación** (Secretaría) muestra por omisión el periodo vigente y los próximos.
+- **Nada que lleve a un 403, en todos los roles:**
+  - `php artisan routes:permissions` genera `resources/js/lib/route-permissions.json` (cada ruta del panel con su permiso). `canVisit(url)` en `lib/permissions.ts` lo consulta. **Al agregar o cambiar rutas hay que volver a correrlo**; la prueba `RoutePermissionsTest` falla si quedó desactualizado.
+  - Con eso se ocultan solos: el botón del encabezado (`PageHeader`), Ver/Editar/Eliminar de las tablas (`TableActions`; el módulo se toma de la URL si no se indica), los botones de PDF (`PrintLink`) y las migas de pan.
+  - Los enlaces de las páginas usan `AdminLink`: sin permiso, un nombre (paciente, clínica, grupo…) queda como texto y un botón ("Agendar cita", "Estado de cuenta", "Editar"…) desaparece (`hide-when-denied`).
+  - Los botones dentro de cada página (pasar lista, cobrar, descuentos, caja, movimientos de inventario, catálogos, usuarios, permanencia, configuración, horarios de espacios, registros de clínicas y pacientes…) se revisaron uno por uno con `can()`.
+  - Las reglas que no dependen solo del permiso (p. ej. "solo el docente de la materia") siguen resolviéndose con props como `canCapture`.
+- **Mi horario y carga** (docente, menú Académico): su horario de la semana del periodo elegido y su carga horaria: horas por semana (total y por materia), horas por día con entrada y salida, materias, grupos, alumnos distintos, horas de supervisión clínica del periodo y sus horarios disponibles aprobados. Imprime el horario en PDF. En el Panel tiene "Mis horas de clase por semana". Las horas se calculan de los horarios programados, no de las horas del plan de estudios (esas se muestran como referencia).
+- **El docente ya no tiene el módulo Alumnos** (se quitó `students.view` del rol): no ve el menú ni el contador de alumnos de toda la facultad; ve a sus alumnos en sus grupos y en sus materias. En el servidor hay que correr `php artisan db:seed --class=RolesAndPermissionsSeeder` y `php artisan permission:cache-reset`.
+- [ ] Definir con Secretaría Académica si la carga debe compararse con un tope de horas por tipo de nombramiento (tiempo completo, medio tiempo, asignatura); hoy no existe ese dato.
+- [ ] Revisar en el navegador con cada rol (alumno, docente, supervisor clínico, Control Escolar, Secretaría Académica, administrativo) que no quede ningún botón que lleve a "No autorizado".
 
 ### "Ver como" (4 de diciembre de 2026)
 - Quien tiene asignado **SuperAdmin** ve en el selector de rol, además de "Mis roles", la sección **"Ver como"** con todos los demás roles del sistema. Al elegir uno navega con el menú, los permisos y los filtros de ese rol, aunque no lo tenga asignado.
@@ -246,7 +280,7 @@ Páginas de varias secciones con información real del sistema (se actualizan so
 - **Alumno:** ya no da de alta pacientes ni citas (eso lo hacen recepción y administrativos) ni ve la gestión de grupos. Tiene **Mi horario** (`admin/my-schedule`, con PDF) con sus grupos del periodo. Sigue editando pacientes y citas, y registrando diagnósticos y tratamientos.
 - **Docente:** solo consulta, y solo lo suyo (`App\Support\TeacherScope`): los grupos donde da clase, los alumnos de esos grupos, los pacientes que supervisa y las clínicas donde es supervisor. Ve **Mi expediente** (`admin/my-record`) en solo lectura, pero no a los demás docentes. Perdió las citas, las sesiones clínicas, las incidencias, la revisión de diagnósticos y tratamientos, el inventario y todas las altas y ediciones.
 - `RolesAndPermissionsSeeder` ahora **sincroniza** los permisos de alumno y docente: si se cambian desde la pantalla de Roles, al volver a correr el seeder regresan a la lista del código.
-- Los botones de crear, editar y eliminar se ocultan según los permisos (`auth.permissions` y `resources/js/lib/permissions.ts`) en las listas y detalles de grupos, alumnos, pacientes, clínicas, programas, planes y actividades. En otros módulos el botón todavía aparece, pero el servidor responde 403.
+- Los botones de crear, editar y eliminar se ocultan según los permisos (`auth.permissions` y `resources/js/lib/permissions.ts`). Desde el 10 de diciembre aplica en todos los módulos (ver abajo).
 
 ### Alumno: solo lo suyo, y supervisor clínico (27 de noviembre de 2026)
 - **`App\Support\StudentScope`** (como `TeacherScope`): con el rol alumno activo se ven solo los pacientes que atiende (aparece en una de sus citas, consultas, diagnósticos, planes o procedimientos) y solo sus propias citas. Con cualquier otro rol activo no se filtra nada.

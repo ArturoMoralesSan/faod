@@ -17,6 +17,7 @@ use App\Models\TeacherProfile;
 use App\Models\User;
 use App\Support\AcademicHistory;
 use App\Support\AcademicLoad;
+use App\Support\ApprovalWorkflow;
 use App\Support\EnrollmentCalendar;
 use App\Support\GradeWorkflow;
 use Carbon\CarbonImmutable;
@@ -34,7 +35,11 @@ use Illuminate\Support\Facades\Storage;
  *   los estados (captura, enviada, autorizada, corrección solicitada).
  * - Periodo siguiente: grupos, turnos de inscripción por promedio y
  *   solicitudes de inscripción en todos los estados con sus documentos.
- * - Restricciones de horario solicitadas por docentes (pendientes, aprobada y rechazada).
+ * - Criterios de evaluación aprobados por Secretaría Académica en las materias
+ *   con calificaciones; en el periodo siguiente, criterios enviados, en captura
+ *   y uno con error reportado.
+ * - Restricciones de horario del periodo siguiente por docente, en todos los
+ *   estados (en captura, enviadas, aprobadas, devueltas, error reportado).
  * - Usuarios de Control Escolar y Secretaría Académica.
  */
 class FaodGradesDemoSeeder extends Seeder
@@ -44,6 +49,8 @@ class FaodGradesDemoSeeder extends Seeder
     private AcademicPeriod $period;
 
     private User $control;
+
+    private User $secretaria;
 
     /** @var Collection<int, TeacherProfile> */
     private Collection $teachers;
@@ -60,6 +67,7 @@ class FaodGradesDemoSeeder extends Seeder
         $this->previousPeriod();
         $this->currentPeriod();
         $this->nextPeriod();
+        $this->nextPeriodCriteria();
         $this->scheduleRestrictions();
     }
 
@@ -77,7 +85,7 @@ class FaodGradesDemoSeeder extends Seeder
         ]);
 
         $person = $this->makePerson('masculino', [], 40, 60);
-        $this->makeUser($person, 'faod.test', 'secretaria_academica');
+        $this->secretaria = $this->makeUser($person, 'faod.test', 'secretaria_academica');
         $person->staffProfile()->create([
             'employee_number' => 'A30102',
             'position' => 'Secretario Académico',
@@ -177,6 +185,11 @@ class FaodGradesDemoSeeder extends Seeder
 
         if ($sent) {
             GradeWorkflow::submit($sent->fresh(), $this->teacherUser($sent), 'Calificaciones del semestre completas.');
+        }
+
+        // Criterios con un error reportado por el docente, esperando a Secretaría Académica.
+        if ($reported = $complete->get(2)) {
+            ApprovalWorkflow::requestCorrection($reported->plan(), $this->teacherUser($reported), 'Puse Trabajos en 20 % y la academia acordó 15 % con Participación en 15 %.');
         }
 
         if ($correction) {
@@ -345,36 +358,95 @@ class FaodGradesDemoSeeder extends Seeder
     private function scheduleRestrictions(): void
     {
         $next = AcademicPeriod::where('starts_at', '>', $this->period->ends_at)->orderBy('starts_at')->first();
-        $teachers = $this->teachers->filter(fn ($teacher) => $teacher->people?->user)->values();
-        $secretaria = User::role('secretaria_academica')->first();
 
-        $requests = [
-            [1, 7, 11, 'pendiente_revision', 'Atiendo consulta en el Hospital General por las tardes.', null],
-            [3, 8, 12, 'pendiente_revision', 'Imparto clases en la Facultad de Medicina los martes y jueves.', null],
-            [2, 16, 20, 'pendiente_revision', 'Solo puedo por la tarde: estoy cursando el doctorado por las mañanas.', null],
-            [5, 7, 13, 'aprobada', 'Los viernes por la tarde tengo guardia en el IMSS.', 'Aprobada: hay grupos de viernes por la mañana.'],
-            [4, 18, 21, 'rechazada', 'Prefiero dar clase de noche.', 'La Facultad no tiene grupos después de las 20:00.'],
+        if (! $next) {
+            return;
+        }
+
+        $teachers = $this->teachers->filter(fn ($teacher) => $teacher->people?->user)->values();
+
+        // [estado, horarios [día, de, a, motivo], comentario de Secretaría o del docente]
+        $sets = [
+            ['enviada', [[1, 7, 11, 'Atiendo consulta en el Hospital General por las tardes.'], [3, 7, 11, 'Atiendo consulta en el Hospital General por las tardes.']], null],
+            ['enviada', [[2, 8, 12, 'Imparto clases en la Facultad de Medicina los martes y jueves por la tarde.'], [4, 8, 12, 'Imparto clases en la Facultad de Medicina los martes y jueves por la tarde.']], null],
+            ['enviada', [[1, 16, 20, 'Estoy cursando el doctorado por las mañanas.'], [2, 16, 20, 'Estoy cursando el doctorado por las mañanas.'], [3, 16, 20, 'Estoy cursando el doctorado por las mañanas.']], null],
+            ['aprobada', [[5, 7, 13, 'Los viernes por la tarde tengo guardia en el IMSS.']], 'Aprobada: hay grupos de viernes por la mañana.'],
+            ['aprobada', [[1, 7, 15, 'Consulta privada de lunes a miércoles por la tarde.'], [2, 7, 15, 'Consulta privada de lunes a miércoles por la tarde.'], [3, 7, 15, 'Consulta privada de lunes a miércoles por la tarde.']], null],
+            ['devuelta', [[4, 18, 21, 'Prefiero dar clase de noche.']], 'La Facultad no tiene grupos después de las 20:00. Ajusta tus horarios.'],
+            ['correccion_solicitada', [[2, 9, 13, 'Comisión sindical los martes.']], 'Me equivoqué: la comisión es los jueves, no los martes.'],
+            ['captura', [[5, 8, 12, 'Clínica particular los viernes por la tarde.']], null],
         ];
 
-        foreach ($requests as $i => [$day, $from, $to, $status, $reason, $notes]) {
+        foreach ($sets as $i => [$status, $blocks, $comment]) {
             $teacher = $teachers->get($i * 3);
 
             if (! $teacher) {
                 break;
             }
 
-            $teacher->availabilities()->create([
-                'academic_period_id' => $next?->id,
-                'day_of_week' => $day,
-                'start_time' => $this->time($from),
-                'end_time' => $this->time($to),
-                'status' => $status,
-                'reason' => $reason,
-                'requested_by' => $teacher->people->user->id,
-                'reviewed_by' => $status === 'pendiente_revision' ? null : $secretaria?->id,
-                'reviewed_at' => $status === 'pendiente_revision' ? null : now()->subDays(mt_rand(1, 5)),
-                'review_notes' => $notes,
-            ]);
+            $user = $teacher->people->user;
+            $set = $teacher->restrictionSets()->create(['academic_period_id' => $next->id, 'status' => 'captura']);
+
+            foreach ($blocks as [$day, $from, $to, $reason]) {
+                $set->blocks()->create([
+                    'teacher_profile_id' => $teacher->id,
+                    'academic_period_id' => $next->id,
+                    'day_of_week' => $day,
+                    'start_time' => $this->time($from),
+                    'end_time' => $this->time($to),
+                    'status' => 'pendiente_revision',
+                    'reason' => $reason,
+                    'requested_by' => $user->id,
+                ]);
+            }
+
+            if ($status === 'captura') {
+                continue;
+            }
+
+            ApprovalWorkflow::submit($set, $user);
+
+            match ($status) {
+                'aprobada' => ApprovalWorkflow::approve($set, $this->secretaria, $comment),
+                'devuelta' => ApprovalWorkflow::returnToTeacher($set, $this->secretaria, $comment),
+                'correccion_solicitada' => [
+                    ApprovalWorkflow::approve($set, $this->secretaria),
+                    ApprovalWorkflow::requestCorrection($set, $user, $comment),
+                ],
+                default => null,
+            };
+        }
+    }
+
+    /**
+     * Periodo siguiente: algunos docentes ya capturaron sus criterios; unos los
+     * enviaron (esperan a Secretaría Académica) y otros siguen en captura.
+     */
+    private function nextPeriodCriteria(): void
+    {
+        $sections = ClassSection::with('teacher.people.user')
+            ->whereHas('group.academicPeriod', fn ($q) => $q->where('starts_at', '>', $this->period->ends_at))
+            ->whereNotNull('teacher_profile_id')
+            ->orderBy('id')
+            ->limit(8)
+            ->get();
+
+        foreach ($sections as $index => $section) {
+            foreach (EvaluationCriterionController::TEMPLATE as $sort => [$name, $modality, $weight]) {
+                $section->criteria()->create(['name' => $name, 'modality' => $modality, 'weight' => $weight, 'sort' => $sort + 1]);
+            }
+
+            $section->conditions()->create(['type' => 'asistencia', 'minimum' => 80]);
+
+            if ($index % 4 === 3) {
+                continue; // en captura
+            }
+
+            ApprovalWorkflow::submit($section->plan(), $this->teacherUser($section), $index === 0 ? 'Los mismos criterios que el semestre pasado.' : null);
+
+            if ($index === 1) {
+                ApprovalWorkflow::returnToTeacher($section->plan(), $this->secretaria, 'Agrega la condición de aprobar la parte clínica, como acordó la academia.');
+            }
         }
     }
 
@@ -429,6 +501,8 @@ class FaodGradesDemoSeeder extends Seeder
             }
         }
 
+        $this->approvePlan($section, $from->addDays(5));
+
         // Asistencia: una lista por semana (hasta 10).
         $date = $this->weekday($from->addDays(7));
 
@@ -482,6 +556,19 @@ class FaodGradesDemoSeeder extends Seeder
     }
 
     /** El docente envía y Control Escolar autoriza en la fecha dada. */
+    /** El docente envía los criterios y Secretaría Académica los aprueba en la fecha dada. */
+    private function approvePlan(ClassSection $section, \DateTimeInterface $at): void
+    {
+        $plan = $section->plan();
+        ApprovalWorkflow::submit($plan, $this->teacherUser($section));
+        ApprovalWorkflow::approve($plan->fresh(), $this->secretaria);
+
+        $approvedAt = CarbonImmutable::instance($at)->setTime(10, 0);
+        $plan->update(['submitted_at' => $approvedAt->subDay(), 'reviewed_at' => $approvedAt, 'approved_at' => $approvedAt]);
+        $plan->approvalEvents()->where('action', 'enviada')->update(['created_at' => $approvedAt->subDay(), 'updated_at' => $approvedAt->subDay()]);
+        $plan->approvalEvents()->where('action', 'aprobada')->update(['created_at' => $approvedAt, 'updated_at' => $approvedAt]);
+    }
+
     private function authorize(ClassSection $section, \DateTimeInterface $at): void
     {
         $section = $section->fresh();

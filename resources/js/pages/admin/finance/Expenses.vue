@@ -13,6 +13,7 @@ import FormTextarea from '@/components/admin/FormTextarea.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import { filterValue, useIndexFilters } from '@/composables/useIndexFilters';
 import { confirmDelete, enumOptions, formatDateTime, formatMoney, label, recordOptions, toDateTimeInput } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Attachment, Option, Paginated, SelectOption } from '@/types/admin';
 
@@ -172,7 +173,7 @@ defineOptions({
     <Head title="Gastos" />
 
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
-        <PageHeader title="Gastos" description="Compras y pagos de la facultad, con su comprobante." section="Finanzas" :icon="HandCoins" :action-icon="Plus" action-label="Registrar gasto" @action="open()" />
+        <PageHeader title="Gastos" description="Compras y pagos de la facultad, con su comprobante." section="Finanzas" :icon="HandCoins" :action-icon="Plus" action-label="Registrar gasto" action-permission="expenses.create" @action="open()" />
 
         <div class="w-fit rounded-2xl border border-[#E3E5E8] bg-white px-5 py-3">
             <p class="text-xs text-[#737982]">Total con los filtros</p>
@@ -224,13 +225,13 @@ defineOptions({
                     <td class="px-5 py-4 text-right font-semibold text-[#292D32] sm:px-6">{{ formatMoney(e.amount) }}</td>
                     <td class="px-5 py-4 sm:px-6">
                         <div class="flex justify-end gap-1">
-                            <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Adjuntar comprobante" @click="pickFile(e)">
+                            <button v-if="can('expenses.create|expenses.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Adjuntar comprobante" @click="pickFile(e)">
                                 <Paperclip class="h-4 w-4" />
                             </button>
-                            <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(e)">
+                            <button v-if="can('expenses.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(e)">
                                 <Pencil class="h-4 w-4" />
                             </button>
-                            <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(e)">
+                            <button v-if="can('expenses.delete')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(e)">
                                 <Trash2 class="h-4 w-4" />
                             </button>
                         </div>

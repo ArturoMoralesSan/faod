@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import {
     CalendarCheck,
     DoorOpen,
@@ -16,6 +16,7 @@ import { computed, ref } from 'vue';
 
 import ActiveSwitch from '@/components/admin/ActiveSwitch.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
@@ -243,23 +244,23 @@ defineOptions({
                 <!-- Próximas sesiones -->
                 <AdminCard title="Próximas sesiones clínicas" :icon="CalendarCheck" :padding="false">
                     <div class="flex justify-end gap-4 border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
-                        <Link
+                        <AdminLink hide-when-denied
                             :href="admin.clinicalSessions.index({ query: { clinic_id: clinic.id } }).url"
                             class="text-sm font-semibold text-[#525960] hover:underline"
                         >
                             Ver todas
-                        </Link>
-                        <Link
+                        </AdminLink>
+                        <AdminLink hide-when-denied
                             :href="admin.clinicalSessions.create({ query: { clinic_id: clinic.id } }).url"
                             class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Programar sesión
-                        </Link>
+                        </AdminLink>
                     </div>
 
                     <ul v-if="upcomingSessions.length" class="divide-y divide-[#E3E5E8]">
                         <li v-for="session in upcomingSessions" :key="session.id">
-                            <Link
+                            <AdminLink
                                 :href="admin.clinicalSessions.show(session.id).url"
                                 class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6"
                             >
@@ -272,7 +273,7 @@ defineOptions({
                                     </p>
                                 </div>
                                 <StatusBadge :value="session.status" />
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
 
@@ -282,17 +283,17 @@ defineOptions({
                 <!-- Consultorios -->
                 <AdminCard title="Consultorios y espacios" :icon="DoorOpen" :padding="false">
                     <div class="flex justify-end border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
-                        <Link
+                        <AdminLink hide-when-denied
                             :href="admin.spaces.create({ query: { clinic_id: clinic.id } }).url"
                             class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Nuevo espacio
-                        </Link>
+                        </AdminLink>
                     </div>
 
                     <ul v-if="clinic.spaces.length" class="divide-y divide-[#E3E5E8]">
                         <li v-for="space in clinic.spaces" :key="space.id">
-                            <Link
+                            <AdminLink
                                 :href="admin.spaces.show(space.id).url"
                                 class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6"
                             >
@@ -305,7 +306,7 @@ defineOptions({
                                     </p>
                                 </div>
                                 <StatusBadge :value="space.is_active" />
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
 
@@ -343,13 +344,13 @@ defineOptions({
                                 >
                                     <Pencil class="h-4 w-4" />
                                 </button>
-                                <Link
+                                <AdminLink hide-when-denied
                                     :href="admin.clinicIncidents.create({ query: { clinic_id: clinic.id, clinic_equipment_id: item.id } }).url"
                                     class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]"
                                     title="Reportar incidencia"
                                 >
                                     <TriangleAlert class="h-4 w-4" />
-                                </Link>
+                                </AdminLink>
                             </div>
                         </li>
                     </ul>
@@ -373,28 +374,29 @@ defineOptions({
                 <AdminCard title="Incidencias abiertas" :icon="TriangleAlert">
                     <ul v-if="openIncidents.length" class="flex flex-col gap-3">
                         <li v-for="incident in openIncidents" :key="incident.id">
-                            <Link :href="admin.clinicIncidents.show(incident.id).url" class="group flex items-start justify-between gap-2">
+                            <AdminLink :href="admin.clinicIncidents.show(incident.id).url" class="group flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-semibold text-[#292D32] group-hover:text-[#292D32]">{{ incident.title }}</p>
                                     <p class="text-xs text-[#858B93]">{{ label(incident.type) }} · {{ formatDate(incident.occurred_at) }}</p>
                                 </div>
                                 <SeverityBadge :value="incident.severity" />
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
                     <p v-else class="text-sm italic text-[#858B93]">Sin incidencias pendientes.</p>
 
                     <template #footer>
-                        <Link
+                        <AdminLink hide-when-denied
                             :href="admin.clinicIncidents.create({ query: { clinic_id: clinic.id } }).url"
                             class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Reportar incidencia
-                        </Link>
+                        </AdminLink>
                     </template>
                 </AdminCard>
 
                 <RecordList
+                    :readonly="!canEdit"
                     title="Supervisores"
                     :icon="UserRoundCheck"
                     :items="clinic.supervisors.map((s) => ({
@@ -411,6 +413,7 @@ defineOptions({
                 />
 
                 <RecordList
+                    :readonly="!canEdit"
                     title="Áreas"
                     :icon="LayoutGrid"
                     :items="clinic.areas.map((a) => ({

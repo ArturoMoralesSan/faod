@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { ClipboardCheck, Info, Pencil, TriangleAlert } from 'lucide-vue-next';
 
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import AttachmentsCard from '@/components/admin/AttachmentsCard.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
@@ -70,16 +71,16 @@ defineOptions({
                 <AdminCard title="Detalle" :icon="Info">
                     <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         <DetailItem label="Clínica">
-                            <Link :href="admin.clinics.show(incident.clinic.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
+                            <AdminLink :href="admin.clinics.show(incident.clinic.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                                 {{ incident.clinic.name }}
-                            </Link>
+                            </AdminLink>
                         </DetailItem>
                         <DetailItem label="Fecha y hora" :value="formatDateTime(incident.occurred_at)" />
                         <DetailItem label="Reportó" :value="incident.reporter?.name" />
                         <DetailItem label="Espacio">
-                            <Link v-if="incident.space" :href="admin.spaces.show(incident.space.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
+                            <AdminLink v-if="incident.space" :href="admin.spaces.show(incident.space.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                                 {{ incident.space.code }} · {{ incident.space.name }}
-                            </Link>
+                            </AdminLink>
                             <span v-else class="text-sm text-[#858B93]">—</span>
                         </DetailItem>
                         <DetailItem label="Equipo">
@@ -90,13 +91,13 @@ defineOptions({
                             <span v-else class="text-sm text-[#858B93]">—</span>
                         </DetailItem>
                         <DetailItem label="Sesión clínica">
-                            <Link
+                            <AdminLink
                                 v-if="incident.clinical_session"
                                 :href="admin.clinicalSessions.show(incident.clinical_session.id).url"
                                 class="text-sm font-semibold text-[#B50000] hover:underline"
                             >
                                 {{ formatDate(incident.clinical_session.date) }} {{ formatTime(incident.clinical_session.start_time) }}
-                            </Link>
+                            </AdminLink>
                             <span v-else class="text-sm text-[#858B93]">—</span>
                         </DetailItem>
                     </dl>

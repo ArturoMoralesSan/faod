@@ -10,6 +10,7 @@ import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import TableActions from '@/components/admin/TableActions.vue';
 import { formatDateTime } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 
 interface Role {
@@ -295,6 +296,7 @@ defineOptions({
                         @delete="deleteUser(user)"
                     >
                         <button
+                            v-if="can('users.edit')"
                             type="button"
                             title="Enviar enlace para restablecer contraseña"
                             class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#737982] transition-colors hover:bg-[#F1F2F4] hover:text-[#292D32]"
@@ -304,6 +306,7 @@ defineOptions({
                         </button>
 
                         <button
+                            v-if="can('users.edit')"
                             type="button"
                             :title="user.is_active ? 'Desactivar cuenta' : 'Activar cuenta'"
                             :class="[

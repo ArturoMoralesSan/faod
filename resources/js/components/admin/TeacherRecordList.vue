@@ -11,7 +11,7 @@ import AdminCard from '@/components/admin/AdminCard.vue';
 defineProps<{
     title: string;
     icon: Component;
-    items: { id: number; title: string; subtitle?: string; meta?: string }[];
+    items: { id: number; title: string; subtitle?: string; meta?: string; locked?: boolean }[];
     emptyText: string;
     addLabel: string;
     /** Solo consulta: sin agregar, editar ni eliminar. */
@@ -39,7 +39,7 @@ const emit = defineEmits<{
                     <p v-if="item.meta" class="text-xs text-[#858B93]">{{ item.meta }}</p>
                 </div>
 
-                <div v-if="!readonly" class="flex shrink-0 gap-1">
+                <div v-if="!readonly && !item.locked" class="flex shrink-0 gap-1">
                     <button
                         type="button"
                         class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]"

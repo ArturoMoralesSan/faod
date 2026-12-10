@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { CalendarX, Package, PackageMinus, Plus, TriangleAlert } from 'lucide-vue-next';
 import { ref } from 'vue';
 
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FilterChip from '@/components/admin/FilterChip.vue';
@@ -72,6 +73,7 @@ defineOptions({
             :icon="Package"
             :action-icon="Plus"
             action-label="Nuevo artículo"
+            action-permission="inventory.create"
             @action="dialogOpen = true"
         />
 
@@ -145,7 +147,7 @@ defineOptions({
             <template #table-body>
                 <tr v-for="item in items.data" :key="item.id" class="transition-colors hover:bg-[#F4F5F6]">
                     <td class="px-5 py-4 sm:px-6">
-                        <Link :href="admin.inventory.show(item.id).url" class="font-semibold text-[#292D32] hover:text-[#292D32]">{{ item.name }}</Link>
+                        <AdminLink :href="admin.inventory.show(item.id).url" class="font-semibold text-[#292D32] hover:text-[#292D32]">{{ item.name }}</AdminLink>
                         <p class="mt-0.5 text-xs text-[#858B93]">
                             {{ item.code }}<template v-if="item.tracks_expiration"> · con caducidad</template>
                             <span v-if="item.expiring_lots_count" class="font-semibold text-[#A64B00]"> · {{ item.expiring_lots_count }} lote(s) por caducar</span>

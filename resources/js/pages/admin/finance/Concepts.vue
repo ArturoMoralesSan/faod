@@ -12,6 +12,7 @@ import FormSelect from '@/components/admin/FormSelect.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { confirmDelete, enumOptions, formatMoney, label } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 
 interface Concept {
@@ -75,7 +76,7 @@ defineOptions({
     <Head title="Conceptos y cuotas" />
 
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
-        <PageHeader title="Conceptos y cuotas" description="Lo que se cobra y su monto de referencia." section="Finanzas" :icon="Tag" :action-icon="Plus" action-label="Nuevo concepto" @action="open()" />
+        <PageHeader title="Conceptos y cuotas" description="Lo que se cobra y su monto de referencia." section="Finanzas" :icon="Tag" :action-icon="Plus" action-label="Nuevo concepto" action-permission="fee-concepts.create" @action="open()" />
 
         <AdminCard :padding="false">
             <ul v-if="concepts.length" class="divide-y divide-[#E3E5E8]">
@@ -86,10 +87,10 @@ defineOptions({
                     </div>
                     <div class="flex items-center gap-1">
                         <StatusBadge :value="c.is_active" />
-                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(c)">
+                        <button v-if="can('fee-concepts.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(c)">
                             <Pencil class="h-4 w-4" />
                         </button>
-                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(c)">
+                        <button v-if="can('fee-concepts.delete')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(c)">
                             <Trash2 class="h-4 w-4" />
                         </button>
                     </div>

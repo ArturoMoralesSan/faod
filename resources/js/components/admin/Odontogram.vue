@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { Trash2 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
@@ -55,7 +55,10 @@ const state = computed<Record<string, ToothState>>(() => {
 });
 
 const rows = computed(() => {
-    const split = (teeth: number[], half: number) => [teeth.slice(0, half), teeth.slice(half)];
+    const split = (teeth: number[], half: number) => [
+        teeth.slice(0, half),
+        teeth.slice(half),
+    ];
     const permanent = props.config.permanentTeeth;
     const primary = props.config.primaryTeeth;
 
@@ -63,6 +66,91 @@ const rows = computed(() => {
         ? [split(primary.slice(0, 10), 5), split(primary.slice(10), 5)]
         : [split(permanent.slice(0, 16), 8), split(permanent.slice(16), 8)];
 });
+
+/* ------------------------------ Forma del diente ------------------------------ */
+
+type ToothKind = 'incisor' | 'canine' | 'premolar' | 'molar';
+
+/** Tipo por número FDI: en temporales (cuadrantes 5-8) el 4 y el 5 ya son molares. */
+const kindOf = (tooth: number): ToothKind => {
+    const position = tooth % 10;
+    const primary = Math.floor(tooth / 10) >= 5;
+
+    if (position <= 2) {
+return 'incisor';
+}
+
+    if (position === 3) {
+return 'canine';
+}
+
+    return !primary && position <= 5 ? 'premolar' : 'molar';
+};
+
+const isUpper = (tooth: number): boolean =>
+    [1, 2, 5, 6].includes(Math.floor(tooth / 10));
+
+/** Corona en una caja de 40×40: cuello arriba (y=0), borde oclusal o incisal abajo (y=40). */
+const CROWNS: Record<ToothKind, string> = {
+    incisor:
+        'M8,0 L32,0 Q35,14 35,30 Q35,40 28,40 L12,40 Q5,40 5,30 Q5,14 8,0 Z',
+    canine: 'M7,0 L33,0 Q37,16 34,28 Q29,36 20,40 Q11,36 6,28 Q3,16 7,0 Z',
+    premolar:
+        'M6,0 L34,0 Q38,14 36,30 Q34,36 28,37 Q24,40 20,37 Q16,40 12,37 Q6,36 4,30 Q2,14 6,0 Z',
+    molar: 'M4,0 L36,0 Q40,14 38,32 Q36,38 31,37 Q27,40 23,37 Q20,39 17,37 Q13,40 9,37 Q4,38 2,32 Q0,14 4,0 Z',
+};
+
+/** Raíces en una caja de 40×30: ápice arriba (y≈0), cuello abajo (y=30). */
+const ROOTS = {
+    single: 'M11,30 Q12,12 17,3 Q20,0 23,3 Q28,12 29,30 Z',
+    long: 'M11,30 Q12,8 18,1 Q20,0 22,1 Q28,8 29,30 Z',
+    double: 'M5,30 Q6,12 11,3 Q14,1 15,5 Q16,16 20,22 Q24,16 25,5 Q26,1 29,3 Q34,12 35,30 Z',
+    triple: 'M4,30 Q4,14 8,4 Q11,1 12,5 Q14,16 16,22 Q17,10 20,2 Q23,10 24,22 Q26,16 28,5 Q29,1 32,4 Q36,14 36,30 Z',
+} as const;
+
+/** Conductos que se marcan con endodoncia: [x arriba, x abajo]. */
+const CANALS = {
+    single: [[20, 20]],
+    long: [[20, 20]],
+    double: [
+        [12, 15],
+        [28, 25],
+    ],
+    triple: [
+        [9, 14],
+        [20, 20],
+        [31, 26],
+    ],
+} as const;
+
+const rootKind = (tooth: number): keyof typeof ROOTS => {
+    const kind = kindOf(tooth);
+
+    if (kind === 'molar') {
+return isUpper(tooth) ? 'triple' : 'double';
+}
+
+    return kind === 'canine' ? 'long' : 'single';
+};
+
+/**
+ * Dibujo de 40×70. Superiores: raíz arriba y corona abajo; inferiores al revés,
+ * así los bordes de mordida quedan frente a frente.
+ */
+const ROOT_BOX = 30;
+
+const crownTransform = (tooth: number): string =>
+    isUpper(tooth) ? `translate(0 ${ROOT_BOX})` : 'matrix(1 0 0 -1 0 40)';
+const rootTransform = (tooth: number): string =>
+    isUpper(tooth) ? '' : `matrix(1 0 0 -1 0 ${40 + ROOT_BOX})`;
+const crownOffset = (tooth: number): number => (isUpper(tooth) ? ROOT_BOX : 0);
+
+/** Id único por diente para el recorte de las caras dentro de la corona. */
+const uid = useId();
+const clipId = (tooth: number): string => `crown-${uid}-${tooth}`;
+
+const whole = (tooth: number): string =>
+    state.value[String(tooth)]?.whole ?? '';
 
 /* --------------------------- Geometría de cada cara --------------------------- */
 
@@ -113,7 +201,8 @@ const WHOLE_MARKS: Record<string, { text: string; color: string }> = {
 };
 
 const fill = (tooth: number, region: Region) => {
-    const condition = state.value[String(tooth)]?.surfaces[surfaceAt(tooth, region)];
+    const condition =
+        state.value[String(tooth)]?.surfaces[surfaceAt(tooth, region)];
 
     return condition ? (COLORS[condition] ?? '#FFFFFF') : '#FFFFFF';
 };
@@ -124,11 +213,27 @@ const wholeMark = (tooth: number) => {
     return whole ? WHOLE_MARKS[whole] : undefined;
 };
 
-const legend = computed<{ condition: string; color: string; kind: 'surface' | 'whole'; text?: string }[]>(() => [
-    ...Object.entries(COLORS).map(([condition, color]) => ({ condition, color, kind: 'surface' as const })),
+const legend = computed<
+    {
+        condition: string;
+        color: string;
+        kind: 'surface' | 'whole';
+        text?: string;
+    }[]
+>(() => [
+    ...Object.entries(COLORS).map(([condition, color]) => ({
+        condition,
+        color,
+        kind: 'surface' as const,
+    })),
     ...Object.entries(WHOLE_MARKS)
         .filter(([condition]) => condition !== 'fractura')
-        .map(([condition, mark]) => ({ condition, color: mark.color, kind: 'whole' as const, text: mark.text })),
+        .map(([condition, mark]) => ({
+            condition,
+            color: mark.color,
+            kind: 'whole' as const,
+            text: mark.text,
+        })),
 ]);
 
 /* ---------------------------------- Captura ---------------------------------- */
@@ -145,9 +250,13 @@ const form = useForm({
 });
 
 // Errores de los campos anidados (entries.N.condition) que no están en el tipo del formulario.
-const errors = computed(() => form.errors as Record<string, string | undefined>);
+const errors = computed(
+    () => form.errors as Record<string, string | undefined>,
+);
 
-const history = computed(() => props.entries.filter((e) => e.tooth === String(selectedTooth.value)));
+const history = computed(() =>
+    props.entries.filter((e) => e.tooth === String(selectedTooth.value)),
+);
 
 const SURFACE_NAMES: Record<string, string> = {
     O: 'Oclusal / incisal',
@@ -162,11 +271,16 @@ const openTooth = (tooth: number): void => {
     form.reset();
     form.clearErrors();
     form.tooth = String(tooth);
-    form.surfaces = Object.fromEntries(props.config.surfaces.map((s) => [s, '']));
+    form.surfaces = Object.fromEntries(
+        props.config.surfaces.map((s) => [s, '']),
+    );
     dialogOpen.value = true;
 };
 
-const hasChanges = computed(() => form.whole !== '' || Object.values(form.surfaces).some((v) => v !== ''));
+const hasChanges = computed(
+    () =>
+        form.whole !== '' || Object.values(form.surfaces).some((v) => v !== ''),
+);
 
 const submit = (): void => {
     form.transform((data) => ({
@@ -189,7 +303,10 @@ const removeEntry = (id: number): void => {
     confirmDelete(
         '¿Eliminar registro del odontograma?',
         'Úsalo solo para corregir una captura equivocada.',
-        admin.patients.odontogram.destroy({ patient: props.patientId, entry: id }).url,
+        admin.patients.odontogram.destroy({
+            patient: props.patientId,
+            entry: id,
+        }).url,
         { preserveState: true },
     );
 };
@@ -198,61 +315,249 @@ const removeEntry = (id: number): void => {
 <template>
     <div>
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="inline-flex rounded-xl border border-[#E3E5E8] bg-white p-1 text-xs font-semibold">
+            <div
+                class="inline-flex rounded-xl border border-[#E3E5E8] bg-white p-1 text-xs font-semibold"
+            >
                 <button
                     type="button"
-                    :class="['rounded-lg px-3 py-1.5', !showPrimary ? 'bg-[#B50000] text-white' : 'text-[#525960]']"
+                    :class="[
+                        'rounded-lg px-3 py-1.5',
+                        !showPrimary
+                            ? 'bg-[#B50000] text-white'
+                            : 'text-[#525960]',
+                    ]"
                     @click="showPrimary = false"
                 >
                     Permanentes
                 </button>
                 <button
                     type="button"
-                    :class="['rounded-lg px-3 py-1.5', showPrimary ? 'bg-[#B50000] text-white' : 'text-[#525960]']"
+                    :class="[
+                        'rounded-lg px-3 py-1.5',
+                        showPrimary
+                            ? 'bg-[#B50000] text-white'
+                            : 'text-[#525960]',
+                    ]"
                     @click="showPrimary = true"
                 >
                     Temporales
                 </button>
             </div>
-            <p v-if="canEdit" class="text-xs text-[#858B93]">Haz clic en un diente para registrar su estado.</p>
+            <p v-if="canEdit" class="text-xs text-[#858B93]">
+                Haz clic en un diente para registrar su estado.
+            </p>
         </div>
 
         <div class="overflow-x-auto">
             <div class="mx-auto flex w-max flex-col gap-4">
-                <div v-for="(row, rowIndex) in rows" :key="rowIndex" class="flex gap-4">
+                <div
+                    v-for="(row, rowIndex) in rows"
+                    :key="rowIndex"
+                    class="flex gap-4"
+                >
                     <div
                         v-for="(half, halfIndex) in row"
                         :key="halfIndex"
-                        :class="['flex gap-1', halfIndex === 0 ? 'border-r-2 border-[#E3E5E8] pr-4' : '']"
+                        :class="[
+                            'flex gap-1',
+                            halfIndex === 0
+                                ? 'border-r-2 border-[#E3E5E8] pr-4'
+                                : '',
+                        ]"
                     >
                         <button
                             v-for="tooth in half"
                             :key="tooth"
                             type="button"
-                            :disabled="!canEdit && !entries.some((e) => e.tooth === String(tooth))"
-                            :class="['flex flex-col items-center gap-1 rounded-lg p-1 transition', rowIndex === 1 ? 'flex-col-reverse' : '', 'hover:bg-[#F1F2F4]']"
+                            :disabled="
+                                !canEdit &&
+                                !entries.some((e) => e.tooth === String(tooth))
+                            "
+                            :class="[
+                                'flex flex-col items-center gap-1 rounded-lg p-1 transition',
+                                rowIndex === 1 ? 'flex-col-reverse' : '',
+                                'hover:bg-[#F1F2F4]',
+                            ]"
                             :title="`Diente ${tooth}`"
                             @click="openTooth(tooth)"
                         >
-                            <span class="text-[11px] font-semibold text-[#525960]">{{ tooth }}</span>
-                            <span class="relative block h-9 w-9">
-                                <svg viewBox="0 0 40 40" class="h-9 w-9">
-                                    <polygon
-                                        v-for="(points, region) in POLYGONS"
-                                        :key="region"
-                                        :points="points"
-                                        :fill="fill(tooth, region)"
-                                        stroke="#858B93"
-                                        stroke-width="1"
+                            <span
+                                class="text-[11px] font-semibold text-[#525960]"
+                                >{{ tooth }}</span
+                            >
+                            <svg
+                                viewBox="0 0 40 70"
+                                class="h-[63px] w-9"
+                                aria-hidden="true"
+                            >
+                                <defs>
+                                    <clipPath :id="clipId(tooth)">
+                                        <path
+                                            :d="CROWNS[kindOf(tooth)]"
+                                            :transform="crownTransform(tooth)"
+                                        />
+                                    </clipPath>
+                                </defs>
+
+                                <g
+                                    :opacity="
+                                        whole(tooth) === 'ausente' ? 0.3 : 1
+                                    "
+                                >
+                                    <!-- Raíz (o implante) -->
+                                    <g :transform="rootTransform(tooth)">
+                                        <template
+                                            v-if="whole(tooth) === 'implante'"
+                                        >
+                                            <rect
+                                                x="14"
+                                                y="3"
+                                                width="12"
+                                                height="27"
+                                                rx="3"
+                                                fill="#E8F6F7"
+                                                :stroke="
+                                                    WHOLE_MARKS.implante.color
+                                                "
+                                                stroke-width="1.5"
+                                            />
+                                            <line
+                                                v-for="y in [8, 13, 18, 23]"
+                                                :key="y"
+                                                x1="12"
+                                                :y1="y"
+                                                x2="28"
+                                                :y2="y + 2"
+                                                :stroke="
+                                                    WHOLE_MARKS.implante.color
+                                                "
+                                                stroke-width="1.5"
+                                            />
+                                        </template>
+                                        <template v-else>
+                                            <path
+                                                :d="ROOTS[rootKind(tooth)]"
+                                                fill="#FBF6EA"
+                                                stroke="#A9AFB7"
+                                                stroke-width="1.2"
+                                                stroke-linejoin="round"
+                                            />
+                                            <template
+                                                v-if="
+                                                    whole(tooth) ===
+                                                    'endodoncia'
+                                                "
+                                            >
+                                                <line
+                                                    v-for="(
+                                                        [top, bottom], i
+                                                    ) in CANALS[
+                                                        rootKind(tooth)
+                                                    ]"
+                                                    :key="i"
+                                                    :x1="top"
+                                                    y1="6"
+                                                    :x2="bottom"
+                                                    y2="30"
+                                                    :stroke="
+                                                        WHOLE_MARKS.endodoncia
+                                                            .color
+                                                    "
+                                                    stroke-width="2.5"
+                                                    stroke-linecap="round"
+                                                />
+                                            </template>
+                                        </template>
+                                    </g>
+
+                                    <!-- Corona con sus cinco caras -->
+                                    <path
+                                        :d="CROWNS[kindOf(tooth)]"
+                                        :transform="crownTransform(tooth)"
+                                        fill="#FFFFFF"
                                     />
-                                    <template v-if="wholeMark(tooth)">
-                                        <line v-if="['ausente', 'extraccion_indicada'].includes(state[String(tooth)]?.whole ?? '')" x1="2" y1="2" x2="38" y2="38" :stroke="wholeMark(tooth)!.color" stroke-width="3" />
-                                        <line v-if="['ausente', 'extraccion_indicada'].includes(state[String(tooth)]?.whole ?? '')" x1="38" y1="2" x2="2" y2="38" :stroke="wholeMark(tooth)!.color" stroke-width="3" />
-                                        <circle v-if="['corona', 'protesis', 'implante'].includes(state[String(tooth)]?.whole ?? '')" cx="20" cy="20" r="18" fill="none" :stroke="wholeMark(tooth)!.color" stroke-width="3" />
-                                    </template>
-                                </svg>
-                            </span>
-                            <span class="h-3 text-[9px] font-bold leading-3" :style="{ color: wholeMark(tooth)?.color }">{{ wholeMark(tooth)?.text }}</span>
+                                    <g :clip-path="`url(#${clipId(tooth)})`">
+                                        <polygon
+                                            v-for="(points, region) in POLYGONS"
+                                            :key="region"
+                                            :points="points"
+                                            :transform="`translate(0 ${crownOffset(tooth)})`"
+                                            :fill="fill(tooth, region)"
+                                            stroke="#C9CDD2"
+                                            stroke-width="0.8"
+                                        />
+                                    </g>
+                                    <path
+                                        :d="CROWNS[kindOf(tooth)]"
+                                        :transform="crownTransform(tooth)"
+                                        fill="none"
+                                        :stroke="
+                                            ['corona', 'protesis'].includes(
+                                                whole(tooth),
+                                            )
+                                                ? WHOLE_MARKS.corona.color
+                                                : '#858B93'
+                                        "
+                                        :stroke-width="
+                                            ['corona', 'protesis'].includes(
+                                                whole(tooth),
+                                            )
+                                                ? 3
+                                                : 1.2
+                                        "
+                                        :stroke-dasharray="
+                                            whole(tooth) === 'protesis'
+                                                ? '4 2'
+                                                : undefined
+                                        "
+                                        stroke-linejoin="round"
+                                    />
+
+                                    <!-- Fractura: zigzag sobre la corona -->
+                                    <polyline
+                                        v-if="whole(tooth) === 'fractura'"
+                                        :points="`6,${crownOffset(tooth) + 12} 15,${crownOffset(tooth) + 22} 22,${crownOffset(tooth) + 14} 34,${crownOffset(tooth) + 28}`"
+                                        fill="none"
+                                        :stroke="WHOLE_MARKS.fractura.color"
+                                        stroke-width="2.5"
+                                        stroke-linejoin="round"
+                                    />
+                                </g>
+
+                                <!-- Ausente o extracción indicada: tache sobre todo el diente -->
+                                <template
+                                    v-if="
+                                        [
+                                            'ausente',
+                                            'extraccion_indicada',
+                                        ].includes(whole(tooth))
+                                    "
+                                >
+                                    <line
+                                        x1="3"
+                                        y1="4"
+                                        x2="37"
+                                        y2="66"
+                                        :stroke="wholeMark(tooth)!.color"
+                                        stroke-width="3"
+                                        stroke-linecap="round"
+                                    />
+                                    <line
+                                        x1="37"
+                                        y1="4"
+                                        x2="3"
+                                        y2="66"
+                                        :stroke="wholeMark(tooth)!.color"
+                                        stroke-width="3"
+                                        stroke-linecap="round"
+                                    />
+                                </template>
+                            </svg>
+                            <span
+                                class="h-3 text-[9px] leading-3 font-bold"
+                                :style="{ color: wholeMark(tooth)?.color }"
+                                >{{ wholeMark(tooth)?.text }}</span
+                            >
                         </button>
                     </div>
                 </div>
@@ -261,9 +566,22 @@ const removeEntry = (id: number): void => {
 
         <!-- Leyenda -->
         <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[#525960]">
-            <span v-for="item in legend" :key="item.condition" class="inline-flex items-center gap-1.5">
-                <span v-if="item.kind === 'surface'" class="h-3 w-3 rounded-sm border border-[#858B93]" :style="{ backgroundColor: item.color }" />
-                <span v-else class="text-[10px] font-bold" :style="{ color: item.color }">{{ item.text }}</span>
+            <span
+                v-for="item in legend"
+                :key="item.condition"
+                class="inline-flex items-center gap-1.5"
+            >
+                <span
+                    v-if="item.kind === 'surface'"
+                    class="h-3 w-3 rounded-sm border border-[#858B93]"
+                    :style="{ backgroundColor: item.color }"
+                />
+                <span
+                    v-else
+                    class="text-[10px] font-bold"
+                    :style="{ color: item.color }"
+                    >{{ item.text }}</span
+                >
                 {{ label(item.condition) }}
             </span>
         </div>
@@ -308,21 +626,48 @@ const removeEntry = (id: number): void => {
                 />
 
                 <div class="md:col-span-2">
-                    <FormInput id="odo_notes" v-model="form.notes" label="Nota" :error="form.errors.notes" />
+                    <FormInput
+                        id="odo_notes"
+                        v-model="form.notes"
+                        label="Nota"
+                        :error="form.errors.notes"
+                    />
                 </div>
-                <p v-if="errors.entries" class="form-error md:col-span-2">{{ errors.entries }}</p>
+                <p v-if="errors.entries" class="form-error md:col-span-2">
+                    {{ errors.entries }}
+                </p>
             </template>
 
             <div class="md:col-span-2">
-                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#858B93]">Historial del diente</p>
-                <ul v-if="history.length" class="max-h-56 divide-y divide-[#E3E5E8] overflow-y-auto rounded-xl border border-[#E3E5E8]">
-                    <li v-for="entry in history" :key="entry.id" class="flex items-center justify-between gap-2 px-3 py-2">
+                <p
+                    class="mb-2 text-xs font-semibold tracking-wide text-[#858B93] uppercase"
+                >
+                    Historial del diente
+                </p>
+                <ul
+                    v-if="history.length"
+                    class="max-h-56 divide-y divide-[#E3E5E8] overflow-y-auto rounded-xl border border-[#E3E5E8]"
+                >
+                    <li
+                        v-for="entry in history"
+                        :key="entry.id"
+                        class="flex items-center justify-between gap-2 px-3 py-2"
+                    >
                         <div class="min-w-0 text-sm">
                             <p class="font-semibold text-[#292D32]">
-                                {{ entry.surface ? `${entry.surface} · ` : 'Diente completo · ' }}{{ label(entry.condition) }}
+                                {{
+                                    entry.surface
+                                        ? `${entry.surface} · `
+                                        : 'Diente completo · '
+                                }}{{ label(entry.condition) }}
                             </p>
                             <p class="text-xs text-[#858B93]">
-                                {{ formatDateTime(entry.recorded_at) }}<template v-if="entry.creator"> · {{ entry.creator.name }}</template><template v-if="entry.notes"> · {{ entry.notes }}</template>
+                                {{ formatDateTime(entry.recorded_at)
+                                }}<template v-if="entry.creator">
+                                    · {{ entry.creator.name }}</template
+                                ><template v-if="entry.notes">
+                                    · {{ entry.notes }}</template
+                                >
                             </p>
                         </div>
                         <button
@@ -336,7 +681,9 @@ const removeEntry = (id: number): void => {
                         </button>
                     </li>
                 </ul>
-                <p v-else class="text-sm italic text-[#858B93]">Sin registros para este diente.</p>
+                <p v-else class="text-sm text-[#858B93] italic">
+                    Sin registros para este diente.
+                </p>
             </div>
         </FormDialog>
     </div>

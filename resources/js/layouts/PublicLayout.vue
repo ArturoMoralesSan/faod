@@ -46,8 +46,8 @@ const year = new Date().getFullYear();
         <header class="sticky top-0 z-30 border-b border-[#E3E5E8] bg-white/95 backdrop-blur">
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
                 <Link :href="home().url" class="flex items-center gap-3">
-                    <span class="flex size-11 items-center justify-center rounded-xl bg-[#B50000] p-1.5">
-                        <img :src="IMAGES.logoUjedWhite" :alt="INSTITUTION.university" class="h-full w-auto" />
+                    <span class="flex h-11 items-center justify-center rounded-xl bg-white p-1 ring-1 ring-black/10">
+                        <img :src="IMAGES.logoFaod" :alt="INSTITUTION.name" class="h-full w-auto" />
                     </span>
                     <span>
                         <span class="block font-['Manrope',sans-serif] text-[15px] font-extrabold leading-tight text-[#1F2226]">{{ INSTITUTION.name }}</span>
@@ -112,7 +112,7 @@ const year = new Date().getFullYear();
             <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
                 <div>
                     <div class="flex items-center gap-4">
-                        <img :src="IMAGES.logoUjedWhite" :alt="INSTITUTION.university" class="h-16 w-auto" />
+                        <span class="rounded-xl bg-white px-3 py-2"><img :src="IMAGES.logoFaod" :alt="INSTITUTION.name" class="h-12 w-auto" /></span>
                         <div>
                             <p class="font-['Manrope',sans-serif] text-lg font-bold text-white">{{ INSTITUTION.name }}</p>
                             <p class="text-xs">{{ INSTITUTION.university }}</p>

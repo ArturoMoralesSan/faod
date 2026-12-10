@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import {
     CalendarClock,
     GraduationCap,
@@ -18,6 +18,7 @@ import { ref } from 'vue';
 import AcademicHistoryCard from '@/components/admin/AcademicHistoryCard.vue';
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import AttachmentsCard from '@/components/admin/AttachmentsCard.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
@@ -190,9 +191,9 @@ defineOptions({
                 <AdminCard title="Programa académico" :icon="GraduationCap">
                     <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         <DetailItem label="Programa">
-                            <Link :href="admin.academicPrograms.show(enrollment.academic_program.id).url" class="text-[#B50000] hover:underline">
+                            <AdminLink :href="admin.academicPrograms.show(enrollment.academic_program.id).url" class="text-[#B50000] hover:underline">
                                 {{ enrollment.academic_program.name }}
-                            </Link>
+                            </AdminLink>
                         </DetailItem>
                         <DetailItem label="Especialidad" :value="enrollment.academic_program.specialty?.name" />
                         <DetailItem label="Generación" :value="enrollment.cohort?.name" />
@@ -316,10 +317,10 @@ defineOptions({
                 <AdminCard title="Grupos" :icon="CalendarClock">
                     <ul v-if="enrollment.student.groups.length" class="flex flex-col gap-3">
                         <li v-for="group in enrollment.student.groups" :key="group.id">
-                            <Link :href="admin.groups.show(group.id).url" class="group block">
+                            <AdminLink :href="admin.groups.show(group.id).url" class="group block">
                                 <p class="text-sm font-semibold text-[#292D32] group-hover:text-[#292D32]">Grupo {{ group.code }}</p>
                                 <p class="text-xs text-[#858B93]">{{ group.academic_period.name }} · Semestre {{ group.period_number }}</p>
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
                     <p v-else class="text-sm italic text-[#858B93]">Sin grupos asignados.</p>

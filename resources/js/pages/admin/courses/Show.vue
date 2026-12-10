@@ -12,6 +12,7 @@ import {
     Plus,
     Save,
     Send,
+    ShieldCheck,
     Trash2,
     TriangleAlert,
     Users,
@@ -20,6 +21,7 @@ import { computed, reactive, ref, watch } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import ApprovalPanel from '@/components/admin/ApprovalPanel.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
@@ -30,7 +32,7 @@ import PrintLink from '@/components/admin/PrintLink.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { confirmDelete, enumOptions, formatDate, formatDateTime, fullName, label, toDateInput, todayInput } from '@/lib/admin';
 import admin from '@/routes/admin';
-import type { PersonName } from '@/types/admin';
+import type { ApprovalEvent, PersonName } from '@/types/admin';
 
 interface Criterion {
     id: number;
@@ -132,6 +134,13 @@ const props = defineProps<{
     attendanceStatuses: string[];
     canCapture: boolean;
     canAuthorize: boolean;
+    canReviewPlan: boolean;
+    plan: {
+        id: number;
+        status: string;
+        approved_at: string | null;
+        approval_events: ApprovalEvent[];
+    };
 }>();
 
 const page = usePage();
@@ -139,6 +148,20 @@ const reportError = computed(() => (page.props.errors as Record<string, string> 
 
 /** Solo el docente captura, y solo mientras el acta está en captura. */
 const editable = computed(() => props.canCapture && props.report.status === 'captura');
+
+/** Criterios, parciales y condiciones: solo antes de enviarlos a Secretaría Académica (o si los reabre). */
+const configEditable = computed(() => editable.value && props.plan.status === 'captura');
+
+/** Evaluaciones y calificaciones: después de que Secretaría Académica aprueba los criterios. */
+const scoresEditable = computed(() => editable.value && Boolean(props.plan.approved_at));
+
+const planIssues = computed(() => {
+    if (!props.section.criteria.length) {
+        return ['Faltan los criterios de evaluación.'];
+    }
+
+    return Math.abs(Number(props.totalWeight) - 100) > 0.001 ? [`Los porcentajes suman ${Number(props.totalWeight)} %; deben sumar 100 %.`] : [];
+});
 
 const tab = ref<'grades' | 'attendance' | 'criteria' | 'report'>('grades');
 const tabs = [
@@ -594,7 +617,7 @@ defineOptions({
         <AdminCard
             v-if="tab === 'grades'"
             title="Calificaciones"
-            :description="editable ? 'Captura de 0 a 10. Los promedios se calculan al guardar.' : 'Consulta de calificaciones y promedios.'"
+            :description="scoresEditable ? 'Captura de 0 a 10. Los promedios se calculan al guardar.' : 'Consulta de calificaciones y promedios.'"
             :icon="ClipboardList"
             :padding="false"
         >
@@ -652,7 +675,7 @@ defineOptions({
                                 <p class="font-semibold text-[#292D32]">{{ row.name }}</p>
                                 <p class="text-xs text-[#858B93]">
                                     {{ row.registration_number }}<template v-if="row.type === 'recursamiento'"> · Recursa</template>
-                                    <template v-if="row.missing && editable"> · {{ row.missing }} sin capturar</template>
+                                    <template v-if="row.missing && scoresEditable"> · {{ row.missing }} sin capturar</template>
                                 </p>
                                 <p v-if="row.without_right" class="text-xs font-semibold text-[#B50000]">SD: {{ row.unmet.join('; ') }}</p>
                             </td>
@@ -665,7 +688,7 @@ defineOptions({
                                     :class="index === 0 ? 'border-l border-[#E3E5E8]' : ''"
                                 >
                                     <input
-                                        v-if="editable"
+                                        v-if="scoresEditable"
                                         v-model="grid[cellKey(row.course_enrollment_id, evaluation.id)]"
                                         type="text"
                                         inputmode="decimal"
@@ -726,10 +749,10 @@ defineOptions({
                 v-else
                 :icon="ListChecks"
                 title="Sin evaluaciones"
-                description="Define los criterios y agrega las evaluaciones en la pestaña Criterios y evaluaciones."
+                description="Define los criterios, envíalos a Secretaría Académica y, ya aprobados, agrega las evaluaciones en la pestaña Criterios y evaluaciones."
             />
 
-            <template v-if="editable && columns.length && rows.length" #footer>
+            <template v-if="scoresEditable && columns.length && rows.length" #footer>
                 <div class="flex flex-wrap items-center gap-3">
                     <AdminButton :icon="Save" :loading="savingScores" loading-text="Guardando..." :disabled="!changed.length || changed.some(invalid)" @click="saveScores">
                         Guardar calificaciones
@@ -799,6 +822,25 @@ defineOptions({
         <!-- ======================= Criterios y evaluaciones ======================= -->
         <div v-if="tab === 'criteria'" class="grid gap-5 xl:grid-cols-3">
             <AdminCard
+                class="xl:col-span-3"
+                title="Aprobación de Secretaría Académica"
+                description="Criterios, porcentajes, parciales y condiciones. Aprobados quedan bloqueados; las evaluaciones y calificaciones se capturan después de la aprobación."
+                :icon="ShieldCheck"
+            >
+                <ApprovalPanel
+                    :status="plan.status"
+                    subject="los criterios"
+                    :events="plan.approval_events"
+                    :owner="canCapture && report.status === 'captura'"
+                    :reviewer="canReviewPlan && report.status === 'captura'"
+                    :submit-url="admin.courses.plan.submit(section.id).url"
+                    :correction-url="admin.courses.plan.requestCorrection(section.id).url"
+                    :review-url="canReviewPlan ? admin.courses.plan.review(section.id).url : undefined"
+                    :issues="planIssues"
+                />
+            </AdminCard>
+
+            <AdminCard
                 class="xl:col-span-2"
                 title="Criterios de evaluación"
                 :description="`Suman ${Number(totalWeight)} % de 100 %`"
@@ -813,16 +855,18 @@ defineOptions({
                                 <p class="text-xs text-[#858B93]">Evaluación {{ label(criterion.modality).toLowerCase() }}</p>
                             </div>
                             <span class="rounded-full bg-[#FBEBEB] px-3 py-1 text-sm font-bold text-[#B50000]">{{ Number(criterion.weight) }} %</span>
-                            <div v-if="editable" class="flex gap-1">
-                                <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Agregar evaluación" @click="openEvaluation(null, criterion.id)">
+                            <div v-if="scoresEditable || configEditable" class="flex gap-1">
+                                <button v-if="scoresEditable" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Agregar evaluación" @click="openEvaluation(null, criterion.id)">
                                     <Plus class="h-4 w-4" />
                                 </button>
-                                <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="openCriterion(criterion)">
-                                    <Pencil class="h-4 w-4" />
-                                </button>
-                                <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroyCriterion(criterion)">
-                                    <Trash2 class="h-4 w-4" />
-                                </button>
+                                <template v-if="configEditable">
+                                    <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="openCriterion(criterion)">
+                                        <Pencil class="h-4 w-4" />
+                                    </button>
+                                    <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroyCriterion(criterion)">
+                                        <Trash2 class="h-4 w-4" />
+                                    </button>
+                                </template>
                             </div>
                         </div>
 
@@ -834,7 +878,7 @@ defineOptions({
                             >
                                 <span class="rounded bg-[#F1F2F4] px-1.5 text-xs">P{{ evaluation.partial }}</span>
                                 <span class="flex-1">{{ evaluation.name }}<template v-if="evaluation.applied_at"> · {{ formatDate(evaluation.applied_at) }}</template></span>
-                                <template v-if="editable">
+                                <template v-if="scoresEditable">
                                     <button type="button" class="text-[#383D43] hover:text-[#292D32]" title="Editar" @click="openEvaluation(evaluation)">
                                         <Pencil class="h-3.5 w-3.5" />
                                     </button>
@@ -857,17 +901,17 @@ defineOptions({
                     description="Define cómo se compone la calificación, por ejemplo Exámenes 40 %, Prácticas 30 %, Trabajos 20 % y Participación 10 %."
                 />
 
-                <template v-if="editable" #footer>
+                <template v-if="configEditable || scoresEditable" #footer>
                     <div class="flex flex-wrap gap-3">
-                        <AdminButton :icon="Plus" :disabled="totalWeight >= 100" @click="openCriterion()">Agregar criterio</AdminButton>
-                        <AdminButton v-if="section.criteria.length" variant="secondary" :icon="Plus" @click="openEvaluation()">Agregar evaluación</AdminButton>
-                        <AdminButton v-else variant="secondary" :icon="ListChecks" @click="loadTemplate">Usar criterios sugeridos</AdminButton>
+                        <AdminButton v-if="configEditable" :icon="Plus" :disabled="totalWeight >= 100" @click="openCriterion()">Agregar criterio</AdminButton>
+                        <AdminButton v-if="configEditable && !section.criteria.length" variant="secondary" :icon="ListChecks" @click="loadTemplate">Usar criterios sugeridos</AdminButton>
+                        <AdminButton v-if="scoresEditable && section.criteria.length" variant="secondary" :icon="Plus" @click="openEvaluation()">Agregar evaluación</AdminButton>
                     </div>
                 </template>
             </AdminCard>
 
             <AdminCard title="Parciales" description="Las evaluaciones se agrupan por parcial." :icon="CalendarCheck">
-                <form v-if="editable" class="flex items-end gap-3" @submit.prevent="savePartials">
+                <form v-if="configEditable" class="flex items-end gap-3" @submit.prevent="savePartials">
                     <div class="flex-1">
                         <FormInput id="partials" v-model="partialsForm.partials" type="number" min="1" max="6" label="Número de parciales" :error="partialsForm.errors.partials" />
                     </div>
@@ -895,14 +939,14 @@ defineOptions({
                             <p class="text-sm font-semibold text-[#292D32]">{{ conditionSummary(condition) }}</p>
                             <p v-if="condition.description" class="text-xs text-[#858B93]">{{ condition.description }}</p>
                         </div>
-                        <button v-if="editable" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Quitar" @click="destroyCondition(condition)">
+                        <button v-if="configEditable" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Quitar" @click="destroyCondition(condition)">
                             <Trash2 class="h-4 w-4" />
                         </button>
                     </li>
                 </ul>
                 <EmptyState v-else :icon="TriangleAlert" title="Sin condiciones" description="Por ejemplo: asistencia mínima de 80 %, o aprobar la parte clínica con al menos 6." />
 
-                <template v-if="editable" #footer>
+                <template v-if="configEditable" #footer>
                     <AdminButton variant="secondary" :icon="Plus" @click="openCondition">Agregar condición</AdminButton>
                 </template>
             </AdminCard>

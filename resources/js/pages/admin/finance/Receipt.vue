@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Ban, Printer } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
 import { formatDateTime, formatMoney, label } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { PayerInfo } from '@/types/admin';
 
@@ -56,14 +58,14 @@ defineOptions({
 
     <div class="flex h-full flex-1 flex-col gap-5 bg-[#F7F8FA] p-4 sm:p-6">
         <div class="flex flex-wrap gap-2 print:hidden">
-            <Link v-if="payment.participant?.activity" :href="admin.activities.show(payment.participant.activity.id).url">
+            <AdminLink hide-when-denied v-if="payment.participant?.activity" :href="admin.activities.show(payment.participant.activity.id).url">
                 <AdminButton variant="secondary" :icon="ArrowLeft">Volver a la actividad</AdminButton>
-            </Link>
-            <Link v-if="payment.payer_info?.url" :href="payment.payer_info.url">
+            </AdminLink>
+            <AdminLink hide-when-denied v-if="payment.payer_info?.url" :href="payment.payer_info.url">
                 <AdminButton variant="secondary" :icon="ArrowLeft">Estado de cuenta</AdminButton>
-            </Link>
+            </AdminLink>
             <AdminButton :icon="Printer" @click="print">Imprimir</AdminButton>
-            <AdminButton v-if="!payment.cancelled_at" variant="secondary" :icon="Ban" @click="cancelOpen = true">Cancelar pago</AdminButton>
+            <AdminButton v-if="!payment.cancelled_at && can('payments.delete')" variant="secondary" :icon="Ban" @click="cancelOpen = true">Cancelar pago</AdminButton>
         </div>
 
         <article class="relative mx-auto w-full max-w-2xl rounded-2xl border border-[#E3E5E8] bg-white p-8 print:border-0 print:p-0">

@@ -3,18 +3,6 @@
 use App\Http\Controllers\Admin\AcademicActivityController;
 use App\Http\Controllers\Admin\AcademicGroupController;
 use App\Http\Controllers\Admin\AcademicHistoryController;
-use App\Http\Controllers\Admin\ClassAttendanceController;
-use App\Http\Controllers\Admin\CourseController;
-use App\Http\Controllers\Admin\CourseEnrollmentController;
-use App\Http\Controllers\Admin\EnrollmentAdminController;
-use App\Http\Controllers\Admin\EvaluationConditionController;
-use App\Http\Controllers\Admin\EvaluationController;
-use App\Http\Controllers\Admin\EvaluationCriterionController;
-use App\Http\Controllers\Admin\EvaluationScoreController;
-use App\Http\Controllers\Admin\GradeReportController;
-use App\Http\Controllers\Admin\MyClassesController;
-use App\Http\Controllers\Admin\MyEnrollmentController;
-use App\Http\Controllers\Admin\ScheduleRestrictionController;
 use App\Http\Controllers\Admin\AcademicPeriodController;
 use App\Http\Controllers\Admin\AcademicProgramController;
 use App\Http\Controllers\Admin\ActiveRoleController;
@@ -24,6 +12,7 @@ use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\AttachmentController;
 use App\Http\Controllers\Admin\CatalogItemController;
 use App\Http\Controllers\Admin\CatalogTypeController;
+use App\Http\Controllers\Admin\ClassAttendanceController;
 use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\ClassSectionController;
 use App\Http\Controllers\Admin\ClinicalSessionController;
@@ -31,15 +20,27 @@ use App\Http\Controllers\Admin\ClinicController;
 use App\Http\Controllers\Admin\ClinicIncidentController;
 use App\Http\Controllers\Admin\ClinicRecordController;
 use App\Http\Controllers\Admin\CohortController;
+use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\CourseEnrollmentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DiagnosisController;
+use App\Http\Controllers\Admin\EnrollmentAdminController;
+use App\Http\Controllers\Admin\EvaluationConditionController;
+use App\Http\Controllers\Admin\EvaluationController;
+use App\Http\Controllers\Admin\EvaluationCriterionController;
+use App\Http\Controllers\Admin\EvaluationPlanController;
+use App\Http\Controllers\Admin\EvaluationScoreController;
 use App\Http\Controllers\Admin\Finance;
+use App\Http\Controllers\Admin\GradeReportController;
 use App\Http\Controllers\Admin\InventoryCountController;
 use App\Http\Controllers\Admin\InventoryItemController;
 use App\Http\Controllers\Admin\InventoryMovementController;
 use App\Http\Controllers\Admin\KnowledgeAreaController;
+use App\Http\Controllers\Admin\MyClassesController;
+use App\Http\Controllers\Admin\MyEnrollmentController;
 use App\Http\Controllers\Admin\MyScheduleController;
+use App\Http\Controllers\Admin\MyTeachingLoadController;
 use App\Http\Controllers\Admin\OdontogramController;
 use App\Http\Controllers\Admin\PatientController;
 use App\Http\Controllers\Admin\PatientDiagnosisController;
@@ -53,6 +54,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchedulePrintController;
+use App\Http\Controllers\Admin\ScheduleRestrictionController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SpaceAvailabilityController;
 use App\Http\Controllers\Admin\SpaceController;
@@ -662,9 +664,12 @@ Route::middleware(['auth', 'verified', EnsureStudentScope::class])
                 ->name('enrollment-requests.review');
         });
 
-        // Docente: sus materias.
+        // Docente: sus materias, y su horario con la carga horaria.
         Route::get('my-classes', [MyClassesController::class, 'index'])
             ->name('my-classes.index')
+            ->middleware('permission:my-classes.view');
+        Route::get('my-teaching-load', [MyTeachingLoadController::class, 'index'])
+            ->name('my-teaching-load.index')
             ->middleware('permission:my-classes.view');
 
         // Materia: lista, asistencia, criterios, calificaciones y acta. Cada
@@ -717,21 +722,46 @@ Route::middleware(['auth', 'verified', EnsureStudentScope::class])
                 ->name('courses.request-correction');
         });
 
-        // Restricciones de horario: el docente las solicita, Secretaría Académica las revisa.
+        // Restricciones de horario por semestre: el docente las carga y envía;
+        // Secretaría Académica las aprueba. Aprobadas solo cambian si el docente
+        // reporta un error y Secretaría las reabre.
         Route::middleware('permission:schedule-restrictions.request')->group(function () {
             Route::get('my-restrictions', [ScheduleRestrictionController::class, 'mine'])
                 ->name('my-restrictions.index');
             Route::post('my-restrictions', [ScheduleRestrictionController::class, 'store'])
                 ->name('my-restrictions.store');
+            Route::put('my-restrictions/{restriction}', [ScheduleRestrictionController::class, 'update'])
+                ->name('my-restrictions.update');
             Route::delete('my-restrictions/{restriction}', [ScheduleRestrictionController::class, 'destroy'])
                 ->name('my-restrictions.destroy');
+            Route::post('my-restrictions/copy/{period}', [ScheduleRestrictionController::class, 'copy'])
+                ->name('my-restrictions.copy');
+            Route::post('restriction-sets/{restrictionSet}/submit', [ScheduleRestrictionController::class, 'submit'])
+                ->name('restriction-sets.submit');
+            Route::post('restriction-sets/{restrictionSet}/request-correction', [ScheduleRestrictionController::class, 'requestCorrection'])
+                ->name('restriction-sets.request-correction');
         });
 
         Route::middleware('permission:schedule-restrictions.review')->group(function () {
             Route::get('schedule-restrictions', [ScheduleRestrictionController::class, 'index'])
                 ->name('schedule-restrictions.index');
-            Route::put('schedule-restrictions/{restriction}', [ScheduleRestrictionController::class, 'review'])
-                ->name('schedule-restrictions.review');
+            Route::post('restriction-sets/{restrictionSet}/review', [ScheduleRestrictionController::class, 'review'])
+                ->name('restriction-sets.review');
+        });
+
+        // Criterios de evaluación por materia: los aprueba Secretaría Académica.
+        Route::middleware('permission:grades.capture')->group(function () {
+            Route::post('courses/{class_section}/plan/submit', [EvaluationPlanController::class, 'submit'])
+                ->name('courses.plan.submit');
+            Route::post('courses/{class_section}/plan/request-correction', [EvaluationPlanController::class, 'requestCorrection'])
+                ->name('courses.plan.request-correction');
+        });
+
+        Route::middleware('permission:evaluation-plans.review')->group(function () {
+            Route::get('evaluation-plans', [EvaluationPlanController::class, 'index'])
+                ->name('evaluation-plans.index');
+            Route::post('courses/{class_section}/plan/review', [EvaluationPlanController::class, 'review'])
+                ->name('courses.plan.review');
         });
 
         // Chequeo de permanencia de docentes por WhatsApp.

@@ -98,6 +98,10 @@ class RoleScopeTest extends TestCase
         $this->get(route('admin.groups.show', $this->mine))->assertOk();
         $this->get(route('admin.groups.show', $this->other))->assertNotFound();
 
+        // Sin el módulo Alumnos: a sus alumnos los ve en sus grupos y materias.
+        $this->get(route('admin.students.index'))->assertForbidden();
+        $this->get(route('admin.groups.show', $this->mine))->assertInertia(fn (Assert $page) => $page->has('group.students'));
+
         $this->get(route('admin.groups.create'))->assertForbidden();
         $this->get(route('admin.subjects.index'))->assertForbidden();
         $this->get(route('admin.academic-programs.create'))->assertForbidden();

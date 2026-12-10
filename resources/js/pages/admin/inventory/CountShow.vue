@@ -9,6 +9,7 @@ import AdminCard from '@/components/admin/AdminCard.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { formatDate, formatQty } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Option } from '@/types/admin';
 
@@ -122,7 +123,7 @@ defineOptions({
                             </td>
                             <td class="px-4 py-2 text-right text-[#525960]">{{ formatQty(line.system_quantity) }} {{ line.lot.item.unit }}</td>
                             <td class="px-4 py-2 text-right">
-                                <input v-if="isOpen" v-model="line.counted" type="number" step="0.01" min="0" class="form-input ml-auto h-9 w-28 py-1 text-right text-sm" />
+                                <input v-if="isOpen && can('inventory.edit')" v-model="line.counted" type="number" step="0.01" min="0" class="form-input ml-auto h-9 w-28 py-1 text-right text-sm" />
                                 <span v-else>{{ line.counted_quantity !== null ? formatQty(line.counted_quantity) : '—' }}</span>
                             </td>
                             <td :class="['px-4 py-2 text-right font-semibold', (difference(line) ?? 0) < 0 ? 'text-[#B50000]' : (difference(line) ?? 0) > 0 ? 'text-[#187744]' : 'text-[#858B93]']">
@@ -134,7 +135,7 @@ defineOptions({
             </div>
             <p v-if="!form.lines.length" class="px-5 py-4 text-sm italic text-[#858B93]">El almacén no tenía existencias al abrir el conteo.</p>
 
-            <template v-if="isOpen" #footer>
+            <template v-if="isOpen && can('inventory.edit')" #footer>
                 <div class="flex flex-wrap gap-2">
                     <AdminButton :icon="Save" :loading="form.processing" loading-text="Guardando..." @click="save()">Guardar avance</AdminButton>
                     <AdminButton variant="secondary" :icon="Lock" @click="close">Cerrar y ajustar</AdminButton>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { ChevronRight, FileCheck2 } from 'lucide-vue-next';
 
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FilterChip from '@/components/admin/FilterChip.vue';
@@ -140,9 +141,9 @@ defineOptions({
                         </p>
                     </td>
                     <td class="px-5 py-4 text-right sm:px-6">
-                        <Link :href="admin.courses.show(section.id).url" class="inline-flex items-center gap-1 text-sm font-semibold text-[#B50000] hover:underline">
+                        <AdminLink hide-when-denied :href="admin.courses.show(section.id).url" class="inline-flex items-center gap-1 text-sm font-semibold text-[#B50000] hover:underline">
                             Revisar <ChevronRight class="h-4 w-4" />
-                        </Link>
+                        </AdminLink>
                     </td>
                 </tr>
             </template>

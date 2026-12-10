@@ -132,6 +132,34 @@ class GradeWorkflow
         }
     }
 
+    /**
+     * Criterios, parciales y condiciones: solo con el acta en captura y la
+     * configuración en captura (antes de enviarla a Secretaría Académica o
+     * cuando ella la reabre porque el docente reportó un error).
+     */
+    public static function ensureConfigEditable(ClassSection $section): void
+    {
+        self::ensureEditable($section);
+
+        if (! $section->plan()->isEditable()) {
+            throw ValidationException::withMessages([
+                'approval' => 'Los criterios ya se enviaron o aprobaron por Secretaría Académica. Si hay un error, repórtalo para que los reabra.',
+            ]);
+        }
+    }
+
+    /** Evaluaciones y calificaciones: después de que Secretaría Académica aprueba los criterios. */
+    public static function ensureScoresEditable(ClassSection $section): void
+    {
+        self::ensureEditable($section);
+
+        if (! $section->plan()->approved_at) {
+            throw ValidationException::withMessages([
+                'approval' => 'Secretaría Académica todavía no aprueba los criterios de evaluación de la materia.',
+            ]);
+        }
+    }
+
     private static function expect(GradeReport $report, array $statuses, string $message): void
     {
         if (! in_array($report->status, $statuses, true)) {

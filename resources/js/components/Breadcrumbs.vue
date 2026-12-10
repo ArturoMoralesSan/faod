@@ -8,6 +8,7 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
+import { canVisit } from '@/lib/permissions';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 type Props = {
@@ -22,7 +23,8 @@ defineProps<Props>();
         <BreadcrumbList>
             <template v-for="(item, index) in breadcrumbs" :key="index">
                 <BreadcrumbItem>
-                    <template v-if="index === breadcrumbs.length - 1">
+                    <!-- La última, o una a la que no tiene acceso: solo texto. -->
+                    <template v-if="index === breadcrumbs.length - 1 || !canVisit(typeof item.href === 'string' ? item.href : item.href?.url)">
                         <BreadcrumbPage>{{ item.title }}</BreadcrumbPage>
                     </template>
                     <template v-else>

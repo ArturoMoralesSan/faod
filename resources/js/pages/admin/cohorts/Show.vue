@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { CalendarClock, GraduationCap, Info, Pencil, UsersRound } from 'lucide-vue-next';
 
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
@@ -60,9 +61,9 @@ defineOptions({
         <AdminCard title="Información general" :icon="Info">
             <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 <DetailItem label="Programa">
-                    <Link :href="admin.academicPrograms.show(cohort.academic_program.id).url" class="text-[#B50000] hover:underline">
+                    <AdminLink :href="admin.academicPrograms.show(cohort.academic_program.id).url" class="text-[#B50000] hover:underline">
                         {{ cohort.academic_program.name }}
-                    </Link>
+                    </AdminLink>
                 </DetailItem>
                 <DetailItem label="Inicio" :value="formatDate(cohort.starts_at)" />
                 <DetailItem label="Término" :value="formatDate(cohort.ends_at)" />
@@ -74,7 +75,7 @@ defineOptions({
             <AdminCard :title="`Alumnos (${cohort.enrollments.length})`" :icon="GraduationCap" :padding="false">
                 <ul v-if="cohort.enrollments.length" class="divide-y divide-[#E3E5E8]">
                     <li v-for="enrollment in cohort.enrollments" :key="enrollment.id">
-                        <Link
+                        <AdminLink
                             :href="admin.students.show(enrollment.id).url"
                             class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6"
                         >
@@ -83,7 +84,7 @@ defineOptions({
                                 <p class="text-xs text-[#858B93]">{{ enrollment.student.registration_number }}</p>
                             </div>
                             <StatusBadge :value="enrollment.status" />
-                        </Link>
+                        </AdminLink>
                     </li>
                 </ul>
                 <p v-else class="px-5 py-4 text-sm italic text-[#858B93] sm:px-6">Sin alumnos inscritos.</p>
@@ -92,7 +93,7 @@ defineOptions({
             <AdminCard title="Grupos" :icon="CalendarClock" :padding="false">
                 <ul v-if="cohort.groups.length" class="divide-y divide-[#E3E5E8]">
                     <li v-for="group in cohort.groups" :key="group.id">
-                        <Link
+                        <AdminLink
                             :href="admin.groups.show(group.id).url"
                             class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6"
                         >
@@ -102,7 +103,7 @@ defineOptions({
                                     {{ group.academic_period.name }} · Semestre {{ group.period_number }}
                                 </p>
                             </div>
-                        </Link>
+                        </AdminLink>
                     </li>
                 </ul>
                 <p v-else class="px-5 py-4 text-sm italic text-[#858B93] sm:px-6">Sin grupos.</p>

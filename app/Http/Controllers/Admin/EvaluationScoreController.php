@@ -20,7 +20,7 @@ class EvaluationScoreController extends Controller
     public function update(Request $request, ClassSection $classSection): RedirectResponse
     {
         GradeAccess::ensureCanCapture($request->user(), $classSection);
-        GradeWorkflow::ensureEditable($classSection);
+        GradeWorkflow::ensureScoresEditable($classSection);
 
         $data = $request->validate([
             'scores' => ['required', 'array', 'max:5000'],

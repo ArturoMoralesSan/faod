@@ -5,12 +5,17 @@ namespace Tests\Feature\Admin;
 use App\Models\AcademicGroup;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicProgram;
+use App\Models\ClassSchedule;
 use App\Models\ClassSection;
 use App\Models\Cohort;
 use App\Models\CourseEnrollment;
-use App\Models\Evaluation;
+use App\Models\EnrollmentRequest;
+use App\Models\EnrollmentSlot;
 use App\Models\EvaluationCriterion;
+use App\Models\EvaluationScore;
 use App\Models\People;
+use App\Models\ScheduleRestrictionSet;
+use App\Models\Space;
 use App\Models\StudentEnrollment;
 use App\Models\StudentProfile;
 use App\Models\Subject;
@@ -20,6 +25,8 @@ use App\Support\AcademicLoad;
 use App\Support\GradeCalculator;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -120,7 +127,8 @@ class GradesTest extends TestCase
     }
 
     /** Materia con dos criterios (teórica 60 %, clínica 40 %) y dos alumnos. */
-    private function gradedSection(): array
+    /** @param  (callable(ClassSection, EvaluationCriterion, EvaluationCriterion): void)|null  $configure  antes de aprobar los criterios */
+    private function gradedSection(?callable $configure = null): array
     {
         $section = $this->section();
         [, $ana] = $this->student('Ana');
@@ -134,12 +142,31 @@ class GradesTest extends TestCase
 
         [$exams, $practice] = $section->criteria()->get()->all();
 
+        if ($configure) {
+            $configure($section, $exams, $practice);
+        }
+
+        $this->approvePlan($section);
+
         $this->post(route('admin.courses.evaluations.store', $section), ['evaluation_criterion_id' => $exams->id, 'partial' => 1, 'name' => 'Examen 1']);
         $this->post(route('admin.courses.evaluations.store', $section), ['evaluation_criterion_id' => $exams->id, 'partial' => 2, 'name' => 'Examen 2']);
         $this->post(route('admin.courses.evaluations.store', $section), ['evaluation_criterion_id' => $practice->id, 'partial' => 1, 'name' => 'Práctica 1']);
 
         // En orden de captura: Examen 1, Examen 2, Práctica 1.
         return [$section, $ana, $beto, $section->evaluations()->reorder('id')->get()];
+    }
+
+    private function secretaria(): User
+    {
+        return User::factory()->create()->assignRole('secretaria_academica');
+    }
+
+    /** El docente envía los criterios y Secretaría Académica los aprueba. */
+    private function approvePlan(ClassSection $section): void
+    {
+        $this->actingAs($this->teacherUser)->post(route('admin.courses.plan.submit', $section))->assertSessionHasNoErrors();
+        $this->actingAs($this->secretaria())->post(route('admin.courses.plan.review', $section), ['action' => 'approve'])->assertSessionHasNoErrors();
+        $this->actingAs($this->teacherUser);
     }
 
     private function scores(ClassSection $section, StudentProfile $student, array $values): array
@@ -154,7 +181,7 @@ class GradesTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Inscripción y carga académica                                       */
+    /* Inscripción y carga académica */
     /* ------------------------------------------------------------------ */
 
     public function test_student_selects_a_group_and_gets_its_subjects(): void
@@ -218,7 +245,7 @@ class GradesTest extends TestCase
         $this->post(route('admin.my-enrollment.select', $other), $this->declaration())->assertSessionHasErrors('group');
 
         $this->assertSame([$this->group->id], $profile->groups()->pluck('academic_groups.id')->all());
-        $this->assertSame(1, \App\Models\EnrollmentRequest::count());
+        $this->assertSame(1, EnrollmentRequest::count());
     }
 
     public function test_selection_requires_an_open_window(): void
@@ -230,7 +257,7 @@ class GradesTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Portal del docente y calificaciones                                 */
+    /* Portal del docente y calificaciones */
     /* ------------------------------------------------------------------ */
 
     public function test_teacher_sees_own_classes_and_only_captures_own_sections(): void
@@ -296,7 +323,7 @@ class GradesTest extends TestCase
             'scores' => $this->scores($section, $ana, [$exam1->id => 9]),
         ]);
         $this->assertSame($this->teacherUser->id, $score->fresh()->updated_by);
-        $this->assertDatabaseHas('activity_log', ['subject_type' => \App\Models\EvaluationScore::class, 'subject_id' => $score->id, 'event' => 'updated']);
+        $this->assertDatabaseHas('activity_log', ['subject_type' => EvaluationScore::class, 'subject_id' => $score->id, 'event' => 'updated']);
     }
 
     public function test_scores_must_be_between_0_and_10(): void
@@ -334,7 +361,7 @@ class GradesTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Flujo del acta                                                      */
+    /* Flujo del acta */
     /* ------------------------------------------------------------------ */
 
     public function test_full_grade_report_workflow(): void
@@ -420,7 +447,7 @@ class GradesTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Historial académico y alumnos irregulares                           */
+    /* Historial académico y alumnos irregulares */
     /* ------------------------------------------------------------------ */
 
     public function test_failed_subject_makes_the_student_irregular_until_passed(): void
@@ -445,7 +472,7 @@ class GradesTest extends TestCase
         $this->actingAs($user)->post(route('admin.my-enrollment.select', $next), $this->declaration([
             'owes_subjects' => true, 'owed_subjects_detail' => 'Anatomía (1 vez)',
         ]))->assertSessionHasNoErrors();
-        $this->assertTrue(\App\Models\EnrollmentRequest::where('student_profile_id', $profile->id)->value('owes_subjects'));
+        $this->assertTrue(EnrollmentRequest::where('student_profile_id', $profile->id)->value('owes_subjects'));
 
         $other = $this->makeGroup('3A');
         $retake = $other->classSections()->create(['subject_id' => $section->subject_id, 'teacher_profile_id' => $this->teacher->id]);
@@ -508,7 +535,7 @@ class GradesTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Inscripción en línea: turnos por promedio y documentos              */
+    /* Inscripción en línea: turnos por promedio y documentos */
     /* ------------------------------------------------------------------ */
 
     /** Alumno con calificación final autorizada (para su promedio). */
@@ -551,7 +578,7 @@ class GradesTest extends TestCase
     {
         $this->section();
         [$user, $profile] = $this->student('Ana');
-        $slot = \App\Models\EnrollmentSlot::create([
+        $slot = EnrollmentSlot::create([
             'academic_period_id' => $this->period->id, 'student_profile_id' => $profile->id,
             'starts_at' => now()->addHour(), 'position' => 1,
         ]);
@@ -571,7 +598,7 @@ class GradesTest extends TestCase
 
     public function test_documents_are_uploaded_and_reviewed(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('local');
+        Storage::fake('local');
         $this->section();
         [$user, $profile] = $this->student('Ana');
 
@@ -584,17 +611,17 @@ class GradesTest extends TestCase
 
         $this->actingAs($user)->post(route('admin.my-enrollment.select', $this->group), $this->declaration())->assertSessionHasNoErrors();
 
-        $request = \App\Models\EnrollmentRequest::first();
+        $request = EnrollmentRequest::first();
         $this->assertTrue($request->requires_commitment);
         $this->assertSame('documentos_pendientes', $request->status);
 
         $this->get(route('admin.my-enrollment.schedule-letter'))->assertOk()->assertHeader('Content-Type', 'application/pdf');
 
-        $file = fn () => \Illuminate\Http\UploadedFile::fake()->image('doc.jpg');
+        $file = fn () => UploadedFile::fake()->image('doc.jpg');
         $this->post(route('admin.my-enrollment.upload', 'receipt'), ['file' => $file()])->assertSessionHasNoErrors();
         $this->post(route('admin.my-enrollment.upload', 'schedule_letter'), ['file' => $file()])->assertSessionHasNoErrors();
         $this->assertSame('documentos_pendientes', $request->fresh()->status, 'Falta la carta compromiso.');
-        $this->post(route('admin.my-enrollment.upload', 'commitment'), ['file' => \Illuminate\Http\UploadedFile::fake()->create('carta.pdf', 100, 'application/pdf')])->assertSessionHasNoErrors();
+        $this->post(route('admin.my-enrollment.upload', 'commitment'), ['file' => UploadedFile::fake()->create('carta.pdf', 100, 'application/pdf')])->assertSessionHasNoErrors();
         $this->assertSame('en_revision', $request->fresh()->status);
 
         // En revisión ya no se reemplazan.
@@ -621,20 +648,23 @@ class GradesTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Restricciones: de evaluación (SD) y de horario                      */
+    /* Restricciones: de evaluación (SD) y de horario */
     /* ------------------------------------------------------------------ */
 
     public function test_unmet_evaluation_condition_means_without_right(): void
     {
-        [$section, $ana, $beto, $evaluations] = $this->gradedSection();
+        // Condición (antes de enviar los criterios): al menos 6 en Prácticas.
+        [$section, $ana, $beto, $evaluations] = $this->gradedSection(function (ClassSection $section, $exams, EvaluationCriterion $practice) {
+            $this->post(route('admin.courses.conditions.store', $section), ['type' => 'criterio', 'evaluation_criterion_id' => $practice->id, 'minimum' => 6])
+                ->assertSessionHasNoErrors();
+            $this->post(route('admin.courses.conditions.store', $section), ['type' => 'asistencia', 'minimum' => 120])
+                ->assertSessionHasErrors('minimum');
+        });
         [$exam1, $exam2, $practice] = $evaluations->all();
-        $practiceCriterion = $practice->criterion;
 
-        // Condición: al menos 6 en Prácticas.
-        $this->post(route('admin.courses.conditions.store', $section), ['type' => 'criterio', 'evaluation_criterion_id' => $practiceCriterion->id, 'minimum' => 6])
-            ->assertSessionHasNoErrors();
-        $this->post(route('admin.courses.conditions.store', $section), ['type' => 'asistencia', 'minimum' => 120])
-            ->assertSessionHasErrors('minimum');
+        // Aprobadas, las condiciones ya no cambian.
+        $this->post(route('admin.courses.conditions.store', $section), ['type' => 'asistencia', 'minimum' => 80])
+            ->assertSessionHasErrors('approval');
 
         // Ana: buen promedio pero 5 en prácticas → SD. A Beto (SD también) no se le exige capturar todo.
         $this->put(route('admin.courses.scores.update', $section), ['scores' => [
@@ -658,40 +688,256 @@ class GradesTest extends TestCase
         $this->get(route('admin.courses.acta-pdf', $section))->assertOk();
     }
 
-    public function test_schedule_restrictions_apply_only_when_approved(): void
+    public function test_schedule_restrictions_are_loaded_per_semester_and_apply_only_when_approved(): void
     {
         $section = $this->section();
-        $room = \App\Models\Space::create(['type' => 'aula', 'code' => 'A-1', 'name' => 'Aula 1']);
+        $room = Space::create(['type' => 'aula', 'code' => 'A-1', 'name' => 'Aula 1']);
+        $block = ['academic_period_id' => $this->period->id, 'day_of_week' => 1, 'start_time' => '08:00', 'end_time' => '10:00'];
 
-        // El docente solicita: solo lunes de 8 a 10.
-        $this->actingAs($this->teacherUser)
-            ->post(route('admin.my-restrictions.store'), ['day_of_week' => 1, 'start_time' => '08:00', 'end_time' => '10:00'])
-            ->assertSessionHasErrors('reason');
-        $this->post(route('admin.my-restrictions.store'), ['day_of_week' => 1, 'start_time' => '08:00', 'end_time' => '10:00', 'reason' => 'Consulta privada por la tarde'])
+        // El docente carga sus horarios del semestre: el motivo es obligatorio y no se enciman.
+        $this->actingAs($this->teacherUser)->post(route('admin.my-restrictions.store'), $block)->assertSessionHasErrors('reason');
+        $this->post(route('admin.my-restrictions.store'), [...$block, 'reason' => 'Consulta privada por la tarde'])->assertSessionHasNoErrors();
+        $this->post(route('admin.my-restrictions.store'), [...$block, 'start_time' => '09:00', 'end_time' => '11:00', 'reason' => 'X'])
+            ->assertSessionHasErrors('start_time');
+        $this->post(route('admin.my-restrictions.store'), [...$block, 'start_time' => '10:00', 'end_time' => '12:00', 'reason' => 'Seguido'])
             ->assertSessionHasNoErrors();
         $this->get(route('admin.my-restrictions.index'))->assertOk();
 
-        $restriction = \App\Models\TeacherAvailability::first();
-        $this->assertSame('pendiente_revision', $restriction->status);
+        $set = ScheduleRestrictionSet::firstOrFail();
+        $this->assertSame('captura', $set->status);
+        $this->assertCount(2, $set->blocks);
 
-        // Pendiente: todavía no restringe el horario.
+        // Sin aprobar todavía no restringe el horario.
         $admin = User::factory()->create()->assignRole('SuperAdmin');
         $schedule = fn () => $this->actingAs($admin)->post(route('admin.class-schedules.store'), [
             'class_section_id' => $section->id, 'space_id' => $room->id, 'day_of_week' => 2, 'start_time' => '12:00', 'end_time' => '14:00',
         ]);
         $schedule()->assertSessionHasNoErrors();
-        \App\Models\ClassSchedule::query()->delete();
+        ClassSchedule::query()->delete();
+
+        // Enviado: el docente ya no lo modifica.
+        $this->actingAs($this->teacherUser)->post(route('admin.restriction-sets.submit', $set))->assertSessionHasNoErrors();
+        $this->post(route('admin.my-restrictions.store'), [...$block, 'day_of_week' => 3, 'reason' => 'Otro'])->assertSessionHasErrors('approval');
+        $this->delete(route('admin.my-restrictions.destroy', $set->blocks->first()))->assertSessionHasErrors('approval');
 
         // El docente no revisa; Secretaría Académica sí.
-        $this->actingAs($this->teacherUser)->put(route('admin.schedule-restrictions.review', $restriction), ['status' => 'aprobada'])->assertForbidden();
+        $this->post(route('admin.restriction-sets.review', $set), ['action' => 'approve'])->assertForbidden();
 
-        $secretaria = User::factory()->create()->assignRole('secretaria_academica');
+        $secretaria = $this->secretaria();
         $this->actingAs($secretaria)->get(route('admin.schedule-restrictions.index'))->assertOk();
-        $this->put(route('admin.schedule-restrictions.review', $restriction), ['status' => 'rechazada'])->assertSessionHasErrors('review_notes');
-        $this->put(route('admin.schedule-restrictions.review', $restriction), ['status' => 'aprobada'])->assertSessionHasNoErrors();
-        $this->assertSame($secretaria->id, $restriction->fresh()->reviewed_by);
+        $this->post(route('admin.restriction-sets.review', $set), ['action' => 'return'])->assertSessionHasErrors('comment');
+        $this->post(route('admin.restriction-sets.review', $set), ['action' => 'approve'])->assertSessionHasNoErrors();
+        $this->assertSame('aprobada', $set->fresh()->status);
+        $this->assertSame($secretaria->id, $set->blocks()->first()->reviewed_by);
 
         // Aprobada: el martes ya no se le puede programar.
         $schedule()->assertSessionHasErrors();
+
+        // Aprobada queda bloqueada; el docente reporta el error.
+        $this->actingAs($this->teacherUser)
+            ->put(route('admin.my-restrictions.update', $set->blocks()->first()), [...$block, 'reason' => 'Cambio'])
+            ->assertSessionHasErrors('approval');
+        $this->post(route('admin.restriction-sets.request-correction', $set))->assertSessionHasErrors('comment');
+        $this->post(route('admin.restriction-sets.request-correction', $set), ['comment' => 'Puse lunes y era martes.'])->assertSessionHasNoErrors();
+        $this->assertSame('correccion_solicitada', $set->fresh()->status);
+
+        // Mientras Secretaría decide, sigue aplicando.
+        $schedule()->assertSessionHasErrors();
+
+        // Secretaría la reabre: vuelve a captura y deja de aplicar hasta aprobarse de nuevo.
+        $this->actingAs($secretaria)->post(route('admin.restriction-sets.review', $set), ['action' => 'reopen', 'comment' => 'Corrígelo.'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('captura', $set->fresh()->status);
+        $this->actingAs($this->teacherUser)
+            ->put(route('admin.my-restrictions.update', $set->blocks()->first()), [...$block, 'day_of_week' => 2, 'reason' => 'Era martes'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(
+            ['enviada', 'aprobada', 'correccion_solicitada', 'reabierta'],
+            $set->approvalEvents()->reorder('id')->pluck('action')->all(),
+        );
+
+        // Otro docente no toca restricciones ajenas.
+        $other = User::factory()->create()->assignRole('docente');
+        TeacherProfile::create(['people_id' => People::create(['user_id' => $other->id, 'first_name' => 'Otro', 'paternal_surname' => 'Docente'])->id, 'status' => 'active']);
+        $this->actingAs($other)->delete(route('admin.my-restrictions.destroy', $set->blocks()->first()))->assertForbidden();
+        $this->post(route('admin.restriction-sets.submit', $set))->assertForbidden();
+    }
+
+    public function test_restrictions_can_be_copied_from_the_previous_semester(): void
+    {
+        $next = AcademicPeriod::create([
+            'code' => '2027-1', 'name' => 'Ene-Jun 2027',
+            'starts_at' => $this->period->ends_at->addWeek(), 'ends_at' => $this->period->ends_at->addMonths(6),
+        ]);
+
+        $this->actingAs($this->teacherUser)->post(route('admin.my-restrictions.store'), [
+            'academic_period_id' => $this->period->id, 'day_of_week' => 5, 'start_time' => '07:00', 'end_time' => '13:00', 'reason' => 'Guardia en el IMSS',
+        ]);
+        $current = ScheduleRestrictionSet::firstOrFail();
+        $this->post(route('admin.restriction-sets.submit', $current));
+        $this->actingAs($this->secretaria())->post(route('admin.restriction-sets.review', $current), ['action' => 'approve']);
+
+        // Por omisión se muestra el semestre próximo.
+        $this->actingAs($this->teacherUser)->get(route('admin.my-restrictions.index'))
+            ->assertInertia(fn ($page) => $page->where('period.id', $next->id)->where('canCopy', true));
+
+        $this->post(route('admin.my-restrictions.copy', $next))->assertSessionHasNoErrors();
+
+        $copy = ScheduleRestrictionSet::where('academic_period_id', $next->id)->firstOrFail();
+        $this->assertSame('captura', $copy->status);
+        $this->assertSame(['Guardia en el IMSS'], $copy->blocks()->pluck('reason')->all());
+        $this->assertSame('pendiente_revision', $copy->blocks()->first()->status);
+
+        // Un semestre que ya terminó no acepta restricciones.
+        $past = AcademicPeriod::create(['code' => '2025-2', 'name' => 'Ago-Dic 2025', 'starts_at' => now()->subYear(), 'ends_at' => now()->subMonths(7)]);
+        $this->post(route('admin.my-restrictions.store'), [
+            'academic_period_id' => $past->id, 'day_of_week' => 1, 'start_time' => '07:00', 'end_time' => '09:00', 'reason' => 'X',
+        ])->assertSessionHasErrors('academic_period_id');
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Criterios de evaluación aprobados por Secretaría Académica */
+    /* ------------------------------------------------------------------ */
+
+    public function test_criteria_are_approved_by_secretaria_and_locked(): void
+    {
+        $section = $this->section();
+        $this->actingAs($this->teacherUser);
+
+        // Sin 100 % no se envían.
+        $this->post(route('admin.courses.criteria.store', $section), ['name' => 'Exámenes', 'modality' => 'teorica', 'weight' => 60]);
+        $this->post(route('admin.courses.plan.submit', $section))->assertSessionHasErrors('approval');
+        $this->post(route('admin.courses.criteria.store', $section), ['name' => 'Prácticas', 'modality' => 'clinica', 'weight' => 40]);
+        [$exams] = $section->criteria()->get()->all();
+
+        // Antes de aprobarse no se capturan evaluaciones y el acta no se envía.
+        $this->post(route('admin.courses.evaluations.store', $section), ['evaluation_criterion_id' => $exams->id, 'partial' => 1, 'name' => 'Examen 1'])
+            ->assertSessionHasErrors('approval');
+        $this->assertContains('Los criterios de evaluación deben estar aprobados por Secretaría Académica.', (new GradeCalculator($section->fresh()))->issues());
+
+        $this->post(route('admin.courses.plan.submit', $section))->assertSessionHasNoErrors();
+        $this->assertSame('enviada', $section->plan()->status);
+
+        // Enviados: ni criterios, ni parciales, ni condiciones.
+        $this->put(route('admin.evaluation-criteria.update', $exams), ['name' => 'Exámenes', 'modality' => 'teorica', 'weight' => 50])->assertSessionHasErrors('approval');
+        $this->put(route('admin.courses.update', $section), ['partials' => 3])->assertSessionHasErrors('approval');
+        $this->post(route('admin.courses.conditions.store', $section), ['type' => 'asistencia', 'minimum' => 80])->assertSessionHasErrors('approval');
+
+        // Solo Secretaría Académica aprueba (Control Escolar tampoco).
+        $this->post(route('admin.courses.plan.review', $section), ['action' => 'approve'])->assertForbidden();
+        $this->actingAs($this->controlEscolar())->post(route('admin.courses.plan.review', $section), ['action' => 'approve'])->assertForbidden();
+
+        $secretaria = $this->secretaria();
+        $this->actingAs($secretaria)->get(route('admin.evaluation-plans.index'))->assertOk()
+            ->assertInertia(fn ($page) => $page->where('counts.enviada', 1)->has('sections.data', 1));
+        $this->get(route('admin.courses.show', $section))->assertOk();
+        $this->post(route('admin.courses.plan.review', $section), ['action' => 'approve'])->assertSessionHasNoErrors();
+
+        // Aprobados: el docente captura evaluaciones, pero ya no cambia los criterios.
+        $this->actingAs($this->teacherUser);
+        $this->post(route('admin.courses.evaluations.store', $section), ['evaluation_criterion_id' => $exams->id, 'partial' => 1, 'name' => 'Examen 1'])
+            ->assertSessionHasNoErrors();
+        $this->put(route('admin.evaluation-criteria.update', $exams), ['name' => 'Exámenes', 'modality' => 'teorica', 'weight' => 50])->assertSessionHasErrors('approval');
+        $this->delete(route('admin.evaluation-criteria.destroy', $exams))->assertSessionHasErrors('approval');
+
+        // Reporta el error; Secretaría rechaza el reporte y siguen bloqueados.
+        $this->post(route('admin.courses.plan.request-correction', $section), ['comment' => 'Prácticas debía valer 50 %.'])->assertSessionHasNoErrors();
+        $this->actingAs($secretaria)->post(route('admin.courses.plan.review', $section), ['action' => 'reject_correction', 'comment' => 'Así lo acordó la academia.'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('aprobada', $section->plan()->status);
+
+        // Lo reporta otra vez y Secretaría lo reabre: el docente corrige y vuelve a enviar.
+        $this->actingAs($this->teacherUser)->post(route('admin.courses.plan.request-correction', $section), ['comment' => 'Insisto: 50 %.']);
+        $this->actingAs($secretaria)->post(route('admin.courses.plan.review', $section), ['action' => 'reopen', 'comment' => 'Corrígelo.'])->assertSessionHasNoErrors();
+
+        $this->actingAs($this->teacherUser);
+        $this->put(route('admin.evaluation-criteria.update', $exams), ['name' => 'Exámenes', 'modality' => 'teorica', 'weight' => 50])->assertSessionHasNoErrors();
+        // Las evaluaciones siguen capturándose mientras se corrige, pero el acta espera la nueva aprobación.
+        $this->post(route('admin.courses.evaluations.store', $section), ['evaluation_criterion_id' => $exams->id, 'partial' => 1, 'name' => 'Examen 2'])
+            ->assertSessionHasNoErrors();
+        $this->assertContains('Los criterios de evaluación deben estar aprobados por Secretaría Académica.', (new GradeCalculator($section->fresh()))->issues());
+
+        $this->assertSame(
+            ['enviada', 'aprobada', 'correccion_solicitada', 'correccion_rechazada', 'correccion_solicitada', 'reabierta'],
+            $section->plan()->approvalEvents()->reorder('id')->pluck('action')->all(),
+        );
+    }
+
+    public function test_teacher_sees_own_schedule_and_teaching_load(): void
+    {
+        $anatomy = $this->section('Anatomía');
+        $histology = $this->section('Histología');
+        $this->section('Fisiología', mine: false)->schedules()->create(['day_of_week' => 1, 'start_time' => '07:00', 'end_time' => '09:00']);
+
+        $anatomy->schedules()->create(['day_of_week' => 1, 'start_time' => '07:00', 'end_time' => '09:00']);
+        $anatomy->schedules()->create(['day_of_week' => 3, 'start_time' => '07:00', 'end_time' => '08:30']);
+        $histology->schedules()->create(['day_of_week' => 1, 'start_time' => '10:00', 'end_time' => '12:00']);
+
+        [, $student] = $this->student('Ana');
+        foreach ([$anatomy, $histology] as $section) {
+            CourseEnrollment::create(['student_profile_id' => $student->id, 'class_section_id' => $section->id, 'status' => 'cursando']);
+        }
+
+        $this->actingAs($this->teacherUser)->get(route('admin.my-teaching-load.index'))->assertInertia(fn ($page) => $page
+            ->component('admin/my-teaching/Index')
+            ->where('summary.weekly_hours', 5.5)
+            ->where('summary.sections', 2)
+            ->where('summary.groups', 1)
+            // El mismo alumno en dos materias cuenta una vez.
+            ->where('summary.students', 1)
+            ->where('summary.days', 2)
+            ->has('sections', 2)
+            ->where('sections.0.weekly_hours', 3.5)
+            ->where('byDay.0.day_of_week', 1)
+            ->where('byDay.0.hours', 4)
+            ->where('byDay.0.from', '07:00')
+            ->where('byDay.0.to', '12:00'));
+
+        $this->get(route('admin.dashboard'))->assertInertia(fn ($page) => $this->assertSame(
+            5.5,
+            collect($page->toArray()['props']['stats'])->firstWhere('label', 'Mis horas de clase por semana')['value'],
+        ));
+
+        // Un alumno no entra.
+        [$user] = $this->student('Beto');
+        $this->actingAs($user)->get(route('admin.my-teaching-load.index'))->assertForbidden();
+    }
+
+    public function test_teacher_and_secretaria_see_what_is_pending(): void
+    {
+        $approved = $this->section('Anatomía');
+        $pending = $this->section('Histología');
+        $this->section('Fisiología', mine: false);
+
+        // Materias de un periodo que ya terminó no cuentan.
+        $past = AcademicPeriod::create(['code' => '2025-2', 'name' => 'Ago-Dic 2025', 'starts_at' => now()->subYear(), 'ends_at' => now()->subMonths(7)]);
+        $this->section('Bioquímica', AcademicGroup::create(['cohort_id' => $this->cohort->id, 'academic_period_id' => $past->id, 'period_number' => 1, 'code' => '1Z']));
+
+        $this->actingAs($this->teacherUser)->post(route('admin.courses.criteria.template', $approved));
+        $this->approvePlan($approved);
+        $this->post(route('admin.courses.criteria.template', $pending));
+        $this->post(route('admin.courses.plan.submit', $pending))->assertSessionHasNoErrors();
+
+        $stat = fn ($page, string $label) => collect($page->toArray()['props']['stats'])->firstWhere('label', $label);
+
+        // Docente: aviso en Mis materias y en el Panel.
+        $this->get(route('admin.my-classes.index'))->assertInertia(fn ($page) => $page
+            ->where('pendingCriteria.0.id', $this->period->id)
+            ->where('pendingCriteria.0.count', 1)
+            ->where('sections.0.evaluation_plan.status', 'aprobada')
+            ->where('sections.1.evaluation_plan.status', 'enviada'));
+        $this->get(route('admin.dashboard'))->assertInertia(fn ($page) => $this->assertSame(1, $stat($page, 'Materias sin criterios aprobados')['value']));
+
+        // Secretaría Académica: lo que espera su aprobación.
+        $this->actingAs($this->secretaria())->get(route('admin.dashboard'))->assertInertia(function ($page) use ($stat) {
+            $this->assertSame(1, $stat($page, 'Criterios por aprobar')['value']);
+            $this->assertSame(0, $stat($page, 'Restricciones por aprobar')['value']);
+            $this->assertSame(0, $stat($page, 'Errores reportados por docentes')['value']);
+            $this->assertNull($stat($page, 'Materias sin criterios aprobados'));
+        });
+
+        // Sin periodo elegido, la lista muestra el vigente y los próximos.
+        $this->get(route('admin.evaluation-plans.index'))->assertInertia(fn ($page) => $page->has('sections.data', 1)->where('sections.data.0.id', $pending->id));
     }
 }

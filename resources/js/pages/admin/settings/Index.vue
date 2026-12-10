@@ -7,6 +7,7 @@ import AdminCard from '@/components/admin/AdminCard.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import { label } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 
 interface Setting {
@@ -70,6 +71,7 @@ defineOptions({
                         <template v-if="typeof setting.value === 'boolean'">
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E3E5E8] bg-white p-4">
                                 <input
+                                    :disabled="!can('settings.edit')"
                                     v-model="form.settings[indexOf(setting.key)].value"
                                     type="checkbox"
                                     class="form-checkbox shrink-0"
@@ -86,6 +88,7 @@ defineOptions({
                             </label>
 
                             <input
+                                    :disabled="!can('settings.edit')"
                                 :id="setting.key"
                                 v-model="form.settings[indexOf(setting.key)].value"
                                 :type="typeof setting.value === 'number' ? 'number' : 'text'"
@@ -98,7 +101,7 @@ defineOptions({
                 </div>
             </AdminCard>
 
-            <div class="flex justify-end border-t border-[#DCE7DF] pt-5">
+            <div v-if="can('settings.edit')" class="flex justify-end border-t border-[#DCE7DF] pt-5">
                 <AdminButton
                     type="submit"
                     :icon="Save"

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Ban, GraduationCap, Info, Package, Pencil, ScrollText, SlidersHorizontal, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
@@ -14,6 +15,7 @@ import MovementTable from '@/components/admin/MovementTable.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { confirmDelete, formatDate, formatMoney, formatQty, label, recordOptions, todayInput } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { InventoryItemData, MovementRow, Option, SelectOption } from '@/types/admin';
 
@@ -48,9 +50,16 @@ const props = defineProps<{
 const today = todayInput();
 
 const lotState = (lot: Lot) => {
-    if (!lot.expires_at) return null;
+    if (!lot.expires_at) {
+return null;
+}
+
     const date = lot.expires_at.substring(0, 10);
-    if (date < today) return 'caducado';
+
+    if (date < today) {
+return 'caducado';
+}
+
     const limit = new Date();
     limit.setDate(limit.getDate() + props.expirationAlertDays);
 
@@ -159,7 +168,8 @@ defineOptions({
             </template>
         </PageHeader>
 
-        <div class="flex flex-wrap gap-2">
+        <div v-if="can('inventory.edit') || can('inventory.delete')" class="flex flex-wrap gap-2">
+            <template v-if="can('inventory.edit')">
             <AdminButton :icon="ArrowDownToLine" @click="openOperation('entrada')">Entrada</AdminButton>
             <AdminButton variant="secondary" :icon="ArrowUpFromLine" :disabled="!lots.length" @click="openOperation('salida')">Salida</AdminButton>
             <AdminButton variant="secondary" :icon="GraduationCap" :disabled="!lots.length" @click="openOperation('entrega')">Entregar a alumno</AdminButton>
@@ -168,7 +178,8 @@ defineOptions({
             <AdminButton variant="secondary" :icon="ArrowLeftRight" :disabled="!lots.length" @click="openOperation('traspaso')">Traspaso</AdminButton>
             <AdminButton variant="secondary" :icon="SlidersHorizontal" :disabled="!lots.length" @click="openOperation('ajuste')">Ajuste</AdminButton>
             <AdminButton variant="secondary" :icon="Pencil" @click="editOpen = true">Editar artículo</AdminButton>
-            <AdminButton variant="secondary" :icon="Trash2" @click="destroy">Eliminar</AdminButton>
+            </template>
+            <AdminButton v-if="can('inventory.delete')" variant="secondary" :icon="Trash2" @click="destroy">Eliminar</AdminButton>
         </div>
 
         <div class="grid gap-5 xl:grid-cols-3">
@@ -226,9 +237,9 @@ defineOptions({
             <MovementTable v-if="movements.length" :movements="movements" :unit="item.unit" />
             <p v-else class="px-5 py-4 text-sm italic text-[#858B93]">Sin movimientos.</p>
             <template #footer>
-                <Link :href="admin.inventory.movements.index({ query: { inventory_item_id: item.id } }).url" class="text-sm font-semibold text-[#B50000] hover:underline">
+                <AdminLink hide-when-denied :href="admin.inventory.movements.index({ query: { inventory_item_id: item.id } }).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                     Ver kárdex completo
-                </Link>
+                </AdminLink>
             </template>
         </AdminCard>
 

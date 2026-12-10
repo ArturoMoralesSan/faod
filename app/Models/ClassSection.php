@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -77,6 +78,28 @@ class ClassSection extends Model
     public function gradeReport(): HasOne
     {
         return $this->hasOne(GradeReport::class);
+    }
+
+    public function evaluationPlan(): HasOne
+    {
+        return $this->hasOne(EvaluationPlan::class);
+    }
+
+    /**
+     * Materias que todavía no se pueden calificar: sin criterios o con
+     * criterios que Secretaría Académica no ha aprobado nunca.
+     */
+    public function scopeWithoutApprovedCriteria(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q
+            ->whereDoesntHave('evaluationPlan')
+            ->orWhereHas('evaluationPlan', fn ($q) => $q->whereNull('approved_at')));
+    }
+
+    /** Configuración de evaluación (se crea en captura la primera vez que se pide). */
+    public function plan(): EvaluationPlan
+    {
+        return $this->evaluationPlan()->firstOrCreate([], ['status' => 'captura']);
     }
 
     /** Acta de la materia (se crea en captura la primera vez que se pide). */

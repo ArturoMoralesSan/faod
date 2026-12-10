@@ -7,19 +7,23 @@ use App\Models\AcademicGroup;
 use App\Models\AcademicPeriod;
 use App\Models\Appointment;
 use App\Models\Charge;
+use App\Models\ClassSection;
 use App\Models\ClinicalSession;
 use App\Models\ClinicEquipment;
 use App\Models\ClinicIncident;
+use App\Models\EvaluationPlan;
 use App\Models\InventoryItem;
 use App\Models\InventoryLot;
 use App\Models\Patient;
 use App\Models\Payment;
 use App\Models\Review;
+use App\Models\ScheduleRestrictionSet;
 use App\Models\StudentEnrollment;
 use App\Models\TeacherProfile;
 use App\Models\User;
 use App\Support\StudentScope;
 use App\Support\TeacherScope;
+use App\Support\TeachingLoad;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -88,6 +92,7 @@ class DashboardController extends Controller
     private function stats(callable $can, User $user): array
     {
         $periodId = AcademicPeriod::current()?->id;
+        $teacherId = $user->people?->teacherProfile?->id;
 
         return [
             $can('students.view') ? [
@@ -177,12 +182,65 @@ class DashboardController extends Controller
                 'tone' => 'alert',
                 'format' => 'money',
             ] : null,
+            // Docente: su carga de la semana y las materias que todavía no puede calificar.
+            $can('my-classes.view') && $teacherId && $periodId ? [
+                'label' => 'Mis horas de clase por semana',
+                'value' => (new TeachingLoad(TeacherProfile::find($teacherId), AcademicPeriod::find($periodId)))->summary()['weekly_hours'],
+                'url' => route('admin.my-teaching-load.index'),
+                'icon' => 'CalendarClock',
+            ] : null,
+            $can('my-classes.view') && $teacherId ? [
+                'label' => 'Materias sin criterios aprobados',
+                'value' => ClassSection::where('teacher_profile_id', $teacherId)
+                    ->withoutApprovedCriteria()
+                    ->whereHas('group.academicPeriod', fn ($q) => $q->notEnded())
+                    ->count(),
+                'url' => route('admin.my-classes.index'),
+                'icon' => 'BookOpenCheck',
+                'tone' => 'alert',
+            ] : null,
+            // Secretaría Académica: lo que espera su aprobación.
+            $can('schedule-restrictions.review') ? [
+                'label' => 'Restricciones por aprobar',
+                'value' => ScheduleRestrictionSet::where('status', 'enviada')->count(),
+                'url' => route('admin.schedule-restrictions.index', ['status' => 'enviada']),
+                'icon' => 'CalendarClock',
+                'tone' => 'alert',
+            ] : null,
+            $can('evaluation-plans.review') ? [
+                'label' => 'Criterios por aprobar',
+                'value' => EvaluationPlan::where('status', 'enviada')->count(),
+                'url' => route('admin.evaluation-plans.index', ['status' => 'enviada']),
+                'icon' => 'ListChecks',
+                'tone' => 'alert',
+            ] : null,
+            $can('schedule-restrictions.review') || $can('evaluation-plans.review')
+                ? $this->reportedErrors($can)
+                : null,
             $can('users.view') ? [
                 'label' => 'Cuentas desactivadas',
                 'value' => User::where('is_active', false)->count(),
                 'url' => route('admin.users.index'),
                 'icon' => 'Users',
             ] : null,
+        ];
+    }
+
+    /** Errores que reportaron los docentes en restricciones o criterios ya aprobados. */
+    private function reportedErrors(callable $can): array
+    {
+        $plans = $can('evaluation-plans.review') ? EvaluationPlan::where('status', 'correccion_solicitada')->count() : 0;
+        $sets = $can('schedule-restrictions.review') ? ScheduleRestrictionSet::where('status', 'correccion_solicitada')->count() : 0;
+
+        return [
+            'label' => 'Errores reportados por docentes',
+            'value' => $plans + $sets,
+            // Lleva a donde hay más pendientes.
+            'url' => $plans >= $sets && $can('evaluation-plans.review')
+                ? route('admin.evaluation-plans.index', ['status' => 'correccion_solicitada'])
+                : route('admin.schedule-restrictions.index', ['status' => 'correccion_solicitada']),
+            'icon' => 'TriangleAlert',
+            'tone' => 'alert',
         ];
     }
 }

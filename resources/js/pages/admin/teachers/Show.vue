@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import {
     Award,
     BookOpen,
@@ -18,6 +18,7 @@ import { computed, reactive, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import AttachmentsCard from '@/components/admin/AttachmentsCard.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import FilterSelect from '@/components/admin/FilterSelect.vue';
@@ -39,7 +40,7 @@ type RecordType = 'degrees' | 'certifications' | 'experiences' | 'availabilities
 interface Degree { id: number; level: string; title: string; institution: string; license_number: string | null; obtained_at: string | null }
 interface Certification { id: number; name: string; issuer: string | null; folio: string | null; issued_at: string | null; expires_at: string | null }
 interface Experience { id: number; institution: string; position: string; started_at: string | null; ended_at: string | null; description: string | null }
-interface Availability { id: number; academic_period_id: number | null; day_of_week: number; start_time: string; end_time: string; status?: string; academic_period: Option | null }
+interface Availability { id: number; academic_period_id: number | null; schedule_restriction_set_id?: number | null; day_of_week: number; start_time: string; end_time: string; status?: string; academic_period: Option | null }
 
 const props = defineProps<{
     teacher: {
@@ -300,13 +301,13 @@ defineOptions({
                             <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#858B93]">Cursos, seminarios y actividades</p>
                             <ul v-if="participation.activities.length" class="flex flex-col gap-2">
                                 <li v-for="a in participation.activities" :key="a.id">
-                                    <Link :href="admin.activities.show(a.id).url" class="group flex items-center justify-between gap-2">
+                                    <AdminLink :href="admin.activities.show(a.id).url" class="group flex items-center justify-between gap-2">
                                         <span class="min-w-0">
                                             <span class="block truncate text-sm font-semibold text-[#292D32] group-hover:text-[#292D32]">{{ a.title }}</span>
                                             <span class="block text-xs text-[#858B93]">{{ [label(a.type), formatDate(a.starts_at), a.role].filter(Boolean).join(' · ') }}</span>
                                         </span>
                                         <StatusBadge :value="a.status" />
-                                    </Link>
+                                    </AdminLink>
                                 </li>
                             </ul>
                             <p v-else class="text-sm italic text-[#858B93]">No ha participado en actividades.</p>
@@ -322,13 +323,13 @@ defineOptions({
                             </ul>
                             <ul v-if="participation.recentSessions.length" class="flex flex-col gap-2">
                                 <li v-for="s in participation.recentSessions" :key="s.id">
-                                    <Link :href="admin.clinicalSessions.show(s.id).url" class="group flex items-center justify-between gap-2">
+                                    <AdminLink :href="admin.clinicalSessions.show(s.id).url" class="group flex items-center justify-between gap-2">
                                         <span class="min-w-0">
                                             <span class="block truncate text-sm font-semibold text-[#292D32] group-hover:text-[#292D32]">{{ formatDate(s.date) }} · {{ formatTime(s.start_time) }}–{{ formatTime(s.end_time) }}</span>
                                             <span class="block truncate text-xs text-[#858B93]">{{ [s.clinic?.name, s.subject?.name ?? s.topic, `${s.students_count} alumno(s)`].filter(Boolean).join(' · ') }}</span>
                                         </span>
                                         <StatusBadge :value="s.status" />
-                                    </Link>
+                                    </AdminLink>
                                 </li>
                             </ul>
                             <p v-else-if="!participation.clinics.length" class="text-sm italic text-[#858B93]">Sin supervisión clínica registrada.</p>
@@ -396,7 +397,10 @@ defineOptions({
                             title: `${days[a.day_of_week]} ${formatTime(a.start_time)} – ${formatTime(a.end_time)}`,
                             subtitle: a.academic_period?.name ?? 'Todos los periodos',
                             // Las solicitudes del docente no aplican hasta que Secretaría Académica las aprueba.
-                            meta: a.status && a.status !== 'aprobada' ? label(a.status) : undefined,
+                            meta: a.schedule_restriction_set_id
+                                ? `Restricción del docente${a.status === 'aprobada' ? '' : ' · ' + label(a.status ?? '')} · la cambia el docente con aprobación de Secretaría Académica`
+                                : a.status && a.status !== 'aprobada' ? label(a.status) : undefined,
+                            locked: Boolean(a.schedule_restriction_set_id),
                         }))"
                         :readonly="!canEdit"
                         empty-text="Sin horarios de disponibilidad."
@@ -446,9 +450,9 @@ defineOptions({
                         >
                             {{ area.name }}
                         </button>
-                        <Link v-if="!knowledgeAreas.length" :href="admin.knowledgeAreas.index().url" class="text-xs text-[#B50000] hover:underline">
+                        <AdminLink hide-when-denied v-if="!knowledgeAreas.length" :href="admin.knowledgeAreas.index().url" class="text-xs text-[#B50000] hover:underline">
                             Registrar áreas de conocimiento
-                        </Link>
+                        </AdminLink>
                     </div>
 
                     <template v-if="canEdit" #footer>
@@ -461,10 +465,10 @@ defineOptions({
                 <AdminCard title="Programas académicos" :icon="BookOpen">
                     <ul v-if="teacher.academic_programs.length" class="flex flex-col gap-3">
                         <li v-for="program in teacher.academic_programs" :key="`${program.id}-${program.pivot.role}`">
-                            <Link :href="admin.academicPrograms.show(program.id).url" class="group block">
+                            <AdminLink :href="admin.academicPrograms.show(program.id).url" class="group block">
                                 <p class="text-sm font-semibold text-[#292D32] group-hover:text-[#292D32]">{{ program.name }}</p>
                                 <p class="text-xs text-[#858B93]">{{ label(program.pivot.role) }}</p>
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
                     <p v-else class="text-sm italic text-[#858B93]">

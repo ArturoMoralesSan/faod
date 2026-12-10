@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, Lock, Printer, Wallet } from 'lucide-vue-next';
 import Swal from 'sweetalert2';
 import { computed, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
 import FormTextarea from '@/components/admin/FormTextarea.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { formatDateTime, formatMoney, label } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Option, PayerInfo } from '@/types/admin';
 
@@ -119,7 +121,7 @@ defineOptions({
 
         <div class="flex flex-wrap gap-2 print:hidden">
             <AdminButton variant="secondary" :icon="Printer" @click="print">Imprimir corte</AdminButton>
-            <template v-if="isOpen">
+            <template v-if="isOpen && can('cash.operate')">
                 <AdminButton variant="secondary" :icon="ArrowDownToLine" @click="openMovement('deposito')">Depósito a caja</AdminButton>
                 <AdminButton variant="secondary" :icon="ArrowUpFromLine" @click="openMovement('retiro')">Retiro de caja</AdminButton>
             </template>
@@ -186,7 +188,7 @@ defineOptions({
                     {{ difference === 0 ? 'Cuadra exacto' : `${difference < 0 ? 'Faltante' : 'Sobrante'}: ${formatMoney(Math.abs(difference))}` }}
                 </p>
 
-                <template v-if="isOpen" #footer>
+                <template v-if="isOpen && can('cash.operate')" #footer>
                     <AdminButton :icon="Lock" :loading="form.processing" @click="close">Hacer corte y cerrar</AdminButton>
                 </template>
             </AdminCard>
@@ -195,10 +197,10 @@ defineOptions({
         <AdminCard title="Pagos del turno" :padding="false">
             <ul v-if="payments.length" class="divide-y divide-[#E3E5E8]">
                 <li v-for="p in payments" :key="p.id">
-                    <Link :href="admin.finance.payments.show(p.id).url" :class="['flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6', p.cancelled_at ? 'opacity-50 line-through' : '']">
+                    <AdminLink :href="admin.finance.payments.show(p.id).url" :class="['flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6', p.cancelled_at ? 'opacity-50 line-through' : '']">
                         <span class="text-sm"><span class="font-semibold">{{ p.folio }}</span> · {{ p.payer_info?.name }} · {{ label(p.method) }}</span>
                         <span class="text-sm font-semibold">{{ formatMoney(p.amount) }}</span>
-                    </Link>
+                    </AdminLink>
                 </li>
             </ul>
             <p v-else class="px-5 py-4 text-sm italic text-[#858B93]">Sin pagos en este turno.</p>

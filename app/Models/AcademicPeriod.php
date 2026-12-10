@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -53,6 +54,12 @@ class AcademicPeriod extends Model
     }
 
     /** Periodo que contiene la fecha dada. */
+    /** Periodos que no han terminado: el vigente y los próximos. */
+    public function scopeNotEnded(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->whereNull('ends_at')->orWhereDate('ends_at', '>=', today()));
+    }
+
     public static function forDate(string $date): ?self
     {
         return static::query()

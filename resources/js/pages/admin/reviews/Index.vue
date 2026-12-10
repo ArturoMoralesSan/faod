@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { ClipboardCheck, ClipboardList, ExternalLink } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import ReviewDialog from '@/components/admin/ReviewDialog.vue';
@@ -99,9 +100,9 @@ defineOptions({
 
                     <div class="flex items-center gap-2">
                         <StatusBadge :value="item.status" />
-                        <Link :href="item.url" class="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-[#525960] hover:bg-[#F1F2F4] hover:text-[#292D32]">
+                        <AdminLink hide-when-denied :href="item.url" class="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-[#525960] hover:bg-[#F1F2F4] hover:text-[#292D32]">
                             <ExternalLink class="h-4 w-4" /> Ver expediente
-                        </Link>
+                        </AdminLink>
                         <button
                             type="button"
                             class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#BFE3CC] px-3 text-xs font-semibold text-[#187744] hover:bg-[#E2F3E8]"

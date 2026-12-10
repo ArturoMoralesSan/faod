@@ -21,7 +21,7 @@ class EvaluationConditionController extends Controller
     public function store(Request $request, ClassSection $classSection): RedirectResponse
     {
         GradeAccess::ensureCanCapture($request->user(), $classSection);
-        GradeWorkflow::ensureEditable($classSection);
+        GradeWorkflow::ensureConfigEditable($classSection);
 
         $data = $request->validate([
             'type' => ['required', Rule::in(EvaluationCondition::TYPES)],
@@ -50,7 +50,7 @@ class EvaluationConditionController extends Controller
     public function destroy(Request $request, EvaluationCondition $condition): RedirectResponse
     {
         GradeAccess::ensureCanCapture($request->user(), $condition->classSection);
-        GradeWorkflow::ensureEditable($condition->classSection);
+        GradeWorkflow::ensureConfigEditable($condition->classSection);
 
         $condition->delete();
 

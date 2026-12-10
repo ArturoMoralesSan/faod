@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { LockOpen, Plus, Wallet } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
@@ -12,6 +13,7 @@ import FormSelect from '@/components/admin/FormSelect.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { formatDateTime, formatMoney, recordOptions } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Option } from '@/types/admin';
 
@@ -38,7 +40,9 @@ const registerOpen = ref(false);
 const registerForm = useForm({ name: '', clinic_id: null as number | null });
 
 const submitRegister = (): void => {
-    registerForm.post(admin.finance.cashRegisters.store().url, { preserveScroll: true, onSuccess: () => { registerOpen.value = false; registerForm.reset(); } });
+    registerForm.post(admin.finance.cashRegisters.store().url, { preserveScroll: true, onSuccess: () => {
+ registerOpen.value = false; registerForm.reset(); 
+} });
 };
 
 const openingFor = ref<number | null>(null);
@@ -74,7 +78,7 @@ defineOptions({
     <Head title="Caja y cortes" />
 
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
-        <PageHeader title="Caja y cortes" description="Apertura de caja con fondo y corte al cierre del turno." section="Finanzas" :icon="Wallet" :action-icon="Plus" action-label="Nueva caja" @action="registerOpen = true" />
+        <PageHeader title="Caja y cortes" description="Apertura de caja con fondo y corte al cierre del turno." section="Finanzas" :icon="Wallet" :action-icon="Plus" action-label="Nueva caja" action-permission="cash.operate" @action="registerOpen = true" />
 
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             <div v-for="r in registers" :key="r.id" class="rounded-2xl border border-[#E3E5E8] bg-white p-5">
@@ -88,9 +92,9 @@ defineOptions({
                 <div class="mt-4">
                     <template v-if="r.open_session">
                         <p class="text-xs text-[#737982]">Abierta {{ formatDateTime(r.open_session.opened_at) }}<template v-if="r.open_session.opener"> por {{ r.open_session.opener.name }}</template></p>
-                        <Link :href="admin.finance.cashSessions.show(r.open_session.id).url" class="mt-2 inline-block text-sm font-semibold text-[#B50000] hover:underline">Ver turno y hacer corte</Link>
+                        <AdminLink hide-when-denied :href="admin.finance.cashSessions.show(r.open_session.id).url" class="mt-2 inline-block text-sm font-semibold text-[#B50000] hover:underline">Ver turno y hacer corte</AdminLink>
                     </template>
-                    <AdminButton v-else :icon="LockOpen" @click="startOpening(r.id)">Abrir caja</AdminButton>
+                    <AdminButton v-else-if="can('cash.operate')" :icon="LockOpen" @click="startOpening(r.id)">Abrir caja</AdminButton>
                 </div>
             </div>
         </div>
@@ -102,7 +106,7 @@ defineOptions({
         <AdminCard title="Turnos recientes" :icon="Wallet" :padding="false">
             <ul v-if="sessions.length" class="divide-y divide-[#E3E5E8]">
                 <li v-for="s in sessions" :key="s.id">
-                    <Link :href="admin.finance.cashSessions.show(s.id).url" class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6">
+                    <AdminLink :href="admin.finance.cashSessions.show(s.id).url" class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6">
                         <div>
                             <p class="text-sm font-semibold text-[#292D32]">{{ s.register?.name }} · {{ formatDateTime(s.opened_at) }}</p>
                             <p class="text-xs text-[#858B93]">
@@ -116,7 +120,7 @@ defineOptions({
                             </span>
                             <StatusBadge :value="s.status" />
                         </div>
-                    </Link>
+                    </AdminLink>
                 </li>
             </ul>
             <p v-else class="px-5 py-4 text-sm italic text-[#858B93]">Sin turnos.</p>

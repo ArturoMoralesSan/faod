@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\LogsActivity;
 use App\Models\Concerns\HasAttachments;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TeacherProfile extends Model
 {
-    use LogsActivity, HasAttachments, SoftDeletes;
+    use HasAttachments, LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'people_id',
@@ -66,6 +66,12 @@ class TeacherProfile extends Model
         return $this->hasMany(TeacherAvailability::class)
             ->orderBy('day_of_week')
             ->orderBy('start_time');
+    }
+
+    /** Restricciones de horario por semestre, aprobadas por Secretaría Académica. */
+    public function restrictionSets(): HasMany
+    {
+        return $this->hasMany(ScheduleRestrictionSet::class);
     }
 
     public function academicPrograms(): BelongsToMany

@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { Award, Banknote, Info, Mic, Pencil, Plus, Presentation, Save, Trash2, UserPlus, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import AttachmentsCard from '@/components/admin/AttachmentsCard.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
-import IncomeDialog from '@/components/admin/IncomeDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
 import FormSelect from '@/components/admin/FormSelect.vue';
+import IncomeDialog from '@/components/admin/IncomeDialog.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import SearchSelect from '@/components/admin/SearchSelect.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
@@ -153,7 +154,9 @@ const instructorForm = useForm({ teacher_profile_id: null as number | null, name
 
 const submitInstructor = (): void => {
     instructorForm.transform((data) => ({ ...data, name: data.name || null }))
-        .post(admin.activities.instructors.store(props.activity.id).url, { preserveScroll: true, onSuccess: () => { instructorOpen.value = false; instructorForm.reset(); } });
+        .post(admin.activities.instructors.store(props.activity.id).url, { preserveScroll: true, onSuccess: () => {
+ instructorOpen.value = false; instructorForm.reset(); 
+} });
 };
 
 const removeInstructor = (id: number): void => {
@@ -291,13 +294,13 @@ defineOptions({
                                 </div>
                             </td>
                             <td class="px-4 py-2">
-                                <Link
+                                <AdminLink
                                     v-if="byId(row.id).certificate_folio"
                                     :href="admin.activities.participants.certificate({ activity: activity.id, participant: row.id }).url"
                                     class="text-xs font-semibold text-[#B50000] hover:underline"
                                 >
                                     {{ byId(row.id).certificate_folio }}
-                                </Link>
+                                </AdminLink>
                                 <span v-else class="text-xs text-[#858B93]">—</span>
                             </td>
                             <td class="px-4 py-2 text-right">

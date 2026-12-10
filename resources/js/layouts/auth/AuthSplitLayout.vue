@@ -27,7 +27,7 @@ const year = new Date().getFullYear();
             <div class="absolute inset-0 bg-gradient-to-b from-[#700000]/90 via-[#B50000]/45 to-[#4A0000]/95" />
 
             <Link :href="home()" class="relative z-10 flex w-fit items-center gap-4">
-                <img :src="IMAGES.logoUjedWhite" :alt="INSTITUTION.university" class="h-16 w-auto" />
+                <span class="rounded-xl bg-white px-3 py-2"><img :src="IMAGES.logoFaod" :alt="INSTITUTION.name" class="h-12 w-auto" /></span>
                 <span class="border-l border-white/30 pl-4">
                     <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">{{ INSTITUTION.university }}</span>
                     <span class="block font-['Manrope',sans-serif] text-lg font-bold leading-tight">{{ INSTITUTION.name }}</span>
@@ -61,8 +61,8 @@ const year = new Date().getFullYear();
             <div class="w-full max-w-[420px]">
                 <!-- Identidad en móvil (la fachada se oculta) -->
                 <Link :href="home()" class="mb-8 flex items-center gap-3 lg:hidden">
-                    <span class="flex size-12 items-center justify-center rounded-xl bg-[#B50000] p-1.5">
-                        <img :src="IMAGES.logoUjedWhite" :alt="INSTITUTION.university" class="h-full w-auto" />
+                    <span class="flex h-12 items-center justify-center rounded-xl bg-white p-1.5 ring-1 ring-black/10">
+                        <img :src="IMAGES.logoFaod" :alt="INSTITUTION.name" class="h-full w-auto" />
                     </span>
                     <span>
                         <span class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B50000]">{{ INSTITUTION.university }}</span>

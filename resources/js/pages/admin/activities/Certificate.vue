@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { ArrowLeft, Printer } from 'lucide-vue-next';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import { formatDate, fullName, label } from '@/lib/admin';
 import admin from '@/routes/admin';
 import type { PersonName } from '@/types/admin';
@@ -44,9 +45,9 @@ defineOptions({
 
     <div class="flex h-full flex-1 flex-col gap-5 bg-[#F7F8FA] p-4 sm:p-6">
         <div class="flex gap-2 print:hidden">
-            <Link :href="admin.activities.show(activity.id).url">
+            <AdminLink hide-when-denied :href="admin.activities.show(activity.id).url">
                 <AdminButton variant="secondary" :icon="ArrowLeft">Volver</AdminButton>
-            </Link>
+            </AdminLink>
             <AdminButton :icon="Printer" @click="print">Imprimir</AdminButton>
         </div>
 

@@ -13,6 +13,7 @@ import FormSelect from '@/components/admin/FormSelect.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { confirmDelete, formatMoney, recordOptions } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Option } from '@/types/admin';
 
@@ -125,7 +126,7 @@ defineOptions({
             :icon="ClipboardPlus"
             :action-icon="Plus"
             action-label="Nuevo procedimiento"
-            @action="open()"
+            action-permission="procedure-catalog.create" @action="open()"
         />
 
         <form class="flex max-w-2xl flex-wrap gap-2" @submit.prevent="submitSearch">
@@ -150,10 +151,10 @@ defineOptions({
                     </div>
                     <div class="flex shrink-0 items-center gap-1">
                         <StatusBadge :value="p.is_active" />
-                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(p)">
+                        <button v-if="can('procedure-catalog.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(p)">
                             <Pencil class="h-4 w-4" />
                         </button>
-                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(p)">
+                        <button v-if="can('procedure-catalog.delete')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(p)">
                             <Trash2 class="h-4 w-4" />
                         </button>
                     </div>

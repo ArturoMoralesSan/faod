@@ -7,7 +7,7 @@ import {
     Trash2,
 } from 'lucide-vue-next';
 
-import { can } from '@/lib/permissions';
+import { can, canVisit, permissionFor } from '@/lib/permissions';
 
 const props = withDefaults(
     defineProps<{
@@ -38,7 +38,16 @@ const props = withDefaults(
     },
 );
 
-const allowed = (action: 'edit' | 'delete'): boolean => !props.permission || can(`${props.permission}.${action}`);
+/** Módulo de permisos: el indicado o, si no, el que exige la URL de editar o ver (p. ej. "patients"). */
+const module = (): string => props.permission || (permissionFor(props.editUrl ?? props.viewUrl ?? '') ?? '').split('|')[0].replace(/\.[^.]+$/, '');
+
+const allowed = (action: 'edit' | 'delete'): boolean => {
+    if (action === 'edit' && props.editUrl && !canVisit(props.editUrl)) {
+        return false;
+    }
+
+    return !module() || can(`${module()}.${action}`);
+};
 
 const emit = defineEmits<{
     delete: [];
@@ -55,7 +64,7 @@ const emit = defineEmits<{
 
             <!-- Administrar preguntas -->
             <Link
-                v-if="showQuestions && questionsUrl"
+                v-if="showQuestions && questionsUrl && canVisit(questionsUrl)"
                 :href="questionsUrl"
                 title="Administrar preguntas"
                 aria-label="Administrar preguntas"
@@ -67,7 +76,7 @@ const emit = defineEmits<{
 
             <!-- Ver -->
             <Link
-                v-if="showView && viewUrl"
+                v-if="showView && viewUrl && canVisit(viewUrl)"
                 :href="viewUrl"
                 :title="`Ver ${itemName}`"
                 :aria-label="`Ver ${itemName}`"

@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { CalendarCheck, ClipboardCheck, Info, Pencil, Plus, Save, Trash2, TriangleAlert } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import FilterSelect from '@/components/admin/FilterSelect.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import SeverityBadge from '@/components/admin/SeverityBadge.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { formatDate, formatDateTime, formatTime, fullName, label } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Option, PersonName, SelectOption, StudentOption } from '@/types/admin';
 
@@ -62,6 +64,9 @@ const toRow = (s: SessionStudent): Row => ({
     attendance: s.pivot.attendance,
     notes: s.pivot.notes ?? '',
 });
+
+/** Pasar lista y cambiar alumnos: permiso de edición de sesiones. */
+const canEdit = can('clinical-sessions.edit');
 
 const form = useForm<{ students: Row[] }>({
     students: props.session.students.map(toRow).sort((a, b) => a.name.localeCompare(b.name)),
@@ -144,17 +149,17 @@ defineOptions({
         <AdminCard title="Información de la sesión" :icon="Info">
             <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 <DetailItem label="Clínica">
-                    <Link :href="admin.clinics.show(session.clinic.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
+                    <AdminLink :href="admin.clinics.show(session.clinic.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         {{ session.clinic.name }}
-                    </Link>
+                    </AdminLink>
                 </DetailItem>
                 <DetailItem label="Consultorio" :value="session.space ? `${session.space.code} · ${session.space.name}` : null" />
                 <DetailItem label="Supervisor" :value="session.supervisor ? fullName(session.supervisor.people) : null" />
                 <DetailItem label="Periodo" :value="session.academic_period?.name" />
                 <DetailItem label="Grupo">
-                    <Link v-if="session.group" :href="admin.groups.show(session.group.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
+                    <AdminLink v-if="session.group" :href="admin.groups.show(session.group.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         {{ session.group.code }}
-                    </Link>
+                    </AdminLink>
                     <span v-else class="text-sm text-[#858B93]">—</span>
                 </DetailItem>
                 <DetailItem label="Asignatura" :value="session.subject ? `${session.subject.code} · ${session.subject.name}` : null" />
@@ -178,7 +183,7 @@ defineOptions({
                     <span class="flex-1" />
 
                     <button
-                        v-if="form.students.length"
+                        v-if="form.students.length && canEdit"
                         type="button"
                         class="text-xs font-semibold text-[#B50000] hover:underline"
                         @click="markAll('asistio')"
@@ -204,15 +209,16 @@ defineOptions({
                                     <p class="text-xs text-[#858B93]">{{ row.registration_number }}</p>
                                 </td>
                                 <td class="py-2 pr-3">
-                                    <select v-model="row.attendance" class="form-select h-9 min-w-36 py-1 text-sm">
+                                    <select v-model="row.attendance" class="form-select h-9 min-w-36 py-1 text-sm" :disabled="!canEdit">
                                         <option v-for="option in attendanceOptions" :key="option" :value="option">{{ label(option) }}</option>
                                     </select>
                                 </td>
                                 <td class="py-2 pr-3">
-                                    <input v-model="row.notes" type="text" maxlength="255" class="form-input h-9 py-1 text-sm" placeholder="Opcional" />
+                                    <input v-model="row.notes" type="text" maxlength="255" class="form-input h-9 py-1 text-sm" placeholder="Opcional" :disabled="!canEdit" />
                                 </td>
                                 <td class="py-2 text-right">
                                     <button
+                                        v-if="canEdit"
                                         type="button"
                                         class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]"
                                         title="Quitar de la sesión"
@@ -234,7 +240,7 @@ defineOptions({
                     Revisa la lista: {{ Object.values(form.errors)[0] }}
                 </p>
 
-                <template #footer>
+                <template v-if="canEdit" #footer>
                     <div class="flex w-full flex-wrap items-center gap-3">
                         <div class="min-w-64 flex-1">
                             <FilterSelect v-model="newStudent" placeholder="Agregar alumno..." :options="studentOptions" @change="addStudent" />
@@ -250,24 +256,24 @@ defineOptions({
             <AdminCard title="Incidencias" :icon="TriangleAlert">
                 <ul v-if="session.incidents.length" class="flex flex-col gap-3">
                     <li v-for="incident in session.incidents" :key="incident.id">
-                        <Link :href="admin.clinicIncidents.show(incident.id).url" class="group flex items-start justify-between gap-2">
+                        <AdminLink :href="admin.clinicIncidents.show(incident.id).url" class="group flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-[#292D32] group-hover:text-[#292D32]">{{ incident.title }}</p>
                                 <p class="text-xs text-[#858B93]">{{ label(incident.status) }} · {{ formatDateTime(incident.occurred_at) }}</p>
                             </div>
                             <SeverityBadge :value="incident.severity" />
-                        </Link>
+                        </AdminLink>
                     </li>
                 </ul>
                 <p v-else class="text-sm italic text-[#858B93]">Sin incidencias en esta sesión.</p>
 
                 <template #footer>
-                    <Link
+                    <AdminLink hide-when-denied
                         :href="admin.clinicIncidents.create({ query: { clinic_id: session.clinic.id, clinical_session_id: session.id, space_id: session.space?.id } }).url"
                         class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                     >
                         <Plus class="h-4 w-4" /> Reportar incidencia
-                    </Link>
+                    </AdminLink>
                 </template>
             </AdminCard>
         </div>

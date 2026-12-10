@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { Plus, Presentation } from 'lucide-vue-next';
 
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FilterSelect from '@/components/admin/FilterSelect.vue';
@@ -95,7 +96,7 @@ defineOptions({
             <template #table-body>
                 <tr v-for="a in activities.data" :key="a.id" class="transition-colors hover:bg-[#F4F5F6]">
                     <td class="px-5 py-4 sm:px-6">
-                        <Link :href="admin.activities.show(a.id).url" class="font-semibold text-[#292D32] hover:text-[#292D32]">{{ a.title }}</Link>
+                        <AdminLink :href="admin.activities.show(a.id).url" class="font-semibold text-[#292D32] hover:text-[#292D32]">{{ a.title }}</AdminLink>
                         <p class="text-xs text-[#858B93]">
                             {{ [label(a.type), label(a.modality), a.coordinator ? fullName(a.coordinator.people) : null, a.cost ? formatMoney(a.cost) : null].filter(Boolean).join(' · ') }}
                         </p>

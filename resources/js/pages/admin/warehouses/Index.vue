@@ -12,6 +12,7 @@ import FormSelect from '@/components/admin/FormSelect.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { recordOptions } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Option } from '@/types/admin';
 
@@ -73,7 +74,7 @@ defineOptions({
     <Head title="Almacenes" />
 
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
-        <PageHeader title="Almacenes" description="Almacén general y almacenes de cada clínica y laboratorio." section="Inventario" :icon="Boxes" :action-icon="Plus" action-label="Nuevo almacén" @action="open()" />
+        <PageHeader title="Almacenes" description="Almacén general y almacenes de cada clínica y laboratorio." section="Inventario" :icon="Boxes" :action-icon="Plus" action-label="Nuevo almacén" action-permission="inventory.edit" @action="open()" />
 
         <AdminCard :padding="false">
             <ul v-if="warehouses.length" class="divide-y divide-[#E3E5E8]">
@@ -84,7 +85,7 @@ defineOptions({
                     </div>
                     <div class="flex items-center gap-1">
                         <StatusBadge :value="w.is_active" />
-                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(w)">
+                        <button v-if="can('inventory.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(w)">
                             <Pencil class="h-4 w-4" />
                         </button>
                     </div>

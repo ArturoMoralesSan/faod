@@ -67,6 +67,8 @@ class TeacherRecordController extends Controller
     {
         return $this->modelClass($type)::query()
             ->where('teacher_profile_id', $teacher->id)
+            // Las restricciones del semestre las cambia el docente con aprobación de Secretaría Académica.
+            ->when($type === 'availabilities', fn ($q) => $q->whereNull('schedule_restriction_set_id'))
             ->findOrFail($record);
     }
 

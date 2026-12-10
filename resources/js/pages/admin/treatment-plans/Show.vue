@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, ClipboardCheck, ClipboardPlus, Layers, Package, Pencil, Plus, Receipt, Trash2, TriangleAlert } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
@@ -420,9 +421,9 @@ defineOptions({
                         <AdminButton v-if="can.charge && uncharged" variant="secondary" :icon="Receipt" @click="chargePlan">
                             Cobrar {{ uncharged }} procedimiento(s) realizado(s)
                         </AdminButton>
-                        <Link v-if="can.charge" :href="admin.finance.accounts.show({ type: 'patient', id: plan.patient_id }).url" class="inline-flex items-center px-2 text-sm font-semibold text-[#B50000] hover:underline">
+                        <AdminLink hide-when-denied v-if="can.charge" :href="admin.finance.accounts.show({ type: 'patient', id: plan.patient_id }).url" class="inline-flex items-center px-2 text-sm font-semibold text-[#B50000] hover:underline">
                             Estado de cuenta
-                        </Link>
+                        </AdminLink>
                         <AdminButton v-if="can.delete" variant="secondary" :icon="Trash2" @click="destroyPlan">Eliminar</AdminButton>
                     </div>
                 </template>

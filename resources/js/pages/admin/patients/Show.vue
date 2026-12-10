@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import {
     Activity,
     CalendarRange,
@@ -22,15 +22,16 @@ import {
 import { computed, ref } from 'vue';
 
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import AttachmentsCard from '@/components/admin/AttachmentsCard.vue';
-import Odontogram from '@/components/admin/Odontogram.vue';
-import ReviewDialog from '@/components/admin/ReviewDialog.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
 import FormSelect from '@/components/admin/FormSelect.vue';
 import FormTextarea from '@/components/admin/FormTextarea.vue';
+import Odontogram from '@/components/admin/Odontogram.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
+import ReviewDialog from '@/components/admin/ReviewDialog.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import RecordList from '@/components/admin/TeacherRecordList.vue';
 import {
@@ -537,9 +538,9 @@ defineOptions({
             <template #details>
                 <div class="mt-2 flex flex-wrap items-center gap-3">
                     <StatusBadge :value="patient.status" />
-                    <Link v-if="can.billing" :href="admin.finance.accounts.show({ type: 'patient', id: patient.id }).url" class="text-sm font-semibold text-[#B50000] hover:underline">
+                    <AdminLink hide-when-denied v-if="can.billing" :href="admin.finance.accounts.show({ type: 'patient', id: patient.id }).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         Estado de cuenta
-                    </Link>
+                    </AdminLink>
                 </div>
             </template>
         </PageHeader>
@@ -648,7 +649,7 @@ defineOptions({
                 <AdminCard title="Planes de tratamiento" :icon="ClipboardPlus">
                     <ul v-if="patient.treatment_plans.length" class="flex flex-col gap-3">
                         <li v-for="plan in patient.treatment_plans" :key="plan.id">
-                            <Link
+                            <AdminLink
                                 :href="admin.treatmentPlans.show(plan.id).url"
                                 class="flex items-center justify-between gap-3 rounded-xl border border-[#E3E5E8] p-4 transition hover:border-[#B8BEC6] hover:bg-[#F4F5F6]"
                             >
@@ -666,7 +667,7 @@ defineOptions({
                                     <StatusBadge :value="plan.status" />
                                     <StatusBadge :value="plan.review_status" />
                                 </div>
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
                     <p v-else class="text-sm italic text-[#858B93]">Sin planes de tratamiento.</p>
@@ -766,9 +767,9 @@ defineOptions({
                     <p v-else class="text-sm italic text-[#858B93]">Sin citas próximas.</p>
 
                     <template v-if="can.schedule" #footer>
-                        <Link :href="admin.appointments.create({ query: { patient_id: patient.id } }).url" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline">
+                        <AdminLink hide-when-denied :href="admin.appointments.create({ query: { patient_id: patient.id } }).url" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline">
                             <Plus class="h-4 w-4" /> Agendar cita
-                        </Link>
+                        </AdminLink>
                     </template>
                 </AdminCard>
 
@@ -833,6 +834,7 @@ defineOptions({
                 </AdminCard>
 
                 <RecordList
+                    :readonly="!canEdit"
                     title="Medicamentos"
                     :icon="Pill"
                     :items="patient.medications.map((m) => ({
@@ -849,6 +851,7 @@ defineOptions({
                 />
 
                 <RecordList
+                    :readonly="!canEdit"
                     title="Contactos de emergencia"
                     :icon="Phone"
                     :items="patient.emergency_contacts.map((c) => ({

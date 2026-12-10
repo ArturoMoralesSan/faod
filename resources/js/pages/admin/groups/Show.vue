@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { BookOpen, CalendarClock, Clock, GraduationCap, Pencil, Plus, Trash2, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
@@ -331,9 +332,9 @@ defineOptions({
                 <EmptyState v-else :icon="Users" title="Sin alumnos" description="Agrega alumnos editando el grupo." />
 
                 <template v-if="can('groups.edit')" #footer>
-                    <Link :href="admin.groups.edit(group.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
+                    <AdminLink hide-when-denied :href="admin.groups.edit(group.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         Administrar alumnos
-                    </Link>
+                    </AdminLink>
                 </template>
             </AdminCard>
         </div>

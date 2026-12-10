@@ -1,64 +1,39 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { CalendarCheck } from 'lucide-vue-next';
-import { ref } from 'vue';
 
-import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
+import ApprovalPanel from '@/components/admin/ApprovalPanel.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
-import FormDialog from '@/components/admin/FormDialog.vue';
-import FormTextarea from '@/components/admin/FormTextarea.vue';
+import FormSelect from '@/components/admin/FormSelect.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
-import StatusBadge from '@/components/admin/StatusBadge.vue';
-import { formatDateTime, formatTime, fullName, label } from '@/lib/admin';
+import Pagination from '@/components/admin/Pagination.vue';
+import { formatDateTime, formatTime, fullName, label, recordOptions } from '@/lib/admin';
 import admin from '@/routes/admin';
-import type { Days, Option, Paginated, PersonName } from '@/types/admin';
+import type { ApprovalEvent, Days, Option, Paginated, PersonName } from '@/types/admin';
 
-interface Restriction {
+interface RestrictionSet {
     id: number;
-    day_of_week: number;
-    start_time: string;
-    end_time: string;
     status: string;
-    reason: string | null;
-    review_notes: string | null;
-    reviewed_at: string | null;
-    created_at: string;
+    submitted_at: string | null;
     teacher: { id: number; people: PersonName } | null;
     academic_period: Option | null;
-    reviewer: { name: string } | null;
+    blocks: { id: number; day_of_week: number; start_time: string; end_time: string; reason: string | null }[];
+    approval_events: ApprovalEvent[];
 }
 
-defineProps<{
-    restrictions: Paginated<Restriction>;
+const props = defineProps<{
+    sets: Paginated<RestrictionSet>;
     counts: Record<string, number>;
     statuses: string[];
-    filters: { status: string };
+    filters: { status: string; academic_period_id: number | null };
+    periods: Option[];
     days: Days;
 }>();
 
-const filter = (status: string): void => {
-    router.get(admin.scheduleRestrictions.index().url, { status }, { preserveScroll: true });
-};
-
-const dialog = ref(false);
-const current = ref<Restriction | null>(null);
-const form = useForm({ status: 'aprobada', review_notes: '' });
-
-const open = (restriction: Restriction, status: 'aprobada' | 'rechazada'): void => {
-    current.value = restriction;
-    form.clearErrors();
-    form.status = status;
-    form.review_notes = '';
-    dialog.value = true;
-};
-
-const submit = (): void => {
-    if (!current.value) {
-        return;
-    }
-
-    form.put(admin.scheduleRestrictions.review(current.value.id).url, { preserveScroll: true, onSuccess: () => (dialog.value = false) });
+const filter = (changes: Partial<typeof props.filters>): void => {
+    router.get(admin.scheduleRestrictions.index().url, { ...props.filters, ...changes }, { preserveScroll: true });
 };
 
 defineOptions({
@@ -77,73 +52,67 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
         <PageHeader
             title="Restricciones de horario"
-            description="Solicitudes de los docentes sobre los días y horas en que pueden dar clase. Las aprobadas se aplican al armar los horarios de los grupos."
+            description="Cada docente envía al inicio del semestre los días y horas en que puede dar clase. Al aprobarlas quedan bloqueadas y se respetan al armar los horarios; si el docente reporta un error, decide si las reabres."
             section="Secretaría Académica"
             :icon="CalendarCheck"
         />
 
-        <div class="flex flex-wrap gap-2">
-            <button
-                v-for="status in statuses"
-                :key="status"
-                type="button"
-                class="rounded-full border px-4 py-2 text-sm font-semibold"
-                :class="filters.status === status ? 'border-[#B50000] bg-[#B50000] text-white' : 'border-[#E3E5E8] bg-white text-[#383D43] hover:bg-[#F1F2F4]'"
-                @click="filter(status)"
-            >
-                {{ label(status) }} ({{ counts[status] ?? 0 }})
-            </button>
+        <div class="flex flex-wrap items-end gap-3">
+            <div class="flex flex-wrap gap-2">
+                <button
+                    v-for="status in statuses"
+                    :key="status"
+                    type="button"
+                    class="rounded-full border px-4 py-2 text-sm font-semibold"
+                    :class="filters.status === status ? 'border-[#B50000] bg-[#B50000] text-white' : 'border-[#E3E5E8] bg-white text-[#383D43] hover:bg-[#F1F2F4]'"
+                    @click="filter({ status })"
+                >
+                    {{ label(status) }} ({{ counts[status] ?? 0 }})
+                </button>
+            </div>
+            <div class="ml-auto w-64">
+                <FormSelect
+                    id="period"
+                    :model-value="filters.academic_period_id"
+                    label="Semestre"
+                    placeholder="Todos"
+                    :options="recordOptions(periods)"
+                    nullable
+                    @update:model-value="filter({ academic_period_id: ($event as number | null) ?? null })"
+                />
+            </div>
         </div>
 
         <AdminCard :padding="false">
-            <ul v-if="restrictions.data.length" class="divide-y divide-[#E3E5E8]">
-                <li v-for="restriction in restrictions.data" :key="restriction.id" class="flex flex-wrap items-start gap-4 px-5 py-4 sm:px-6">
-                    <div class="min-w-0 flex-1">
+            <ul v-if="sets.data.length" class="divide-y divide-[#E3E5E8]">
+                <li v-for="set in sets.data" :key="set.id" class="grid gap-4 px-5 py-4 sm:px-6 lg:grid-cols-2">
+                    <div class="min-w-0">
                         <p class="font-semibold text-[#292D32]">
-                            <Link v-if="restriction.teacher" :href="admin.teachers.show(restriction.teacher.id).url" class="hover:underline">
-                                {{ fullName(restriction.teacher.people) }}
-                            </Link>
+                            <AdminLink v-if="set.teacher" :href="admin.teachers.show(set.teacher.id).url" class="hover:underline">
+                                {{ fullName(set.teacher.people) }}
+                            </AdminLink>
+                            <span class="text-xs font-normal text-[#858B93]"> · {{ set.academic_period?.name }}</span>
                         </p>
-                        <p class="text-sm text-[#292D32]">
-                            {{ days[restriction.day_of_week] }} {{ formatTime(restriction.start_time) }}–{{ formatTime(restriction.end_time) }}
-                            <span class="text-xs text-[#858B93]">· {{ restriction.academic_period?.name ?? 'Todos los periodos' }}</span>
-                        </p>
-                        <p v-if="restriction.reason" class="mt-1 text-sm text-[#525960]"><strong>Motivo:</strong> {{ restriction.reason }}</p>
-                        <p class="text-xs text-[#858B93]">Solicitada {{ formatDateTime(restriction.created_at) }}</p>
-                        <p v-if="restriction.reviewer" class="text-xs text-[#858B93]">
-                            Revisó {{ restriction.reviewer.name }} · {{ formatDateTime(restriction.reviewed_at) }}<template v-if="restriction.review_notes"> · {{ restriction.review_notes }}</template>
-                        </p>
+                        <p v-if="set.submitted_at" class="text-xs text-[#858B93]">Enviadas {{ formatDateTime(set.submitted_at) }}</p>
+                        <ul class="mt-2 flex flex-col gap-1.5">
+                            <li v-for="block in set.blocks" :key="block.id" class="text-sm">
+                                <span class="font-semibold text-[#292D32]">{{ days[block.day_of_week] }} {{ formatTime(block.start_time) }}–{{ formatTime(block.end_time) }}</span>
+                                <span v-if="block.reason" class="text-[#525960]"> · {{ block.reason }}</span>
+                            </li>
+                        </ul>
                     </div>
-                    <div class="flex flex-col items-end gap-2">
-                        <StatusBadge :value="restriction.status" />
-                        <div class="flex gap-2">
-                            <AdminButton v-if="restriction.status !== 'rechazada'" variant="secondary" @click="open(restriction, 'rechazada')">Rechazar</AdminButton>
-                            <AdminButton v-if="restriction.status !== 'aprobada'" @click="open(restriction, 'aprobada')">Aprobar</AdminButton>
-                        </div>
-                    </div>
+                    <ApprovalPanel
+                        :status="set.status"
+                        subject="las restricciones"
+                        :events="set.approval_events"
+                        reviewer
+                        :review-url="admin.restrictionSets.review(set.id).url"
+                    />
                 </li>
             </ul>
-            <EmptyState v-else :icon="CalendarCheck" title="Sin solicitudes" :description="`No hay solicitudes ${label(filters.status).toLowerCase()}.`" />
+            <EmptyState v-else :icon="CalendarCheck" title="Sin restricciones" :description="`No hay restricciones en estado ${label(filters.status).toLowerCase()}.`" />
         </AdminCard>
 
-        <FormDialog
-            v-model:open="dialog"
-            :title="form.status === 'aprobada' ? 'Aprobar restricción' : 'Rechazar restricción'"
-            :description="form.status === 'aprobada' ? 'El docente solo se podrá programar dentro de sus horarios aprobados.' : 'El docente verá el motivo.'"
-            :submit-label="form.status === 'aprobada' ? 'Aprobar' : 'Rechazar'"
-            :loading="form.processing"
-            @submit="submit"
-        >
-            <div class="md:col-span-2">
-                <FormTextarea
-                    id="review_notes"
-                    v-model="form.review_notes"
-                    :label="form.status === 'aprobada' ? 'Comentario (opcional)' : 'Motivo del rechazo'"
-                    :rows="3"
-                    :error="form.errors.review_notes"
-                    :required="form.status === 'rechazada'"
-                />
-            </div>
-        </FormDialog>
+        <Pagination :links="sets.links" />
     </div>
 </template>

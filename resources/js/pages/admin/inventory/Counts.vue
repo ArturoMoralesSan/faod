@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { ClipboardList, Plus } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormSelect from '@/components/admin/FormSelect.vue';
@@ -58,13 +59,14 @@ defineOptions({
             :icon="ClipboardList"
             :action-icon="Plus"
             action-label="Nuevo conteo"
+            action-permission="inventory.edit"
             @action="dialogOpen = true"
         />
 
         <AdminCard :padding="false">
             <ul v-if="counts.data.length" class="divide-y divide-[#E3E5E8]">
                 <li v-for="count in counts.data" :key="count.id">
-                    <Link :href="admin.inventoryCounts.show(count.id).url" class="flex items-center justify-between gap-3 px-5 py-4 hover:bg-[#F4F5F6] sm:px-6">
+                    <AdminLink :href="admin.inventoryCounts.show(count.id).url" class="flex items-center justify-between gap-3 px-5 py-4 hover:bg-[#F4F5F6] sm:px-6">
                         <div>
                             <p class="text-sm font-semibold text-[#292D32]">Conteo #{{ count.id }} · {{ count.warehouse.name }}</p>
                             <p class="text-xs text-[#858B93]">
@@ -73,7 +75,7 @@ defineOptions({
                             </p>
                         </div>
                         <StatusBadge :value="count.status" />
-                    </Link>
+                    </AdminLink>
                 </li>
             </ul>
             <EmptyState v-else :icon="ClipboardList" title="Sin conteos" description="Abre un conteo para revisar las existencias de un almacén." />

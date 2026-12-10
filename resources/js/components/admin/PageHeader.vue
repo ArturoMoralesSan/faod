@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { Plus } from 'lucide-vue-next';
 import type { Component } from 'vue';
 
-import { can } from '@/lib/permissions';
+import { can, canVisit } from '@/lib/permissions';
 
 const props = withDefaults(
     defineProps<{
@@ -27,7 +27,8 @@ const props = withDefaults(
     },
 );
 
-const showAction = (): boolean => !props.actionPermission || can(props.actionPermission);
+/** Sin el permiso indicado, o sin el que exige la URL del botón, no se muestra. */
+const showAction = (): boolean => (!props.actionPermission || can(props.actionPermission)) && canVisit(props.actionHref);
 
 const emit = defineEmits<{
     action: [];

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import {
     BriefcaseBusiness,
     GraduationCap,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-vue-next';
 
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import AttachmentsCard from '@/components/admin/AttachmentsCard.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
@@ -140,7 +141,7 @@ defineOptions({
 
                         <ul v-if="person.student_profile.enrollments.length" class="divide-y divide-[#E3E5E8]">
                             <li v-for="enrollment in person.student_profile.enrollments" :key="enrollment.id">
-                                <Link
+                                <AdminLink
                                     :href="admin.students.show(enrollment.id).url"
                                     class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6"
                                 >
@@ -149,7 +150,7 @@ defineOptions({
                                         <span class="text-xs text-[#858B93]">Generación {{ enrollment.cohort?.name ?? '—' }}</span>
                                     </span>
                                     <StatusBadge :value="enrollment.status" />
-                                </Link>
+                                </AdminLink>
                             </li>
                         </ul>
 
@@ -157,12 +158,12 @@ defineOptions({
                     </div>
 
                     <template #footer>
-                        <Link
+                        <AdminLink hide-when-denied
                             :href="`${admin.students.create().url}?student_profile_id=${person.student_profile.id}`"
                             class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Inscribir a un programa
-                        </Link>
+                        </AdminLink>
                     </template>
                 </AdminCard>
 
@@ -186,12 +187,12 @@ defineOptions({
                     </div>
 
                     <template #footer>
-                        <Link
+                        <AdminLink hide-when-denied
                             :href="admin.teachers.show(person.teacher_profile.id).url"
                             class="text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             Ver expediente docente
-                        </Link>
+                        </AdminLink>
                     </template>
                 </AdminCard>
 
@@ -235,9 +236,9 @@ defineOptions({
                     </p>
 
                     <template v-if="person.user" #footer>
-                        <Link :href="admin.users.edit(person.user.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
+                        <AdminLink hide-when-denied :href="admin.users.edit(person.user.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                             Administrar roles
-                        </Link>
+                        </AdminLink>
                     </template>
                 </AdminCard>
 

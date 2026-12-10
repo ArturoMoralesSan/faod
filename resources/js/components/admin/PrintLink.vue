@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { Printer } from 'lucide-vue-next';
 
-/** Enlace con estilo de botón secundario que abre un PDF en otra pestaña. */
+import { canVisit } from '@/lib/permissions';
+
+/** Enlace con estilo de botón secundario que abre un PDF en otra pestaña. Sin permiso no se muestra. */
 defineProps<{ href: string; label?: string }>();
 </script>
 
 <template>
     <a
+        v-if="canVisit(href)"
         :href="href"
         target="_blank"
         rel="noopener"

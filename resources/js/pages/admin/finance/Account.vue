@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { BadgePercent, Ban, Banknote, ExternalLink, Plus, Receipt, Wallet } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import ChargeDialog from '@/components/admin/ChargeDialog.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
@@ -13,6 +14,7 @@ import FormTextarea from '@/components/admin/FormTextarea.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { enumOptions, formatDate, formatDateTime, formatMoney, label, recordOptions, todayInput } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { ChargeData, Option, SelectOption } from '@/types/admin';
 
@@ -110,7 +112,9 @@ const onConcept = (): void => {
 
 const submitCharge = (): void => {
     chargeForm.transform((data) => ({ ...data, due_date: data.due_date || null }))
-        .post(admin.finance.charges.store().url, { preserveScroll: true, onSuccess: () => { chargeOpen.value = false; chargeForm.reset(); } });
+        .post(admin.finance.charges.store().url, { preserveScroll: true, onSuccess: () => {
+ chargeOpen.value = false; chargeForm.reset(); 
+} });
 };
 
 /* ---------------------------- Descuento / cancelar ---------------------------- */
@@ -142,9 +146,9 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
         <PageHeader :title="payer.name" :description="`${label(payer.type)} · ${payer.code}`" section="Estado de cuenta" :icon="Wallet">
             <template #details>
-                <Link :href="payer.profile_url" class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#B50000] hover:underline">
+                <AdminLink :href="payer.profile_url" class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#B50000] hover:underline">
                     <ExternalLink class="h-4 w-4" /> {{ payer.type === 'patient' ? 'Ver expediente' : 'Ver datos personales' }}
-                </Link>
+                </AdminLink>
             </template>
         </PageHeader>
 
@@ -168,8 +172,8 @@ defineOptions({
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <AdminButton :icon="Banknote" :disabled="!openCharges.length" @click="openPay">Registrar pago</AdminButton>
-            <AdminButton variant="secondary" :icon="Plus" @click="chargeOpen = true">Agregar adeudo</AdminButton>
+            <AdminButton v-if="can('payments.create')" :icon="Banknote" :disabled="!openCharges.length" @click="openPay">Registrar pago</AdminButton>
+            <AdminButton v-if="can('charges.create')" variant="secondary" :icon="Plus" @click="chargeOpen = true">Agregar adeudo</AdminButton>
         </div>
 
         <AdminCard title="Adeudos" :icon="Receipt" :padding="false">
@@ -200,10 +204,10 @@ defineOptions({
                         <td class="px-4 py-3"><StatusBadge :value="c.status" /></td>
                         <td class="px-4 py-3">
                             <div v-if="['pendiente', 'parcial'].includes(c.status)" class="flex justify-end gap-1">
-                                <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Descuento" @click="openAction(c, 'discount')">
+                                <button v-if="can('charges.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Descuento" @click="openAction(c, 'discount')">
                                     <BadgePercent class="h-4 w-4" />
                                 </button>
-                                <button v-if="!c.paid_amount" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Cancelar" @click="openAction(c, 'cancel')">
+                                <button v-if="!c.paid_amount && can('charges.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Cancelar" @click="openAction(c, 'cancel')">
                                     <Ban class="h-4 w-4" />
                                 </button>
                             </div>
@@ -217,7 +221,7 @@ defineOptions({
         <AdminCard title="Pagos" :icon="Banknote" :padding="false">
             <ul v-if="payments.length" class="divide-y divide-[#E3E5E8]">
                 <li v-for="p in payments" :key="p.id">
-                    <Link :href="admin.finance.payments.show(p.id).url" :class="['flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6', p.cancelled_at ? 'opacity-60' : '']">
+                    <AdminLink :href="admin.finance.payments.show(p.id).url" :class="['flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6', p.cancelled_at ? 'opacity-60' : '']">
                         <div class="min-w-0">
                             <p class="text-sm font-semibold text-[#292D32]">{{ p.folio }} · {{ formatMoney(p.amount) }} · {{ label(p.method) }}</p>
                             <p class="truncate text-xs text-[#858B93]">
@@ -226,7 +230,7 @@ defineOptions({
                             </p>
                         </div>
                         <StatusBadge :value="p.cancelled_at ? 'cancelado' : 'pagado'" />
-                    </Link>
+                    </AdminLink>
                 </li>
             </ul>
             <p v-else class="px-5 py-4 text-sm italic text-[#858B93]">Sin pagos.</p>

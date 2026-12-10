@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { CalendarCheck, CalendarClock, Clock, DoorOpen, History, Info, Pencil, Plus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import FilterSelect from '@/components/admin/FilterSelect.vue';
 import FormDialog from '@/components/admin/FormDialog.vue';
 import FormInput from '@/components/admin/FormInput.vue';
 import FormSelect from '@/components/admin/FormSelect.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
+import PrintLink from '@/components/admin/PrintLink.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import RecordList from '@/components/admin/TeacherRecordList.vue';
 import WeeklySchedule from '@/components/admin/WeeklySchedule.vue';
 import { confirmDelete, formatDate, formatTime, fullName, label, recordOptions } from '@/lib/admin';
-import PrintLink from '@/components/admin/PrintLink.vue';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Days, Option, PersonName, ScheduleBlock } from '@/types/admin';
 
@@ -198,9 +200,9 @@ defineOptions({
             <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
                 <DetailItem label="Tipo" :value="label(space.type)" />
                 <DetailItem label="Clínica">
-                    <Link v-if="space.clinic" :href="admin.clinics.show(space.clinic.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
+                    <AdminLink v-if="space.clinic" :href="admin.clinics.show(space.clinic.id).url" class="text-sm font-semibold text-[#B50000] hover:underline">
                         {{ space.clinic.name }}
-                    </Link>
+                    </AdminLink>
                     <span v-else class="text-sm text-[#858B93]">—</span>
                 </DetailItem>
                 <DetailItem label="Área" :value="space.area?.name" />
@@ -226,17 +228,17 @@ defineOptions({
 
                 <AdminCard v-if="space.clinic_id" title="Próximas sesiones clínicas" :icon="CalendarCheck" :padding="false">
                     <div class="flex justify-end border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
-                        <Link
+                        <AdminLink hide-when-denied
                             :href="admin.clinicalSessions.create({ query: { clinic_id: space.clinic_id, space_id: space.id } }).url"
                             class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Programar sesión
-                        </Link>
+                        </AdminLink>
                     </div>
 
                     <ul v-if="upcomingSessions.length" class="divide-y divide-[#E3E5E8]">
                         <li v-for="session in upcomingSessions" :key="session.id">
-                            <Link
+                            <AdminLink
                                 :href="admin.clinicalSessions.show(session.id).url"
                                 class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6"
                             >
@@ -249,7 +251,7 @@ defineOptions({
                                     </p>
                                 </div>
                                 <StatusBadge :value="session.status" />
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
 
@@ -290,6 +292,7 @@ defineOptions({
                     }))"
                     empty-text="Sin horario definido: se puede usar en cualquier horario libre."
                     add-label="Agregar horario"
+                    :readonly="!can('spaces.edit')"
                     @add="openAvailability()"
                     @edit="(id) => openAvailability(id)"
                     @remove="(id) => removeAvailability(id)"

@@ -29,4 +29,5 @@ export const IMAGES = {
     facadePosition: '14% center',
     campus: '/images/faod/campus-panoramica.jpg',
     logoUjedWhite: '/images/faod/logo-ujed-blanco.png',
+    logoFaod: '/faod.png',
 };

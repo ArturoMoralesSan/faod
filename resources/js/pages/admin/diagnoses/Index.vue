@@ -14,6 +14,7 @@ import FormTextarea from '@/components/admin/FormTextarea.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { confirmDelete, recordOptions } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 import type { Option } from '@/types/admin';
 
@@ -117,7 +118,7 @@ defineOptions({
             :icon="ListTree"
             :action-icon="Plus"
             action-label="Nuevo diagnóstico"
-            @action="open()"
+            action-permission="diagnosis-catalog.create" @action="open()"
         />
 
         <form class="flex max-w-2xl flex-wrap gap-2" @submit.prevent="submitSearch">
@@ -140,10 +141,10 @@ defineOptions({
                     </div>
                     <div class="flex shrink-0 items-center gap-1">
                         <StatusBadge :value="d.is_active" />
-                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(d)">
+                        <button v-if="can('diagnosis-catalog.edit')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#383D43] hover:bg-[#F1F2F4]" title="Editar" @click="open(d)">
                             <Pencil class="h-4 w-4" />
                         </button>
-                        <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(d)">
+                        <button v-if="can('diagnosis-catalog.delete')" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#B50000] hover:bg-[#F1F2F4]" title="Eliminar" @click="destroy(d)">
                             <Trash2 class="h-4 w-4" />
                         </button>
                     </div>

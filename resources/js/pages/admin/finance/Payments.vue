@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { Banknote } from 'lucide-vue-next';
 import { ref } from 'vue';
 
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FilterSelect from '@/components/admin/FilterSelect.vue';
@@ -110,11 +111,11 @@ defineOptions({
             <template #table-body>
                 <tr v-for="p in payments.data" :key="p.id" class="transition-colors hover:bg-[#F4F5F6]">
                     <td class="px-5 py-4 sm:px-6">
-                        <Link :href="admin.finance.payments.show(p.id).url" class="font-semibold text-[#B50000] hover:underline">{{ p.folio }}</Link>
+                        <AdminLink :href="admin.finance.payments.show(p.id).url" class="font-semibold text-[#B50000] hover:underline">{{ p.folio }}</AdminLink>
                         <p class="text-xs text-[#858B93]">{{ formatDateTime(p.paid_at) }}<template v-if="p.receiver"> · {{ p.receiver.name }}</template></p>
                     </td>
                     <td class="px-5 py-4 sm:px-6">
-                        <Link v-if="p.payer_info?.url" :href="p.payer_info.url" class="font-semibold text-[#292D32] hover:text-[#292D32]">{{ p.payer_info.name }}</Link>
+                        <AdminLink v-if="p.payer_info?.url" :href="p.payer_info.url" class="font-semibold text-[#292D32] hover:text-[#292D32]">{{ p.payer_info.name }}</AdminLink>
                         <p v-else-if="p.payer_info" class="font-semibold text-[#292D32]">{{ p.payer_info.name }}</p>
                         <p v-if="p.payer_info" class="text-xs text-[#858B93]">{{ [label(p.payer_info.type), p.payer_info.code].filter(Boolean).join(' · ') }}</p>
                     </td>

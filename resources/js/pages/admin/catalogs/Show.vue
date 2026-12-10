@@ -12,6 +12,7 @@ import FormInput from '@/components/admin/FormInput.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { confirmDelete } from '@/lib/admin';
+import { can } from '@/lib/permissions';
 import admin from '@/routes/admin';
 
 interface CatalogItem {
@@ -116,7 +117,7 @@ defineOptions({
             :icon="ListTree"
             :padding="false"
         >
-            <div class="flex justify-end border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
+            <div v-if="can('catalogs.edit')" class="flex justify-end border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
                 <AdminButton :icon="Plus" @click="openCreate">Agregar opción</AdminButton>
             </div>
 
@@ -138,7 +139,7 @@ defineOptions({
                         <td class="px-5 py-3 font-semibold text-[#292D32] sm:px-6">{{ item.name }}</td>
                         <td class="px-5 py-3 sm:px-6"><StatusBadge :value="item.is_active" /></td>
                         <td class="px-5 py-3 sm:px-6">
-                            <div class="flex justify-end gap-1.5">
+                            <div v-if="can('catalogs.edit')" class="flex justify-end gap-1.5">
                                 <button
                                     type="button"
                                     class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#383D43] transition-colors hover:bg-[#F1F2F4] hover:text-[#292D32]"

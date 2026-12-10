@@ -48,7 +48,7 @@ class EvaluationController extends Controller
     private function authorizeCapture(Request $request, ClassSection $section): void
     {
         GradeAccess::ensureCanCapture($request->user(), $section);
-        GradeWorkflow::ensureEditable($section);
+        GradeWorkflow::ensureScoresEditable($section);
     }
 
     private function validated(Request $request, ClassSection $section): array

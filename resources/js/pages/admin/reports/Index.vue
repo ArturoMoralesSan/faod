@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { ArrowRight, FileChartColumn, Search } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
+import AdminLink from '@/components/admin/AdminLink.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import { reportIcon } from '@/lib/reports';
@@ -67,7 +68,7 @@ defineOptions({
             <h2 class="text-xs font-bold uppercase tracking-[0.14em] text-[#737982]">{{ section.name }}</h2>
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <Link
+                <AdminLink
                     v-for="report in section.reports"
                     :key="report.key"
                     :href="admin.reports.show(report.key).url"
@@ -84,7 +85,7 @@ defineOptions({
                         </span>
                         <span class="mt-1 block text-sm leading-snug text-[#737982]">{{ report.description }}</span>
                     </span>
-                </Link>
+                </AdminLink>
             </div>
         </section>
 

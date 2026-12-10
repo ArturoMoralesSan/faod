@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { ArrowLeft, BookOpen, GraduationCap, Info, Pencil, Plus, Target, Users, UsersRound } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import AttachmentsCard from '@/components/admin/AttachmentsCard.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
@@ -75,13 +76,13 @@ defineOptions({
             action-permission="academic-programs.edit"
         >
             <template #actions>
-                <Link
+                <AdminLink hide-when-denied
                     :href="admin.academicPrograms.index().url"
                     class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-[23px] text-[13px] font-semibold text-[#383D43] transition-colors hover:border-[#B8BEC6] hover:bg-[#F1F2F4] hover:text-[#292D32]"
                 >
                     <ArrowLeft class="h-4 w-4" />
                     Volver
-                </Link>
+                </AdminLink>
             </template>
         </PageHeader>
 
@@ -120,17 +121,17 @@ defineOptions({
 
                 <AdminCard title="Generaciones" :icon="UsersRound" :padding="false">
                     <div class="flex justify-end border-b border-[#E3E5E8] px-5 py-3 sm:px-6">
-                        <Link
+                        <AdminLink hide-when-denied
                             :href="admin.cohorts.create().url"
                             class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                         >
                             <Plus class="h-4 w-4" /> Nueva generación
-                        </Link>
+                        </AdminLink>
                     </div>
 
                     <ul v-if="program.cohorts.length" class="divide-y divide-[#E3E5E8]">
                         <li v-for="cohort in program.cohorts" :key="cohort.id">
-                            <Link
+                            <AdminLink
                                 :href="admin.cohorts.show(cohort.id).url"
                                 class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[#F4F5F6] sm:px-6"
                             >
@@ -141,7 +142,7 @@ defineOptions({
                                     </p>
                                 </div>
                                 <StatusBadge :value="cohort.status" />
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
                     <p v-else class="px-5 py-4 text-sm italic text-[#858B93] sm:px-6">Sin generaciones.</p>
@@ -152,12 +153,12 @@ defineOptions({
                 <AdminCard title="Docentes" :icon="Users">
                     <ul v-if="program.teachers.length" class="flex flex-col gap-3">
                         <li v-for="teacher in program.teachers" :key="`${teacher.id}-${teacher.pivot.role}`">
-                            <Link :href="admin.teachers.show(teacher.id).url" class="group block">
+                            <AdminLink :href="admin.teachers.show(teacher.id).url" class="group block">
                                 <p class="text-sm font-semibold text-[#292D32] group-hover:text-[#292D32]">
                                     {{ fullName(teacher.people) }}
                                 </p>
                                 <p class="text-xs text-[#858B93]">{{ label(teacher.pivot.role) }}</p>
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
                     <p v-else class="text-sm italic text-[#858B93]">Sin docentes asignados.</p>
@@ -166,7 +167,7 @@ defineOptions({
                 <AdminCard title="Planes académicos" :icon="BookOpen">
                     <ul v-if="program.study_plans.length" class="flex flex-col gap-3">
                         <li v-for="plan in program.study_plans" :key="plan.id">
-                            <Link :href="admin.studyPlans.show(plan.id).url" class="group flex items-center justify-between gap-2">
+                            <AdminLink :href="admin.studyPlans.show(plan.id).url" class="group flex items-center justify-between gap-2">
                                 <span>
                                     <span class="block text-sm font-semibold text-[#292D32] group-hover:text-[#292D32]">
                                         {{ plan.name }}
@@ -176,7 +177,7 @@ defineOptions({
                                     </span>
                                 </span>
                                 <StatusBadge :value="plan.is_active" />
-                            </Link>
+                            </AdminLink>
                         </li>
                     </ul>
                     <p v-else class="text-sm italic text-[#858B93]">Sin planes registrados.</p>

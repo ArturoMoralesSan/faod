@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import {
     Bell,
     CalendarCheck,
@@ -23,6 +23,7 @@ import { computed, ref } from 'vue';
 
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import DetailItem from '@/components/admin/DetailItem.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
@@ -224,10 +225,21 @@ const act = (action: 'confirm' | 'attend' | 'noShow' | 'remind'): void => {
     const id = selected.value.id;
     const options = { preserveScroll: true, onSuccess: () => (detailOpen.value = false) };
 
-    if (action === 'confirm') router.patch(admin.appointments.confirm(id).url, {}, options);
-    if (action === 'attend') router.patch(admin.appointments.attend(id).url, {}, options);
-    if (action === 'noShow') router.patch(admin.appointments.noShow(id).url, {}, options);
-    if (action === 'remind') router.post(admin.appointments.remind(id).url, {}, options);
+    if (action === 'confirm') {
+router.patch(admin.appointments.confirm(id).url, {}, options);
+}
+
+    if (action === 'attend') {
+router.patch(admin.appointments.attend(id).url, {}, options);
+}
+
+    if (action === 'noShow') {
+router.patch(admin.appointments.noShow(id).url, {}, options);
+}
+
+    if (action === 'remind') {
+router.post(admin.appointments.remind(id).url, {}, options);
+}
 };
 
 const destroy = (): void => {
@@ -410,12 +422,12 @@ defineOptions({
             </ul>
             <EmptyState v-else :icon="CalendarSearch" title="Sin citas este día" description="No hay citas con esos filtros." />
             <template v-if="can.create && date >= today" #footer>
-                <Link
+                <AdminLink hide-when-denied
                     :href="admin.appointments.create({ query: { date, clinic_id: filters.clinic_id || undefined, space_id: filters.space_id || undefined } }).url"
                     class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B50000] hover:underline"
                 >
                     <Plus class="h-4 w-4" /> Agendar en este día
-                </Link>
+                </AdminLink>
             </template>
         </AdminCard>
 
@@ -474,13 +486,13 @@ defineOptions({
                         <p class="mt-1 text-[11px] font-semibold text-[#525960]">{{ label(a.status) }}</p>
                     </button>
 
-                    <Link
+                    <AdminLink hide-when-denied
                         v-if="can.create && day.iso >= today"
                         :href="admin.appointments.create({ query: { date: day.iso, clinic_id: filters.clinic_id || undefined, space_id: filters.space_id || undefined } }).url"
                         class="rounded-xl border border-dashed border-[#E3E5E8] py-2 text-center text-xs font-semibold text-[#858B93] hover:border-[#B8BEC6] hover:bg-[#F4F5F6] hover:text-[#292D32]"
                     >
                         + Agendar
-                    </Link>
+                    </AdminLink>
                 </div>
             </div>
         </div>
@@ -561,15 +573,15 @@ defineOptions({
                 </div>
 
                 <div class="flex flex-wrap gap-4 text-sm">
-                    <Link :href="admin.patients.show(selected.patient.id).url" class="inline-flex items-center gap-1.5 font-semibold text-[#B50000] hover:underline">
+                    <AdminLink hide-when-denied :href="admin.patients.show(selected.patient.id).url" class="inline-flex items-center gap-1.5 font-semibold text-[#B50000] hover:underline">
                         <Contact class="h-4 w-4" /> Ver expediente
-                    </Link>
+                    </AdminLink>
                     <a v-if="selected.patient.people.phone" :href="`tel:${selected.patient.people.phone}`" class="inline-flex items-center gap-1.5 font-semibold text-[#525960] hover:underline">
                         <Phone class="h-4 w-4" /> Llamar
                     </a>
-                    <Link v-if="can.edit && isOpen(selected)" :href="admin.appointments.edit(selected.id).url" class="inline-flex items-center gap-1.5 font-semibold text-[#525960] hover:underline">
+                    <AdminLink hide-when-denied v-if="can.edit && isOpen(selected)" :href="admin.appointments.edit(selected.id).url" class="inline-flex items-center gap-1.5 font-semibold text-[#525960] hover:underline">
                         <Pencil class="h-4 w-4" /> Editar
-                    </Link>
+                    </AdminLink>
                     <button v-if="can.delete" type="button" class="inline-flex items-center gap-1.5 font-semibold text-[#B50000] hover:underline" @click="destroy">
                         <Trash2 class="h-4 w-4" /> Eliminar
                     </button>

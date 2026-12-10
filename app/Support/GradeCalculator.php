@@ -128,6 +128,10 @@ class GradeCalculator
             $issues[] = 'Los porcentajes de los criterios suman '.rtrim(rtrim(number_format($this->totalWeight(), 2), '0'), '.').' %; deben sumar 100 %.';
         }
 
+        if ($this->section->evaluationPlan?->status !== 'aprobada') {
+            $issues[] = 'Los criterios de evaluación deben estar aprobados por Secretaría Académica.';
+        }
+
         $empty = $this->section->criteria->filter(fn ($criterion) => ! $this->section->evaluations->contains('evaluation_criterion_id', $criterion->id));
 
         if ($empty->isNotEmpty()) {

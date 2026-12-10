@@ -11,6 +11,7 @@ class TeacherAvailability extends Model
 {
     protected $fillable = [
         'teacher_profile_id',
+        'schedule_restriction_set_id',
         'academic_period_id',
         'day_of_week',
         'start_time',
@@ -37,6 +38,12 @@ class TeacherAvailability extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(TeacherProfile::class, 'teacher_profile_id');
+    }
+
+    /** Juego de restricciones del semestre (las que solicita el docente). */
+    public function restrictionSet(): BelongsTo
+    {
+        return $this->belongsTo(ScheduleRestrictionSet::class, 'schedule_restriction_set_id');
     }
 
     public function requester(): BelongsTo

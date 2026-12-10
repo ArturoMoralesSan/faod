@@ -88,7 +88,7 @@ class AccountAndDashboardTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard')
-                ->has('stats', 12) // Sin periodo vigente no se muestra "Grupos del periodo".
+                ->has('stats', 15) // Sin periodo vigente no se muestra "Grupos del periodo"; incluye los pendientes de Secretaría Académica.
                 ->whereNot('todaySessions', null));
 
         // Un alumno ve pacientes y citas, pero no las listas de clínicas ni de cuentas.

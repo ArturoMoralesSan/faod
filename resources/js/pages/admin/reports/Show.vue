@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { ArrowLeft, CalendarRange, FileDown, FileSpreadsheet, FilterX, LoaderCircle, Search, TriangleAlert } from 'lucide-vue-next';
 import { computed, reactive, ref } from 'vue';
 
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FilterSelect from '@/components/admin/FilterSelect.vue';
@@ -150,12 +151,12 @@ defineOptions({
             <PageHeader class="flex-1" :title="report.title" :description="report.description" :section="report.section" :icon="reportIcon(report.icon)" />
 
             <div class="flex shrink-0 flex-wrap gap-2">
-                <Link
+                <AdminLink hide-when-denied
                     :href="admin.reports.index().url"
                     class="inline-flex h-11 items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-5 text-[13px] font-semibold text-[#383D43] transition-colors hover:border-[#B8BEC6] hover:text-[#292D32]"
                 >
                     <ArrowLeft class="h-4 w-4" /> Reportes
-                </Link>
+                </AdminLink>
                 <a
                     :href="csvUrl"
                     class="inline-flex h-11 items-center gap-2 rounded-full border border-[#BFE3CC] bg-[#E2F3E8] px-5 text-[13px] font-semibold text-[#187744] transition-colors hover:border-[#187744]"
