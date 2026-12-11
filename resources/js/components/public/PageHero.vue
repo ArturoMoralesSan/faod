@@ -14,8 +14,9 @@ defineProps<{
 </script>
 
 <template>
-    <section class="relative isolate overflow-hidden bg-[#700000] text-white">
-        <div class="absolute inset-0 -z-10 bg-gradient-to-br from-[#2E0000] via-[#700000] to-[#B50000]" />
+    <section class="relative isolate overflow-hidden bg-[#BA0000] text-white">
+        <div class="absolute inset-0 -z-10 bg-gradient-to-br from-[#BA0000] via-[#BA0000] to-[#E02424]" />
+        <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_85%_10%,rgba(255,255,255,0.14),transparent_45%)]" />
         <div class="pointer-events-none absolute -right-32 -top-32 -z-10 size-[420px] rounded-full border border-white/10" />
         <div class="pointer-events-none absolute -right-12 -top-12 -z-10 size-[260px] rounded-full border border-white/10" />
 

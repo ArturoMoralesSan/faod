@@ -55,9 +55,9 @@ const STEPS = [
     <Head :title="`${INSTITUTION.name} · ${INSTITUTION.universityShort}`" />
 
     <!-- Portada -->
-    <section class="relative isolate overflow-hidden bg-[#700000] text-white">
+    <section class="relative isolate overflow-hidden bg-[#BA0000] text-white">
         <img :src="IMAGES.campus" alt="Campus de la Facultad de Odontología, UJED" class="absolute inset-0 -z-10 h-full w-full object-cover" style="object-position: 20% center" />
-        <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#2E0000]/95 via-[#700000]/85 to-[#B50000]/40" />
+        <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#BA0000]/95 via-[#C81414]/80 to-[#E02424]/35" />
         <div class="pointer-events-none absolute -right-40 -top-40 -z-10 size-[520px] rounded-full border border-white/10" />
         <div class="pointer-events-none absolute -right-20 -top-20 -z-10 size-[360px] rounded-full border border-white/10" />
 
@@ -89,7 +89,7 @@ const STEPS = [
             <Link
                 v-if="upcoming[0]"
                 :href="site.activities.show(upcoming[0].id).url"
-                class="group hidden rounded-3xl border border-white/15 bg-white/10 p-6 backdrop-blur-md transition-colors hover:bg-white/15 lg:block"
+                class="group hidden rounded-3xl border border-white/15 bg-white/10 p-6 text-white backdrop-blur-md transition-colors hover:bg-white/15 hover:text-white lg:block"
             >
                 <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#F7D6D6]">Próximo evento</p>
                 <p class="mt-3 font-['Manrope',sans-serif] text-2xl font-extrabold leading-snug">{{ upcoming[0].title }}</p>
@@ -103,7 +103,7 @@ const STEPS = [
     <section class="relative z-10 mx-auto -mt-16 max-w-6xl px-4 sm:px-6">
         <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-[#E3E5E8] bg-[#E3E5E8] shadow-[0_20px_50px_-25px_rgba(42,6,12,0.35)] lg:grid-cols-4">
             <div v-for="stat in STATS" :key="stat.label" class="flex items-center gap-4 bg-white px-5 py-6 sm:px-7">
-                <span class="hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-[#FBEBEB] text-[#B50000] sm:flex"><component :is="stat.icon" class="size-6" /></span>
+                <span class="hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-[#FDEDED] text-[#B50000] sm:flex"><component :is="stat.icon" class="size-6" /></span>
                 <div>
                     <dt class="sr-only">{{ stat.label }}</dt>
                     <dd class="font-['Manrope',sans-serif] text-3xl font-extrabold text-[#1F2226]">{{ stat.value }}</dd>
@@ -131,11 +131,11 @@ const STEPS = [
                     type="button"
                     role="tab"
                     :aria-selected="activeLevel === group.level"
-                    :class="['rounded-full border px-4 py-2 text-sm font-semibold transition-colors', activeLevel === group.level ? 'border-[#B50000] bg-[#B50000] text-white' : 'border-[#E3E5E8] bg-white text-[#525960] hover:border-[#B8BEC6] hover:text-[#292D32]']"
+                    :class="['rounded-full border px-4 py-2 text-sm font-semibold transition-colors', activeLevel === group.level ? 'border-[#F3CFCF] bg-[#FDEDED] text-[#BA0000]' : 'border-[#E3E5E8] bg-white text-[#525960] hover:border-[#B8BEC6] hover:text-[#292D32]']"
                     @click="activeLevel = group.level"
                 >
                     {{ LEVEL_TITLES[group.level]?.title ?? group.level }}
-                    <span :class="['ml-1 text-xs', activeLevel === group.level ? 'text-white/75' : 'text-[#858B93]']">{{ group.programs.length }}</span>
+                    <span :class="['ml-1 text-xs', activeLevel === group.level ? 'text-[#BA0000]/70' : 'text-[#858B93]']">{{ group.programs.length }}</span>
                 </button>
             </div>
             <p v-if="activeLevel" class="mt-4 text-sm text-[#737982]">{{ LEVEL_TITLES[activeLevel]?.text }}</p>
@@ -143,7 +143,7 @@ const STEPS = [
                 <ProgramCard v-for="program in levelPrograms" :key="program.code" :program="program" />
             </div>
         </template>
-        <div v-else class="mt-8 rounded-3xl border border-dashed border-[#EEC7C7] bg-white px-6 py-12 text-center">
+        <div v-else class="mt-8 rounded-3xl border border-dashed border-[#F3CFCF] bg-white px-6 py-12 text-center">
             <GraduationCap class="mx-auto size-10 text-[#B50000]" />
             <p class="mt-3 font-['Manrope',sans-serif] text-lg font-bold text-[#1F2226]">La oferta académica se publicará próximamente</p>
             <p class="mt-1 text-sm text-[#737982]">Para informes, escribe a <a :href="`mailto:${INSTITUTION.email}`" class="font-semibold text-[#B50000] hover:underline">{{ INSTITUTION.email }}</a>.</p>
@@ -177,7 +177,7 @@ const STEPS = [
                     <p v-else class="rounded-2xl border border-dashed border-[#E3E5E8] px-5 py-8 text-center text-sm text-[#737982]">Aún no hay actividades realizadas.</p>
                 </div>
             </div>
-            <div v-else class="mt-8 rounded-3xl border border-dashed border-[#EEC7C7] px-6 py-12 text-center">
+            <div v-else class="mt-8 rounded-3xl border border-dashed border-[#F3CFCF] px-6 py-12 text-center">
                 <CalendarDays class="mx-auto size-10 text-[#B50000]" />
                 <p class="mt-3 font-['Manrope',sans-serif] text-lg font-bold text-[#1F2226]">Pronto publicaremos el calendario</p>
                 <p class="mt-1 text-sm text-[#737982]">Aquí aparecerán los cursos, seminarios y congresos de la facultad.</p>
@@ -196,7 +196,7 @@ const STEPS = [
                 :href="specialty.program_code ? site.programs.show(specialty.program_code).url : undefined"
                 :class="['flex items-start gap-4 rounded-2xl border border-[#E3E5E8] bg-white p-5', specialty.program_code ? 'group transition-colors hover:border-[#B8BEC6]' : '']"
             >
-                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#B50000] font-['Manrope',sans-serif] text-sm font-extrabold text-white">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#FDEDED] font-['Manrope',sans-serif] text-sm font-extrabold text-[#BA0000]">
                     {{ specialty.name.charAt(0) }}
                 </span>
                 <span class="min-w-0">
@@ -209,8 +209,8 @@ const STEPS = [
     </section>
 
     <!-- Atención clínica -->
-    <section class="relative isolate overflow-hidden bg-[#700000] text-white">
-        <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_85%_15%,rgba(255,255,255,0.12),transparent_45%)]" />
+    <section class="relative isolate overflow-hidden border-y border-[#F3CFCF] bg-gradient-to-br from-[#FFF7F7] via-white to-[#FDEDED]">
+        <div class="pointer-events-none absolute -right-24 -top-24 -z-10 size-[360px] rounded-full border border-[#BA0000]/10" />
         <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <SectionHeading
                 eyebrow="Atención clínica"
@@ -218,27 +218,26 @@ const STEPS = [
                 :text="`Nuestras clínicas ofrecen ${servicesCount ? `${servicesCount} procedimientos` : 'servicios'} de prevención, diagnóstico, tratamiento y rehabilitación bucal para todas las edades.`"
                 :link-href="site.clinical().url"
                 link-label="Clínicas y servicios"
-                light
             />
 
             <ol class="mt-10 grid gap-4 md:grid-cols-3">
-                <li v-for="(step, index) in STEPS" :key="step.title" class="rounded-2xl border border-white/15 bg-white/[0.07] p-6">
+                <li v-for="(step, index) in STEPS" :key="step.title" class="rounded-2xl border border-[#E3E5E8] bg-white p-6">
                     <div class="flex items-center gap-3">
-                        <span class="flex size-10 items-center justify-center rounded-xl bg-white text-[#B50000]"><component :is="step.icon" class="size-5" /></span>
-                        <span class="text-xs font-bold uppercase tracking-[0.16em] text-white/60">Paso {{ index + 1 }}</span>
+                        <span class="flex size-10 items-center justify-center rounded-xl bg-[#FDEDED] text-[#BA0000]"><component :is="step.icon" class="size-5" /></span>
+                        <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#858B93]">Paso {{ index + 1 }}</span>
                     </div>
-                    <p class="mt-4 font-['Manrope',sans-serif] text-lg font-bold">{{ step.title }}</p>
-                    <p class="mt-1.5 text-sm leading-6 text-white/75">{{ step.text }}</p>
+                    <p class="mt-4 font-['Manrope',sans-serif] text-lg font-bold text-[#1F2226]">{{ step.title }}</p>
+                    <p class="mt-1.5 text-sm leading-6 text-[#737982]">{{ step.text }}</p>
                 </li>
             </ol>
 
             <div v-if="clinics.length" class="mt-6 grid gap-4 md:grid-cols-3">
-                <div v-for="clinic in clinics" :key="clinic.code" class="rounded-2xl bg-white p-6 text-[#292D32]">
+                <div v-for="clinic in clinics" :key="clinic.code" class="rounded-2xl border border-[#E3E5E8] bg-white p-6 text-[#292D32]">
                     <Hospital class="size-6 text-[#B50000]" />
                     <p class="mt-3 font-['Manrope',sans-serif] text-lg font-bold text-[#1F2226]">{{ clinic.name }}</p>
                     <p v-if="clinic.location" class="mt-1 flex items-center gap-1.5 text-xs text-[#737982]"><MapPin class="size-3.5" /> {{ clinic.location }}</p>
                     <div v-if="clinic.areas.length" class="mt-3 flex flex-wrap gap-1.5">
-                        <span v-for="area in clinic.areas" :key="area.name" class="rounded-full bg-[#FBEBEB] px-2.5 py-0.5 text-[11px] font-semibold text-[#B50000]">{{ area.name }}</span>
+                        <span v-for="area in clinic.areas" :key="area.name" class="rounded-full bg-[#FDEDED] px-2.5 py-0.5 text-[11px] font-semibold text-[#B50000]">{{ area.name }}</span>
                     </div>
                 </div>
             </div>

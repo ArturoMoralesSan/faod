@@ -16,7 +16,7 @@ const year = new Date().getFullYear();
 <template>
     <div class="relative grid min-h-svh bg-[#F7F8FA] font-['DM_Sans',sans-serif] lg:grid-cols-[1.1fr_1fr]">
         <!-- Fachada -->
-        <aside class="relative hidden min-h-svh flex-col justify-between overflow-hidden bg-[#700000] p-10 text-white lg:flex xl:p-14">
+        <aside class="relative hidden min-h-svh flex-col justify-between overflow-hidden bg-[#B50000] p-10 text-white lg:flex xl:p-14">
             <img
                 :src="IMAGES.facade"
                 alt="Fachada de la Facultad de Odontología de la UJED"
@@ -24,7 +24,7 @@ const year = new Date().getFullYear();
                 :style="{ objectPosition: IMAGES.facadePosition }"
             />
             <!-- Guinda institucional sobre la fotografía: más intensa arriba y abajo para leer el texto. -->
-            <div class="absolute inset-0 bg-gradient-to-b from-[#700000]/90 via-[#B50000]/45 to-[#4A0000]/95" />
+            <div class="absolute inset-0 bg-gradient-to-b from-[#B50000]/90 via-[#B50000]/50 to-[#B50000]/95" />
 
             <Link :href="home()" class="relative z-10 flex w-fit items-center gap-4">
                 <span class="rounded-xl bg-white px-3 py-2"><img :src="IMAGES.logoFaod" :alt="INSTITUTION.name" class="h-12 w-auto" /></span>

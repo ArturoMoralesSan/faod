@@ -60,7 +60,7 @@ const filter = (type: string | null): void => {
             <div v-if="upcoming.length" class="mt-6 grid gap-4 md:grid-cols-2">
                 <ActivityCard v-for="activity in upcoming" :key="activity.id" :activity="activity" />
             </div>
-            <div v-else class="mt-6 rounded-3xl border border-dashed border-[#EEC7C7] bg-white px-6 py-12 text-center">
+            <div v-else class="mt-6 rounded-3xl border border-dashed border-[#F3CFCF] bg-white px-6 py-12 text-center">
                 <CalendarDays class="mx-auto size-10 text-[#B50000]" />
                 <p class="mt-3 font-['Manrope',sans-serif] text-lg font-bold text-[#1F2226]">No hay actividades programadas{{ type ? ` de tipo ${label(type).toLowerCase()}` : '' }}</p>
                 <p class="mt-1 text-sm text-[#737982]">Vuelve pronto: aquí publicaremos las nuevas fechas.</p>

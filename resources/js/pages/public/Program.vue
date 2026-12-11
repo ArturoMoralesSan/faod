@@ -89,7 +89,7 @@ const hours = (s: Subject) => [s.theory_hours ? `${s.theory_hours} h teoría` : 
             <section v-if="profileSections.length" class="grid gap-4 md:grid-cols-2">
                 <article v-for="section in profileSections" :key="section.key" class="rounded-2xl border border-[#E3E5E8] bg-white p-6">
                     <h3 class="flex items-center gap-2 font-['Manrope',sans-serif] text-lg font-bold text-[#1F2226]">
-                        <span class="flex size-9 items-center justify-center rounded-xl bg-[#FBEBEB] text-[#B50000]"><component :is="section.icon" class="size-4.5" /></span>
+                        <span class="flex size-9 items-center justify-center rounded-xl bg-[#FDEDED] text-[#B50000]"><component :is="section.icon" class="size-4.5" /></span>
                         {{ section.title }}
                     </h3>
                     <ul class="mt-4 space-y-2.5">
@@ -120,7 +120,7 @@ const hours = (s: Subject) => [s.theory_hours ? `${s.theory_hours} h teoría` : 
                             @click="openPeriod = openPeriod === period.period ? null : period.period"
                         >
                             <span class="flex items-center gap-3">
-                                <span class="flex size-9 items-center justify-center rounded-xl bg-[#B50000] font-['Manrope',sans-serif] text-sm font-extrabold text-white">{{ period.period }}</span>
+                                <span class="flex size-9 items-center justify-center rounded-xl bg-[#FDEDED] font-['Manrope',sans-serif] text-sm font-extrabold text-[#BA0000]">{{ period.period }}</span>
                                 <span class="font-['Manrope',sans-serif] font-bold text-[#1F2226]">{{ periodName(program.duration_unit, period.period) }}</span>
                             </span>
                             <span class="text-xs font-semibold text-[#858B93]">{{ period.subjects.length }} asignatura{{ period.subjects.length === 1 ? '' : 's' }}</span>
@@ -154,7 +154,7 @@ const hours = (s: Subject) => [s.theory_hours ? `${s.theory_hours} h teoría` : 
 
         <!-- Lateral -->
         <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
-            <div class="rounded-2xl bg-[#B50000] p-6 text-white">
+            <div class="rounded-2xl bg-gradient-to-br from-[#BA0000] to-[#E02424] p-6 text-white">
                 <p class="font-['Manrope',sans-serif] text-lg font-bold">¿Te interesa este programa?</p>
                 <p class="mt-2 text-sm leading-6 text-white/80">Solicita informes sobre la convocatoria, los requisitos de ingreso y las fechas de inscripción.</p>
                 <a

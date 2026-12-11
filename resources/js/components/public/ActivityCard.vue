@@ -21,16 +21,16 @@ const full = computed(() => props.activity.available === 0);
     >
         <div
             v-if="badge"
-            :class="['flex w-16 shrink-0 flex-col items-center justify-center self-start rounded-xl py-2.5 text-center', past ? 'bg-[#F1F2F4] text-[#525960]' : 'bg-[#B50000] text-white']"
+            :class="['flex w-16 shrink-0 flex-col items-center justify-center self-start rounded-xl py-2.5 text-center', past ? 'bg-[#F1F2F4] text-[#525960]' : 'bg-[#FDEDED] text-[#BA0000]']"
         >
             <span class="font-['Manrope',sans-serif] text-2xl font-extrabold leading-none">{{ badge.day }}</span>
             <span class="mt-1 text-[11px] font-bold uppercase tracking-wide">{{ badge.month }}</span>
-            <span :class="['text-[10px]', past ? 'text-[#858B93]' : 'text-white/75']">{{ badge.year }}</span>
+            <span :class="['text-[10px]', past ? 'text-[#858B93]' : 'text-[#BA0000]/70']">{{ badge.year }}</span>
         </div>
 
         <div class="flex min-w-0 flex-1 flex-col">
             <div class="flex flex-wrap items-center gap-1.5">
-                <span class="rounded-full bg-[#FBEBEB] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#B50000]">{{ label(activity.type) }}</span>
+                <span class="rounded-full bg-[#FDEDED] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#B50000]">{{ label(activity.type) }}</span>
                 <span class="rounded-full bg-[#F1F2F4] px-2 py-0.5 text-[11px] font-semibold text-[#525960]">{{ label(activity.modality) }}</span>
                 <span v-if="!past && full" class="rounded-full bg-[#FDF6E7] px-2 py-0.5 text-[11px] font-semibold text-[#8A5A00]">Cupo lleno</span>
             </div>

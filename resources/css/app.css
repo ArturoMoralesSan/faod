@@ -300,20 +300,27 @@ header {
     border-color: var(--border);
 }
 
-header button:hover {
-    color: var(--ujed-red);
+/* En @layer base para que las clases de cada botón (hover:text-white, etc.) tengan prioridad. */
+@layer base {
+    header button:hover {
+        color: var(--ujed-red);
+    }
 }
 
 /* =========================================================
    LINKS
 ========================================================= */
 
-a {
-    transition: color 150ms ease;
-}
+/* En @layer base: es solo el valor por defecto; las clases hover:* de cada enlace mandan
+   (si no, un enlace blanco sobre fondo rojo se vuelve rojo al pasar el mouse y desaparece). */
+@layer base {
+    a {
+        transition: color 150ms ease;
+    }
 
-a:hover {
-    color: var(--ujed-red);
+    a:hover {
+        color: var(--ujed-red);
+    }
 }
 
 /* =========================================================

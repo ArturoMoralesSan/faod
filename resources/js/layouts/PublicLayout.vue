@@ -32,12 +32,12 @@ const year = new Date().getFullYear();
         <a href="#contenido" class="sr-only z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#B50000] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
 
         <!-- Barra institucional -->
-        <div class="bg-[#4A0000] text-[11px] text-white/80">
+        <div class="border-b border-[#E3E5E8] bg-[#F4F5F6] text-[11px] text-[#525960]">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
                 <span class="font-semibold uppercase tracking-[0.16em]">{{ INSTITUTION.university }}</span>
                 <span class="hidden items-center gap-4 sm:flex">
-                    <a :href="INSTITUTION.phoneHref" class="inline-flex items-center gap-1.5 hover:text-white"><Phone class="size-3" /> {{ INSTITUTION.phone }}</a>
-                    <a :href="`mailto:${INSTITUTION.email}`" class="inline-flex items-center gap-1.5 hover:text-white"><Mail class="size-3" /> {{ INSTITUTION.email }}</a>
+                    <a :href="INSTITUTION.phoneHref" class="inline-flex items-center gap-1.5 hover:text-[#BA0000]"><Phone class="size-3" /> {{ INSTITUTION.phone }}</a>
+                    <a :href="`mailto:${INSTITUTION.email}`" class="inline-flex items-center gap-1.5 hover:text-[#BA0000]"><Mail class="size-3" /> {{ INSTITUTION.email }}</a>
                 </span>
             </div>
         </div>
@@ -60,7 +60,7 @@ const year = new Date().getFullYear();
                         v-for="item in NAV"
                         :key="item.href"
                         :href="item.href"
-                        :class="['rounded-full px-3.5 py-2 text-sm font-semibold transition-colors', item.match(current) ? 'bg-[#FBEBEB] text-[#B50000]' : 'text-[#525960] hover:text-[#292D32]']"
+                        :class="['rounded-full px-3.5 py-2 text-sm font-semibold transition-colors', item.match(current) ? 'bg-[#FDEDED] text-[#B50000]' : 'text-[#525960] hover:text-[#292D32]']"
                         :aria-current="item.match(current) ? 'page' : undefined"
                     >
                         {{ item.label }}
@@ -93,7 +93,7 @@ const year = new Date().getFullYear();
                     v-for="item in NAV"
                     :key="item.href"
                     :href="item.href"
-                    :class="['block rounded-xl px-3 py-2.5 text-sm font-semibold', item.match(current) ? 'bg-[#FBEBEB] text-[#B50000]' : 'text-[#383D43]']"
+                    :class="['block rounded-xl px-3 py-2.5 text-sm font-semibold', item.match(current) ? 'bg-[#FDEDED] text-[#B50000]' : 'text-[#383D43]']"
                 >
                     {{ item.label }}
                 </Link>
@@ -108,7 +108,7 @@ const year = new Date().getFullYear();
         </main>
 
         <!-- Pie -->
-        <footer class="bg-[#B50000] text-white/85">
+        <footer class="bg-gradient-to-br from-[#BA0000] to-[#E02424] text-white/85">
             <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
                 <div>
                     <div class="flex items-center gap-4">

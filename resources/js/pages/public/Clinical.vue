@@ -53,7 +53,7 @@ const BRING = ['Identificación oficial', 'CURP', 'Lista de medicamentos que tom
         <ol class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <li v-for="(step, index) in STEPS" :key="step.title" class="relative rounded-2xl border border-[#E3E5E8] bg-white p-6">
                 <span class="absolute right-5 top-4 font-['Manrope',sans-serif] text-4xl font-extrabold text-[#F1F2F4]">{{ index + 1 }}</span>
-                <span class="flex size-11 items-center justify-center rounded-xl bg-[#B50000] text-white"><component :is="step.icon" class="size-5" /></span>
+                <span class="flex size-11 items-center justify-center rounded-xl bg-[#FDEDED] text-[#BA0000]"><component :is="step.icon" class="size-5" /></span>
                 <p class="mt-4 font-['Manrope',sans-serif] text-lg font-bold text-[#1F2226]">{{ step.title }}</p>
                 <p class="mt-1.5 text-sm leading-6 text-[#737982]">{{ step.text }}</p>
             </li>
@@ -79,10 +79,10 @@ const BRING = ['Identificación oficial', 'CURP', 'Lista de medicamentos que tom
                         type="button"
                         role="tab"
                         :aria-selected="activeGroup === group.group"
-                        :class="['flex shrink-0 items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition-colors', activeGroup === group.group ? 'bg-[#B50000] text-white' : 'bg-[#F7F8FA] text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]']"
+                        :class="['flex shrink-0 items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition-colors', activeGroup === group.group ? 'bg-[#FDEDED] text-[#BA0000]' : 'bg-[#F7F8FA] text-[#383D43] hover:bg-[#F1F2F4] hover:text-[#292D32]']"
                         @click="activeGroup = group.group"
                     >
-                        {{ group.group }} <span :class="['text-xs', activeGroup === group.group ? 'text-white/75' : 'text-[#858B93]']">{{ group.items.length }}</span>
+                        {{ group.group }} <span :class="['text-xs', activeGroup === group.group ? 'rounded-full bg-[#BA0000] px-2 py-0.5 font-bold text-white' : 'text-[#858B93]']">{{ group.items.length }}</span>
                     </button>
                 </div>
                 <ul class="grid content-start gap-2 sm:grid-cols-2" role="tabpanel">
@@ -103,7 +103,7 @@ const BRING = ['Identificación oficial', 'CURP', 'Lista de medicamentos que tom
         <div v-if="clinics.length" class="mt-8 grid gap-4 md:grid-cols-2">
             <article v-for="clinic in clinics" :key="clinic.code" class="rounded-2xl border border-[#E3E5E8] bg-white p-6">
                 <div class="flex items-start justify-between gap-3">
-                    <span class="flex size-12 items-center justify-center rounded-2xl bg-[#FBEBEB] text-[#B50000]"><Hospital class="size-6" /></span>
+                    <span class="flex size-12 items-center justify-center rounded-2xl bg-[#FDEDED] text-[#B50000]"><Hospital class="size-6" /></span>
                     <span v-if="clinic.offices" class="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8FA] px-3 py-1 text-xs font-semibold text-[#525960]">
                         <DoorOpen class="size-3.5" /> {{ clinic.offices }} consultorio{{ clinic.offices === 1 ? '' : 's' }}
                     </span>
@@ -112,7 +112,7 @@ const BRING = ['Identificación oficial', 'CURP', 'Lista de medicamentos que tom
                 <p v-if="clinic.location" class="mt-1 flex items-center gap-1.5 text-sm text-[#737982]"><MapPin class="size-4" /> {{ clinic.location }}</p>
                 <p v-if="clinic.description" class="mt-3 text-sm leading-6 text-[#525960]">{{ clinic.description }}</p>
                 <div v-if="clinic.areas.length" class="mt-4 flex flex-wrap gap-1.5">
-                    <span v-for="area in clinic.areas" :key="area.name" class="rounded-full bg-[#FBEBEB] px-3 py-1 text-xs font-semibold text-[#B50000]">
+                    <span v-for="area in clinic.areas" :key="area.name" class="rounded-full bg-[#FDEDED] px-3 py-1 text-xs font-semibold text-[#B50000]">
                         {{ area.name }}<template v-if="area.specialty && area.specialty !== area.name"> · {{ area.specialty }}</template>
                     </span>
                 </div>
@@ -131,19 +131,19 @@ const BRING = ['Identificación oficial', 'CURP', 'Lista de medicamentos que tom
     </section>
 
     <!-- Qué llevar -->
-    <section class="bg-[#700000] text-white">
+    <section class="border-t border-[#F3CFCF] bg-gradient-to-br from-[#FFF7F7] via-white to-[#FDEDED]">
         <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2">
             <div>
-                <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#F7D6D6]"><ShieldCheck class="size-4" /> Tu primera cita</p>
-                <h2 class="mt-2 font-['Manrope',sans-serif] text-3xl font-extrabold">¿Qué debo llevar?</h2>
+                <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#BA0000]"><ShieldCheck class="size-4" /> Tu primera cita</p>
+                <h2 class="mt-2 font-['Manrope',sans-serif] text-3xl font-extrabold text-[#1F2226]">¿Qué debo llevar?</h2>
                 <ul class="mt-6 space-y-3">
-                    <li v-for="item in BRING" :key="item" class="flex items-center gap-3 text-white/85"><CheckCircle2 class="size-5 shrink-0 text-[#F2C14E]" /> {{ item }}</li>
+                    <li v-for="item in BRING" :key="item" class="flex items-center gap-3 text-[#383D43]"><CheckCircle2 class="size-5 shrink-0 text-[#BA0000]" /> {{ item }}</li>
                 </ul>
             </div>
-            <div class="rounded-3xl bg-white p-7 text-[#292D32]">
+            <div class="rounded-3xl border border-[#E3E5E8] bg-white p-7 text-[#292D32] shadow-[0_20px_50px_-30px_rgba(120,0,0,0.35)]">
                 <p class="font-['Manrope',sans-serif] text-xl font-bold text-[#1F2226]">Agenda tu valoración</p>
                 <p class="mt-2 text-sm leading-6 text-[#737982]">Te damos fecha y hora en la clínica que corresponda a tu tratamiento.</p>
-                <a :href="INSTITUTION.phoneHref" class="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#B50000] text-sm font-bold text-white hover:bg-white hover:text-[#292D32] hover:ring-1 hover:ring-inset hover:ring-[#B50000]">
+                <a :href="INSTITUTION.phoneHref" class="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#B50000] text-sm font-bold text-white hover:bg-[#E02424]">
                     <Phone class="size-4" /> {{ INSTITUTION.phone }}
                 </a>
                 <a :href="`mailto:${INSTITUTION.email}`" class="mt-2 flex h-12 items-center justify-center gap-2 rounded-full border border-[#E3E5E8] text-sm font-semibold text-[#383D43] hover:border-[#B8BEC6] hover:text-[#292D32]">

@@ -74,14 +74,14 @@ const FACTS = computed(() =>
                 <h2 class="font-['Manrope',sans-serif] text-2xl font-extrabold text-[#1F2226]">Ponentes</h2>
                 <ul class="mt-5 grid gap-3 sm:grid-cols-2">
                     <li v-for="(person, index) in activity.instructors" :key="index" class="flex items-center gap-3 rounded-2xl border border-[#E3E5E8] bg-white p-4">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FBEBEB] text-[#B50000]"><Mic class="size-5" /></span>
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FDEDED] text-[#B50000]"><Mic class="size-5" /></span>
                         <span>
                             <span class="block font-semibold text-[#292D32]">{{ person.name }}</span>
                             <span class="block text-xs text-[#858B93]">{{ person.role }} · {{ person.internal ? 'docente de la facultad' : 'invitado' }}</span>
                         </span>
                     </li>
                     <li v-if="activity.coordinator" class="flex items-center gap-3 rounded-2xl border border-[#E3E5E8] bg-white p-4">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FBEBEB] text-[#B50000]"><Users class="size-5" /></span>
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FDEDED] text-[#B50000]"><Users class="size-5" /></span>
                         <span>
                             <span class="block font-semibold text-[#292D32]">{{ activity.coordinator }}</span>
                             <span class="block text-xs text-[#858B93]">Coordinación</span>
@@ -114,7 +114,7 @@ const FACTS = computed(() =>
                 </div>
             </dl>
 
-            <div v-if="!isPast" class="rounded-2xl bg-[#B50000] p-6 text-white">
+            <div v-if="!isPast" class="rounded-2xl bg-gradient-to-br from-[#BA0000] to-[#E02424] p-6 text-white">
                 <p class="font-['Manrope',sans-serif] text-lg font-bold">{{ full ? 'Lista de espera' : '¿Cómo me inscribo?' }}</p>
                 <p class="mt-2 text-sm leading-6 text-white/80">
                     {{ full ? 'El cupo está lleno, pero puedes pedir que te avisemos si se libera un lugar.' : 'Comunícate con la facultad para registrarte. El pago se realiza en caja y recibes tu recibo con folio.' }}

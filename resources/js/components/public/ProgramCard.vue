@@ -16,7 +16,7 @@ defineProps<{ program: ProgramCard }>();
         class="group flex h-full flex-col rounded-2xl border border-[#E3E5E8] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B8BEC6] hover:shadow-[0_14px_36px_-18px_rgba(41,45,50,0.30)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B50000] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
         <div class="flex items-start justify-between gap-3">
-            <span class="rounded-full bg-[#FBEBEB] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#B50000]">{{ label(program.type) }}</span>
+            <span class="rounded-full bg-[#FDEDED] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#B50000]">{{ label(program.type) }}</span>
             <ArrowUpRight class="size-5 shrink-0 text-[#C9CCD1] transition-colors group-hover:text-[#292D32]" />
         </div>
         <h3 class="mt-4 font-['Manrope',sans-serif] text-lg font-extrabold leading-snug text-[#1F2226] group-hover:text-[#292D32]">{{ program.name }}</h3>
