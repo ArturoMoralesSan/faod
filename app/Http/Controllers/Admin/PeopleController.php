@@ -53,7 +53,20 @@ class PeopleController extends Controller
         return Inertia::render('admin/people/Index', [
             'people' => $people,
             'filters' => $request->only('search', 'profile'),
+            'staffOnly' => false,
         ]);
+    }
+
+    /**
+     * Personal administrativo: la misma lista, solo con perfil administrativo.
+     * Es la entrada del menú; Personas ya no está en el menú y se llega desde
+     * "Nuevo alumno", "Nuevo docente" y "Nuevo administrativo".
+     */
+    public function staff(Request $request): Response
+    {
+        $request->merge(['profile' => 'staff']);
+
+        return $this->index($request)->with('staffOnly', true);
     }
 
     /**
@@ -94,7 +107,7 @@ class PeopleController extends Controller
 
     public function store(StorePeopleRequest $request): RedirectResponse
     {
-        DB::transaction(function () use ($request) {
+        $person = DB::transaction(function () use ($request) {
             $data = $request->validated();
 
             $account = null;
@@ -151,11 +164,35 @@ class PeopleController extends Controller
                 $person->staffProfile()->create($data['staff_profile']);
                 $this->assignProfileRole($account, 'personal_administrativo');
             }
+
+            return $person;
         });
 
-        return redirect()
-            ->route('admin.people.index')
-            ->with('success', 'Persona registrada correctamente.');
+        return $this->afterStore($request, $person);
+    }
+
+    /**
+     * Después de registrar, se vuelve a donde se usa la persona: un alumno
+     * nuevo sigue a su inscripción interna; un docente, a su expediente; un
+     * administrativo, a Personal administrativo.
+     */
+    private function afterStore(Request $request, People $person): RedirectResponse
+    {
+        $user = $request->user();
+
+        [$route, $parameters, $message] = match (true) {
+            $person->studentProfile !== null && $user->can('students.create') => [
+                'admin.students.create', ['student_profile_id' => $person->studentProfile->id],
+                'Alumno registrado. Ahora registra su inscripción interna.',
+            ],
+            $person->teacherProfile !== null && $user->can('teachers.view') => [
+                'admin.teachers.show', $person->teacherProfile->id, 'Docente registrado correctamente.',
+            ],
+            $person->staffProfile !== null => ['admin.staff.index', [], 'Administrativo registrado correctamente.'],
+            default => ['admin.people.show', $person->id, 'Persona registrada correctamente.'],
+        };
+
+        return redirect()->route($route, $parameters)->with('success', $message);
     }
 
     public function show(People $people): Response
@@ -288,7 +325,7 @@ class PeopleController extends Controller
         });
 
         return redirect()
-            ->route('admin.people.index')
+            ->route('admin.people.show', $people)
             ->with('success', 'Persona actualizada correctamente.');
     }
 
@@ -296,9 +333,8 @@ class PeopleController extends Controller
     {
         $people->delete();
 
-        return redirect()
-            ->route('admin.people.index')
-            ->with('success', 'Persona eliminada correctamente.');
+        // Se elimina desde la lista (Personal administrativo o Personas): vuelve a ella.
+        return back()->with('success', 'Persona eliminada correctamente.');
     }
 
     private function departments()

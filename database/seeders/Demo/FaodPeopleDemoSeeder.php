@@ -177,9 +177,11 @@ class FaodPeopleDemoSeeder extends Seeder
                 $teacher->specialties()->sync(Specialty::whereIn('code', $specialties)->pluck('id'));
             }
 
-            if ($areas) {
-                $teacher->knowledgeAreas()->sync(KnowledgeArea::whereIn('name', $areas)->pluck('id'));
-            }
+            // Sus áreas de conocimiento más las de lo que imparte (definen qué materias puede dar).
+            $areas = [...$areas, ...array_map(fn ($tag) => FaodAcademicDemoSeeder::TEACHING_AREAS[$tag], $tags)];
+            $teacher->knowledgeAreas()->sync(
+                collect($areas)->unique()->map(fn ($name) => KnowledgeArea::firstOrCreate(['name' => $name])->id),
+            );
 
             if ($this->chance(60)) {
                 $teacher->certifications()->create([

@@ -87,7 +87,7 @@ watch(
                     :options="studentOptions"
                     :error="form.errors.student_profile_id"
                     :disabled="lockStudent"
-                    help="El alumno debe estar registrado en Personas con perfil de alumno."
+                    help="Si no aparece, regístralo primero con &quot;Nuevo alumno&quot; en la lista de Alumnos."
                     required
                 />
             </div>

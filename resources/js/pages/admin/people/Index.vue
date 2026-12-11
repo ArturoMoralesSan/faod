@@ -24,15 +24,33 @@ interface Person extends PersonName {
 const props = defineProps<{
     people: Paginated<Person>;
     filters: { search?: string; profile?: string };
+    /** Personal administrativo (entrada del menú): solo administrativos. */
+    staffOnly: boolean;
 }>();
 
 const { filters, hasFilters, submit, clear } = useIndexFilters(
-    () => admin.people.index().url,
-    {
-        search: filterValue(props.filters.search),
-        profile: filterValue(props.filters.profile),
-    },
+    () => (props.staffOnly ? admin.staff.index().url : admin.people.index().url),
+    props.staffOnly
+        ? { search: filterValue(props.filters.search) }
+        : {
+              search: filterValue(props.filters.search),
+              profile: filterValue(props.filters.profile),
+          },
 );
+
+const header = props.staffOnly
+    ? {
+          title: 'Personal administrativo',
+          description: 'Personal administrativo de la facultad y sus cuentas de acceso. Una persona puede ser también docente o alumno.',
+          actionLabel: 'Nuevo administrativo',
+          actionHref: admin.people.create({ query: { profile: 'staff' } }).url,
+      }
+    : {
+          title: 'Personas',
+          description: 'Alumnos, docentes y personal administrativo. Una persona puede tener varios perfiles.',
+          actionLabel: 'Nueva persona',
+          actionHref: admin.people.create().url,
+      };
 
 const profileOptions = [
     { value: 'student', label: 'Alumnos' },
@@ -59,17 +77,17 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Personas" />
+    <Head :title="header.title" />
 
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
         <PageHeader
-            title="Personas"
-            description="Alumnos, docentes y personal administrativo. Una persona puede tener varios perfiles."
+            :title="header.title"
+            :description="header.description"
             section="Comunidad"
             :icon="Users"
             :action-icon="Plus"
-            action-label="Nueva persona"
-            :action-href="admin.people.create().url"
+            :action-label="header.actionLabel"
+            :action-href="header.actionHref"
         />
 
         <DataTable
@@ -82,13 +100,13 @@ defineOptions({
             @search="submit"
             @clear-filters="clear"
         >
-            <template #filters>
+            <template v-if="!staffOnly" #filters>
                 <FilterSelect v-model="filters.profile" placeholder="Todos los perfiles" :options="profileOptions" @change="submit" />
             </template>
 
             <template #active-filters>
                 <FilterChip v-if="filters.search">Búsqueda: {{ filters.search }}</FilterChip>
-                <FilterChip v-if="filters.profile">
+                <FilterChip v-if="!staffOnly && filters.profile">
                     {{ profileOptions.find((o) => o.value === filters.profile)?.label }}
                 </FilterChip>
             </template>

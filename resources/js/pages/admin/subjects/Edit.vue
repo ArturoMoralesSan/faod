@@ -6,10 +6,15 @@ import FormActions from '@/components/admin/FormActions.vue';
 import SubjectForm from '@/components/admin/forms/SubjectForm.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import admin from '@/routes/admin';
+import type { Option } from '@/types/admin';
 import type { SubjectFormData } from '@/types/forms';
 
 const props = defineProps<{
-    subject: SubjectFormData & { id: number };
+    subject: Omit<SubjectFormData, 'knowledge_area_ids'> & {
+        id: number;
+        knowledge_areas: { id: number }[];
+    };
+    knowledgeAreas: Option[];
 }>();
 
 const form = useForm<SubjectFormData>({
@@ -20,6 +25,7 @@ const form = useForm<SubjectFormData>({
     theory_hours: props.subject.theory_hours,
     practice_hours: props.subject.practice_hours,
     is_active: props.subject.is_active,
+    knowledge_area_ids: props.subject.knowledge_areas.map((area) => area.id),
 });
 
 const submit = (): void => {
@@ -40,7 +46,9 @@ defineOptions({
 <template>
     <Head title="Editar asignatura" />
 
-    <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F7F8FA] p-4 sm:p-5">
+    <div
+        class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F7F8FA] p-4 sm:p-5"
+    >
         <PageHeader
             title="Editar asignatura"
             :description="subject.name"
@@ -52,9 +60,12 @@ defineOptions({
         />
 
         <form class="flex flex-col gap-5" @submit.prevent="submit">
-            <SubjectForm :form="form" />
+            <SubjectForm :form="form" :knowledge-areas="knowledgeAreas" />
 
-            <FormActions :cancel-href="admin.subjects.index().url" :loading="form.processing" />
+            <FormActions
+                :cancel-href="admin.subjects.index().url"
+                :loading="form.processing"
+            />
         </form>
     </div>
 </template>

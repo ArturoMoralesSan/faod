@@ -31,6 +31,12 @@ class Subject extends Model
         ];
     }
 
+    /** Áreas de conocimiento: la pueden dar los docentes que tengan alguna de ellas. */
+    public function knowledgeAreas(): BelongsToMany
+    {
+        return $this->belongsToMany(KnowledgeArea::class)->withTimestamps();
+    }
+
     public function studyPlans(): BelongsToMany
     {
         return $this->belongsToMany(StudyPlan::class)

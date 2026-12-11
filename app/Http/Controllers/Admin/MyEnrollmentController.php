@@ -13,11 +13,12 @@ use App\Models\StudentProfile;
 use App\Support\AcademicHistory;
 use App\Support\AcademicLoad;
 use App\Support\PdfRenderer;
+use App\Support\Uploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -65,6 +66,7 @@ class MyEnrollmentController extends Controller
                 ...$enrollmentRequest->only(
                     'id', 'status', 'owes_subjects', 'owed_subjects_detail', 'advanced_intersemestral', 'advanced_detail',
                     'regularized_intersemestral', 'regularized_detail', 'requires_commitment', 'submitted_at', 'review_notes',
+                    'payment_reference', 'payment_date',
                 ),
                 'group' => $enrollmentRequest->group,
                 'documents' => collect(EnrollmentRequest::DOCUMENTS)->map(fn ($column) => (bool) $enrollmentRequest->{$column}),
@@ -163,11 +165,10 @@ class MyEnrollmentController extends Controller
         $column = EnrollmentRequest::DOCUMENTS[$document];
 
         if ($enrollmentRequest->{$column}) {
-            \Illuminate\Support\Facades\Storage::disk('local')->delete($enrollmentRequest->{$column});
+            Storage::disk('local')->delete($enrollmentRequest->{$column});
         }
 
-        $enrollmentRequest->{$column} = $request->file('file')
-            ->store("enrollment-requests/{$enrollmentRequest->id}", 'local');
+        $enrollmentRequest->{$column} = Uploads::store($request->file('file'), "enrollment-requests/{$enrollmentRequest->id}");
 
         // Con todos los documentos obligatorios pasa a revisión de Control Escolar.
         if ($enrollmentRequest->hasAllDocuments()) {

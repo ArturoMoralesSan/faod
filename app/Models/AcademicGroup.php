@@ -13,6 +13,7 @@ class AcademicGroup extends Model
     protected $fillable = [
         'cohort_id',
         'academic_period_id',
+        'study_plan_id',
         'period_number',
         'code',
         'capacity',
@@ -34,6 +35,12 @@ class AcademicGroup extends Model
     public function academicPeriod(): BelongsTo
     {
         return $this->belongsTo(AcademicPeriod::class);
+    }
+
+    /** Plan de estudios del que salen las materias del grupo. */
+    public function studyPlan(): BelongsTo
+    {
+        return $this->belongsTo(StudyPlan::class);
     }
 
     public function students(): BelongsToMany

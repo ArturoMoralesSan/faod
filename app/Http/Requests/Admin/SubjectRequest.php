@@ -27,6 +27,8 @@ class SubjectRequest extends FormRequest
             'theory_hours' => ['nullable', 'integer', 'min:0'],
             'practice_hours' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
+            'knowledge_area_ids' => ['nullable', 'array'],
+            'knowledge_area_ids.*' => ['integer', 'exists:knowledge_areas,id'],
         ];
     }
 }

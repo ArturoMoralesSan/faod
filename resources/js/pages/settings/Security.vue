@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import {
-    ArrowLeft,
     KeyRound,
     LockKeyhole,
     Save,
@@ -11,7 +10,6 @@ import {
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import AdminButton from '@/components/admin/AdminButton.vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
-import PageHeader from '@/components/admin/PageHeader.vue';
 import InputError from '@/components/InputError.vue';
 import type { Props as ManagePasskeysProps } from '@/components/ManagePasskeys.vue';
 import ManagePasskeys from '@/components/ManagePasskeys.vue';
@@ -33,7 +31,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Configuración de seguridad',
+                title: 'Mi cuenta · Seguridad',
                 href: edit(),
             },
         ],
@@ -46,16 +44,7 @@ defineOptions({
 
     <h1 class="sr-only">Configuración de seguridad</h1>
 
-    <div
-        class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F2F7F4] p-4 sm:p-5"
-    >
-        <PageHeader
-            title="Configuración de seguridad"
-            description="Protege tu cuenta y administra tus métodos de autenticación."
-            section="Cuenta"
-            :icon="ShieldCheck"
-        />
-
+    <div class="flex flex-col gap-6">
         <Form
             v-bind="SecurityController.update.form()"
             :options="{ preserveScroll: true }"
@@ -173,7 +162,7 @@ defineOptions({
                 </div>
 
                 <div
-                    class="mt-5 flex flex-col-reverse gap-3 border-t border-[#DCE7DF] pt-5 sm:flex-row sm:justify-end"
+                    class="mt-5 flex flex-col-reverse gap-3 border-t border-[#E3E5E8] pt-5 sm:flex-row sm:justify-end"
                 >
                     <AdminButton
                         type="submit"

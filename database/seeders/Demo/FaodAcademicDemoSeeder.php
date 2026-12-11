@@ -5,6 +5,7 @@ namespace Database\Seeders\Demo;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicProgram;
 use App\Models\Department;
+use App\Models\KnowledgeArea;
 use App\Models\Space;
 use App\Models\Specialty;
 use App\Models\StudyPlan;
@@ -23,6 +24,23 @@ class FaodAcademicDemoSeeder extends Seeder
      * Materias por programa y periodo: [nombre, créditos, horas teoría, horas práctica, área, tipo].
      * Área: para elegir al docente. Tipo: t = aula, l = laboratorio, c = clínica.
      */
+    /** Área de conocimiento de cada área que se imparte: la comparten materias y docentes. */
+    public const TEACHING_AREAS = [
+        'basicas' => 'Ciencias básicas',
+        'pato' => 'Patología bucal',
+        'rx' => 'Radiología e imagenología',
+        'salud' => 'Salud pública',
+        'inv' => 'Investigación',
+        'oper' => 'Operatoria dental',
+        'endo' => 'Endodoncia',
+        'perio' => 'Periodoncia',
+        'proto' => 'Prótesis y rehabilitación',
+        'cir' => 'Cirugía bucal',
+        'orto' => 'Ortodoncia',
+        'odp' => 'Odontopediatría',
+        'clinica' => 'Clínica integral',
+    ];
+
     public const PLANS = [
         'LCD' => [
             1 => [
@@ -308,7 +326,7 @@ class FaodAcademicDemoSeeder extends Seeder
                 'sort' => $period,
             ]);
 
-            foreach ($subjects as $index => [$name, $credits, $theory, $practice]) {
+            foreach ($subjects as $index => [$name, $credits, $theory, $practice, $area]) {
                 $subject = Subject::create([
                     'code' => self::subjectCode($program->code, $period, $index),
                     'name' => $name,
@@ -317,6 +335,11 @@ class FaodAcademicDemoSeeder extends Seeder
                     'practice_hours' => $practice,
                     'is_active' => true,
                 ]);
+
+                // Quién puede darla: los docentes con la misma área.
+                $subject->knowledgeAreas()->attach(
+                    KnowledgeArea::firstOrCreate(['name' => self::TEACHING_AREAS[$area]])->id,
+                );
 
                 $plan->subjects()->attach($subject->id, [
                     'academic_module_id' => $module->id,

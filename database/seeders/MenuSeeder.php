@@ -111,11 +111,14 @@ class MenuSeeder extends Seeder
 
         $community = $this->menu('Comunidad', 'Users', 2);
 
-        $this->link($community, 'Personas', 'Users', 1, 'admin.people.index', 'people.view');
+        // Personas ya no va en el menú: se llega desde "Nuevo alumno" (Alumnos),
+        // "Nuevo docente" (Docentes) y Personal administrativo.
+        Link::where('menu_id', $community->id)->where('name', 'Personas')->delete();
+        $this->link($community, 'Personal administrativo', 'BriefcaseBusiness', 4, 'admin.staff.index', 'people.view');
         $this->link($community, 'Alumnos', 'GraduationCap', 2, 'admin.students.index', 'students.view');
         $this->link($community, 'Docentes', 'UserRoundCheck', 3, 'admin.teachers.index', 'teachers.view');
         $this->link($community, 'Mi expediente', 'UserRoundCheck', 0, 'admin.my-record', 'my-record.view');
-        $this->link($community, 'Áreas de conocimiento', 'BookOpen', 4, 'admin.knowledge-areas.index', 'knowledge-areas.view');
+        $this->link($community, 'Áreas de conocimiento', 'BookOpen', 5, 'admin.knowledge-areas.index', 'knowledge-areas.view');
 
         /*
         |--------------------------------------------------------------------------

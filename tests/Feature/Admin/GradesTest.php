@@ -13,6 +13,7 @@ use App\Models\EnrollmentRequest;
 use App\Models\EnrollmentSlot;
 use App\Models\EvaluationCriterion;
 use App\Models\EvaluationScore;
+use App\Models\GradeCaptureWindow;
 use App\Models\People;
 use App\Models\ScheduleRestrictionSet;
 use App\Models\Space;
@@ -67,7 +68,12 @@ class GradesTest extends TestCase
             'people_id' => People::create(['user_id' => $this->teacherUser->id, 'first_name' => 'Laura', 'paternal_surname' => 'Docente'])->id,
             'status' => 'active',
         ]);
+
+        // Captura final abierta: las pruebas de captura no dependen del periodo de captura.
+        $this->finalCapture = GradeCaptureWindow::create(['academic_period_id' => $this->period->id, 'partial' => null, 'status' => 'abierto']);
     }
+
+    private GradeCaptureWindow $finalCapture;
 
     private function makeGroup(string $code, ?int $capacity = null): AcademicGroup
     {
@@ -642,9 +648,29 @@ class GradesTest extends TestCase
         $this->actingAs($user)->post(route('admin.my-enrollment.upload', 'receipt'), ['file' => $file()])->assertSessionHasNoErrors();
         $this->assertSame('en_revision', $request->fresh()->status);
 
-        $this->actingAs($control)->post(route('admin.enrollment-requests.review', $request), ['action' => 'validate'])->assertSessionHasNoErrors();
-        $this->assertSame('validada', $request->fresh()->status);
-        $this->assertSame($control->id, $request->fresh()->reviewed_by);
+        // Aprobar exige el folio del ticket o ficha pagada.
+        $this->actingAs($control)->post(route('admin.enrollment-requests.review', $request), ['action' => 'validate'])
+            ->assertSessionHasErrors(['payment_reference', 'payment_date']);
+        $this->assertSame('en_revision', $request->fresh()->status);
+        $this->post(route('admin.enrollment-requests.review', $request), ['action' => 'validate', 'payment_reference' => 'F-1001', 'payment_date' => now()->addDay()->toDateString()])
+            ->assertSessionHasErrors('payment_date');
+
+        $this->post(route('admin.enrollment-requests.review', $request), [
+            'action' => 'validate', 'payment_reference' => ' F-1001 ', 'payment_date' => now()->toDateString(), 'payment_amount' => 1500,
+        ])->assertSessionHasNoErrors();
+        $request->refresh();
+        $this->assertSame('validada', $request->status);
+        $this->assertSame($control->id, $request->reviewed_by);
+        $this->assertSame('F-1001', $request->payment_reference);
+        $this->assertSame('1500.00', $request->payment_amount);
+
+        // El mismo folio no se puede usar en otra inscripción del periodo.
+        $other = EnrollmentRequest::create([
+            'academic_period_id' => $request->academic_period_id, 'student_profile_id' => $this->student('Beto')[1]->id,
+            'status' => 'en_revision',
+        ]);
+        $this->post(route('admin.enrollment-requests.review', $other), ['action' => 'validate', 'payment_reference' => 'F-1001', 'payment_date' => now()->toDateString()])
+            ->assertSessionHasErrors('payment_reference');
     }
 
     /* ------------------------------------------------------------------ */
@@ -939,5 +965,123 @@ class GradesTest extends TestCase
 
         // Sin periodo elegido, la lista muestra el vigente y los próximos.
         $this->get(route('admin.evaluation-plans.index'))->assertInertia(fn ($page) => $page->has('sections.data', 1)->where('sections.data.0.id', $pending->id));
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Periodos de captura de calificaciones */
+    /* ------------------------------------------------------------------ */
+
+    public function test_control_escolar_opens_and_closes_capture_periods(): void
+    {
+        $this->finalCapture->delete();
+        [$section, $ana, , $evaluations] = $this->gradedSection();
+        [$exam1, $exam2] = $evaluations->all();
+
+        // Sin periodo de captura abierto: no se guarda ni se envía el acta.
+        $this->put(route('admin.courses.scores.update', $section), ['scores' => $this->scores($section, $ana, [$exam1->id => 9])])
+            ->assertSessionHasErrors('capture');
+        $this->assertSame(0, EvaluationScore::count());
+        $this->get(route('admin.courses.show', $section))->assertInertia(fn ($page) => $page->where('capture.partials', [])->where('capture.final', false));
+
+        // El docente no maneja los periodos de captura.
+        $this->post(route('admin.grade-capture.store', $this->period), ['partial' => 1])->assertForbidden();
+
+        // Control Escolar abre el parcial 1: solo se captura ese parcial.
+        $control = $this->controlEscolar();
+        $this->actingAs($control)->get(route('admin.grade-reports.index'))
+            ->assertInertia(fn ($page) => $page->where('capture.canManage', true)->where('capture.partials', [1, 2]));
+        $this->post(route('admin.grade-capture.store', $this->period), ['partial' => 1, 'closes_at' => now()->addWeek()->format('Y-m-d H:i')])
+            ->assertSessionHasNoErrors();
+        $this->post(route('admin.grade-capture.store', $this->period), ['partial' => 1])->assertSessionHasErrors('partial');
+
+        $this->actingAs($this->teacherUser);
+        $this->put(route('admin.courses.scores.update', $section), ['scores' => $this->scores($section, $ana, [$exam1->id => 9])])
+            ->assertSessionHasNoErrors();
+        $this->put(route('admin.courses.scores.update', $section), ['scores' => $this->scores($section, $ana, [$exam2->id => 8])])
+            ->assertSessionHasErrors('capture');
+        $this->assertSame(1, EvaluationScore::count());
+        $this->post(route('admin.courses.submit', $section))->assertSessionHasErrors('report');
+
+        // Al cerrarlo ya no se modifica, tampoco borrando la evaluación.
+        $window = GradeCaptureWindow::where('partial', 1)->first();
+        $this->actingAs($control)->post(route('admin.grade-capture.close', $window))->assertSessionHasNoErrors();
+        $this->assertSame('cerrado', $window->fresh()->status);
+        $this->assertSame($control->id, $window->fresh()->closed_by);
+
+        $this->actingAs($this->teacherUser);
+        $this->put(route('admin.courses.scores.update', $section), ['scores' => $this->scores($section, $ana, [$exam1->id => 10])])
+            ->assertSessionHasErrors('capture');
+        $this->delete(route('admin.evaluations.destroy', $exam1))->assertSessionHasErrors('capture');
+        $this->assertSame(9.0, (float) EvaluationScore::value('score'));
+
+        // Se puede volver a activar.
+        $this->actingAs($control)->post(route('admin.grade-capture.store', $this->period), ['partial' => 1])->assertSessionHasNoErrors();
+        $this->assertSame(1, GradeCaptureWindow::where('partial', 1)->count());
+        $this->assertTrue($window->fresh()->is_open);
+    }
+
+    public function test_capture_periods_follow_their_dates(): void
+    {
+        $this->finalCapture->delete();
+        [$section, $ana, , $evaluations] = $this->gradedSection();
+        $exam1 = $evaluations->first();
+        $control = $this->controlEscolar();
+
+        // Programada: abre después.
+        $this->actingAs($control)->post(route('admin.grade-capture.store', $this->period), [
+            'partial' => null,
+            'opens_at' => now()->addDay()->format('Y-m-d H:i'),
+            'closes_at' => now()->addDays(3)->format('Y-m-d H:i'),
+        ])->assertSessionHasNoErrors();
+        $window = GradeCaptureWindow::first();
+        $this->assertSame('programado', $window->state);
+
+        $this->post(route('admin.grade-capture.store', $this->period), ['closes_at' => now()->subDay()->format('Y-m-d H:i')])
+            ->assertSessionHasErrors('closes_at');
+        $this->put(route('admin.grade-capture.update', $window), [
+            'opens_at' => now()->addDays(2)->format('Y-m-d H:i'),
+            'closes_at' => now()->addDay()->format('Y-m-d H:i'),
+        ])->assertSessionHasErrors('closes_at');
+
+        $this->actingAs($this->teacherUser)
+            ->put(route('admin.courses.scores.update', $section), ['scores' => $this->scores($section, $ana, [$exam1->id => 9])])
+            ->assertSessionHasErrors('capture');
+
+        // Llega la fecha de inicio: abierta para todos los parciales.
+        $this->travel(1)->days();
+        $this->travel(1)->minutes();
+        $this->assertSame('abierto', $window->fresh()->state);
+        $this->put(route('admin.courses.scores.update', $section), ['scores' => $this->scores($section, $ana, [$exam1->id => 9])])
+            ->assertSessionHasNoErrors();
+
+        // Pasa la fecha de cierre: se cierra sola.
+        $this->travel(3)->days();
+        $this->assertSame('cerrado', $window->fresh()->state);
+        $this->put(route('admin.courses.scores.update', $section), ['scores' => $this->scores($section, $ana, [$exam1->id => 7])])
+            ->assertSessionHasErrors('capture');
+    }
+
+    public function test_returned_report_can_be_corrected_with_capture_closed(): void
+    {
+        [$section, $ana, $beto, $evaluations] = $this->gradedSection();
+        [$exam1, $exam2, $practice] = $evaluations->all();
+
+        $this->put(route('admin.courses.scores.update', $section), ['scores' => [
+            ...$this->scores($section, $ana, [$exam1->id => 9, $exam2->id => 9, $practice->id => 9]),
+            ...$this->scores($section, $beto, [$exam1->id => 7, $exam2->id => 7, $practice->id => 7]),
+        ]])->assertSessionHasNoErrors();
+        $this->post(route('admin.courses.submit', $section))->assertSessionHasNoErrors();
+
+        // Control Escolar cierra la captura y devuelve el acta: el docente corrige y reenvía.
+        $control = $this->controlEscolar();
+        $this->actingAs($control)->post(route('admin.grade-capture.close', $this->finalCapture))->assertSessionHasNoErrors();
+        $this->post(route('admin.courses.review', $section), ['action' => 'return', 'comment' => 'Revise a Beto'])->assertSessionHasNoErrors();
+
+        $this->actingAs($this->teacherUser);
+        $this->get(route('admin.courses.show', $section))->assertInertia(fn ($page) => $page->where('capture.correction', true)->where('capture.final', true));
+        $this->put(route('admin.courses.scores.update', $section), ['scores' => $this->scores($section, $beto, [$exam1->id => 8])])
+            ->assertSessionHasNoErrors();
+        $this->post(route('admin.courses.submit', $section))->assertSessionHasNoErrors();
+        $this->assertSame('enviada', $section->gradeReport()->value('status'));
     }
 }

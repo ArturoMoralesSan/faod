@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\AcademicGroup;
 use App\Models\AcademicProgram;
 use App\Models\Setting;
+use App\Support\GroupSubjects;
 use Database\Seeders\Demo\FaodAcademicDemoSeeder;
 use Database\Seeders\Demo\FaodActivityDemoSeeder;
 use Database\Seeders\Demo\FaodClinicDemoSeeder;
@@ -71,6 +73,11 @@ class FaodDemoSeeder extends Seeder
                 FaodFinanceDemoSeeder::class,
                 FaodActivityDemoSeeder::class,
             ]);
+
+            // Cada grupo con el plan de estudios de su generación.
+            AcademicGroup::whereNull('study_plan_id')->get()->each(
+                fn (AcademicGroup $group) => $group->update(['study_plan_id' => GroupSubjects::suggestedPlanId($group->cohort_id)]),
+            );
         });
 
         mt_srand();

@@ -6,14 +6,24 @@ import FormActions from '@/components/admin/FormActions.vue';
 import AcademicGroupForm from '@/components/admin/forms/AcademicGroupForm.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import admin from '@/routes/admin';
-import type { StudentOption } from '@/types/admin';
+import type {
+    CohortOption,
+    PlanSubjectRow,
+    StudentOption,
+    StudyPlanOption,
+} from '@/types/admin';
 import type { AcademicGroupFormData } from '@/types/forms';
 
 const props = defineProps<{
-    group: Omit<AcademicGroupFormData, 'student_ids'> & { id: number; students: { id: number }[] };
+    group: Omit<AcademicGroupFormData, 'student_ids' | 'include_optional'> & {
+        id: number;
+        students: { id: number }[];
+    };
     periods: { id: number; name: string; is_current: boolean }[];
-    cohorts: { id: number; name: string; academic_program: { id: number; code: string } | null }[];
+    cohorts: CohortOption[];
     students: StudentOption[];
+    studyPlans: StudyPlanOption[];
+    planSubjects: PlanSubjectRow[];
 }>();
 
 const form = useForm<AcademicGroupFormData>({
@@ -23,6 +33,8 @@ const form = useForm<AcademicGroupFormData>({
     code: props.group.code,
     capacity: props.group.capacity,
     student_ids: props.group.students.map((student) => student.id),
+    study_plan_id: props.group.study_plan_id,
+    include_optional: false,
 });
 
 const submit = (): void => {
@@ -43,7 +55,9 @@ defineOptions({
 <template>
     <Head title="Editar grupo" />
 
-    <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F7F8FA] p-4 sm:p-5">
+    <div
+        class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F7F8FA] p-4 sm:p-5"
+    >
         <PageHeader
             title="Editar grupo"
             :description="`Grupo ${group.code}`"
@@ -55,9 +69,19 @@ defineOptions({
         />
 
         <form class="flex flex-col gap-5" @submit.prevent="submit">
-            <AcademicGroupForm :form="form" :periods="periods" :cohorts="cohorts" :students="students" />
+            <AcademicGroupForm
+                :form="form"
+                :periods="periods"
+                :cohorts="cohorts"
+                :students="students"
+                :study-plans="studyPlans"
+                :plan-subjects="planSubjects"
+            />
 
-            <FormActions :cancel-href="admin.groups.show(group.id).url" :loading="form.processing" />
+            <FormActions
+                :cancel-href="admin.groups.show(group.id).url"
+                :loading="form.processing"
+            />
         </form>
     </div>
 </template>

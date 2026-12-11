@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassSection;
 use App\Models\Evaluation;
 use App\Support\GradeAccess;
+use App\Support\GradeCapture;
 use App\Support\GradeWorkflow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,14 @@ class EvaluationController extends Controller
     {
         $this->authorizeCapture($request, $evaluation->classSection);
 
-        $evaluation->update($this->validated($request, $evaluation->classSection));
+        $data = $this->validated($request, $evaluation->classSection);
+
+        // Mover calificaciones de parcial cambia los dos parciales.
+        if ((int) $data['partial'] !== $evaluation->partial) {
+            $this->ensureScoresOpen($evaluation, [$evaluation->partial, (int) $data['partial']]);
+        }
+
+        $evaluation->update($data);
 
         return back()->with('success', 'Evaluación actualizada.');
     }
@@ -37,6 +45,7 @@ class EvaluationController extends Controller
     public function destroy(Request $request, Evaluation $evaluation): RedirectResponse
     {
         $this->authorizeCapture($request, $evaluation->classSection);
+        $this->ensureScoresOpen($evaluation, [$evaluation->partial]);
 
         // Las calificaciones se borran una por una para que queden en el historial.
         $evaluation->scores()->get()->each->delete();
@@ -49,6 +58,14 @@ class EvaluationController extends Controller
     {
         GradeAccess::ensureCanCapture($request->user(), $section);
         GradeWorkflow::ensureScoresEditable($section);
+    }
+
+    /** Si la evaluación ya tiene calificaciones, sus parciales deben tener la captura abierta. */
+    private function ensureScoresOpen(Evaluation $evaluation, array $partials): void
+    {
+        if ($evaluation->scores()->exists()) {
+            GradeCapture::ensurePartialsOpen($evaluation->classSection, $partials);
+        }
     }
 
     private function validated(Request $request, ClassSection $section): array

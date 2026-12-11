@@ -71,6 +71,8 @@ const props = defineProps<{
         requires_commitment: boolean;
         submitted_at: string | null;
         review_notes: string | null;
+        payment_reference: string | null;
+        payment_date: string | null;
         group: { id: number; code: string } | null;
         documents: Record<string, boolean>;
         required: string[];
@@ -296,7 +298,9 @@ defineOptions({
                 <div class="mb-4 flex flex-wrap items-center gap-2">
                     <StatusBadge :value="request.status" />
                     <span v-if="request.status === 'en_revision'" class="text-sm text-[#525960]">Control Escolar está revisando tus documentos.</span>
-                    <span v-if="request.status === 'validada'" class="text-sm text-[#187744]">Tu inscripción está completa.</span>
+                    <span v-if="request.status === 'validada'" class="text-sm text-[#187744]">
+                        Tu inscripción está completa.<template v-if="request.payment_reference"> Pago registrado: folio {{ request.payment_reference }}.</template>
+                    </span>
                 </div>
 
                 <p v-if="request.review_notes && request.status === 'con_observaciones'" class="mb-4 rounded-xl border border-[#EEC7C7] bg-[#FBEBEB] p-4 text-sm text-[#910000]">

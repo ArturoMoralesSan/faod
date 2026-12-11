@@ -23,4 +23,9 @@ class KnowledgeArea extends Model
     {
         return $this->belongsToMany(TeacherProfile::class)->withTimestamps();
     }
+
+    public function subjects(): BelongsToMany
+    {
+        return $this->belongsToMany(Subject::class)->withTimestamps();
+    }
 }

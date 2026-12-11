@@ -9,6 +9,7 @@ use App\Models\EvaluationCondition;
 use App\Models\EvaluationCriterion;
 use App\Support\GradeAccess;
 use App\Support\GradeCalculator;
+use App\Support\GradeCapture;
 use App\Support\GradeWorkflow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -79,6 +80,7 @@ class CourseController extends Controller
             'conditionTypes' => EvaluationCondition::TYPES,
             'attendanceStatuses' => ClassAttendanceRecord::STATUSES,
             'canCapture' => GradeAccess::canCapture($request->user(), $classSection),
+            'capture' => GradeCapture::state($classSection),
             'canAuthorize' => $request->user()->can('grades.authorize'),
             'canReviewPlan' => $request->user()->can('evaluation-plans.review'),
         ]);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attachment;
 use App\Models\TeacherProfile;
 use App\Support\StudentScope;
+use App\Support\Uploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -33,7 +34,7 @@ class AttachmentController extends Controller
         StudentScope::ensureVisible($attachable, $request->user());
 
         $file = $request->file('file');
-        $path = $file->store("attachments/{$data['attachable_type']}/{$attachable->getKey()}", 'local');
+        $path = Uploads::store($file, "attachments/{$data['attachable_type']}/{$attachable->getKey()}");
 
         $attachable->attachments()->create([
             'document_type_id' => $data['document_type_id'] ?? null,

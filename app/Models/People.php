@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\LogsActivity;
 use App\Models\Concerns\HasAttachments;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class People extends Model
 {
-    use LogsActivity, HasAttachments, SoftDeletes;
+    use HasAttachments, LogsActivity, SoftDeletes;
 
     protected $table = 'people';
 
@@ -25,6 +25,9 @@ class People extends Model
         'paternal_surname',
         'maternal_surname',
         'photo_path',
+        'cv_path',
+        'cv_name',
+        'cv_uploaded_at',
         'birth_date',
         'gender',
         'phone',
@@ -43,6 +46,7 @@ class People extends Model
     {
         return [
             'birth_date' => 'date',
+            'cv_uploaded_at' => 'datetime',
         ];
     }
 

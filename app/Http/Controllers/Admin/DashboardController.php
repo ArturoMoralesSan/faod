@@ -7,11 +7,14 @@ use App\Models\AcademicGroup;
 use App\Models\AcademicPeriod;
 use App\Models\Appointment;
 use App\Models\Charge;
+use App\Models\ClassSchedule;
 use App\Models\ClassSection;
 use App\Models\ClinicalSession;
 use App\Models\ClinicEquipment;
 use App\Models\ClinicIncident;
 use App\Models\EvaluationPlan;
+use App\Models\GradeCaptureWindow;
+use App\Models\GradeReport;
 use App\Models\InventoryItem;
 use App\Models\InventoryLot;
 use App\Models\Patient;
@@ -38,8 +41,15 @@ class DashboardController extends Controller
         $user = $request->user();
         $can = fn (string $permission) => $user->can($permission);
 
+        $period = AcademicPeriod::current();
+
         return Inertia::render('Dashboard', [
-            'period' => AcademicPeriod::current()?->only('id', 'name'),
+            'period' => $period?->only('id', 'name'),
+            'classesToday' => $this->classesToday($user, $period),
+            'gradeCapture' => $period && ($can('my-classes.view') || $can('grades.view'))
+                ? GradeCaptureWindow::where('academic_period_id', $period->id)->open()->get()
+                    ->map(fn ($window) => ['label' => $window->label, 'closes_at' => $window->closes_at?->toIso8601String()])
+                : [],
             'stats' => array_values(array_filter($this->stats($can, $user))),
             'todayAppointments' => $can('appointments.view')
                 ? Appointment::query()
@@ -82,6 +92,53 @@ class DashboardController extends Controller
                     ->get(['id', 'clinic_id', 'code', 'name', 'next_maintenance_at'])
                 : null,
         ]);
+    }
+
+    /**
+     * Clases de hoy: las que da el docente o las de los grupos del alumno, en
+     * el periodo vigente. null = el usuario no es docente ni alumno.
+     */
+    private function classesToday(User $user, ?AcademicPeriod $period): ?array
+    {
+        $people = $user->people;
+        $teacherId = $user->can('my-classes.view') ? $people?->teacherProfile?->id : null;
+        $studentId = $user->can('my-schedule.view') ? $people?->studentProfile?->id : null;
+
+        if (! $teacherId && ! $studentId) {
+            return null;
+        }
+
+        if (! $period) {
+            return [];
+        }
+
+        return ClassSchedule::query()
+            ->where('day_of_week', today()->dayOfWeekIso)
+            ->whereHas('classSection', fn ($q) => $q
+                ->whereHas('group', fn ($q) => $q->where('academic_period_id', $period->id))
+                ->when($teacherId, fn ($q) => $q->where('teacher_profile_id', $teacherId))
+                ->when(! $teacherId, fn ($q) => $q->whereHas('group.students', fn ($q) => $q->whereKey($studentId))))
+            ->with([
+                'space:id,code',
+                'classSection:id,subject_id,academic_group_id,teacher_profile_id',
+                'classSection.subject:id,name',
+                'classSection.group:id,code',
+                'classSection.teacher.people:id,first_name,paternal_surname',
+            ])
+            ->orderBy('start_time')
+            ->get()
+            ->map(fn (ClassSchedule $schedule) => [
+                'id' => $schedule->id,
+                'start' => substr((string) $schedule->start_time, 0, 5),
+                'end' => substr((string) $schedule->end_time, 0, 5),
+                'subject' => $schedule->classSection->subject?->name,
+                'group' => $schedule->classSection->group?->code,
+                'space' => $schedule->space?->code,
+                // El alumno ve quién la da; el docente, el enlace a la materia.
+                'teacher' => $teacherId ? null : (trim(($schedule->classSection->teacher?->people?->first_name ?? '').' '.($schedule->classSection->teacher?->people?->paternal_surname ?? '')) ?: null),
+                'url' => $teacherId ? route('admin.courses.show', $schedule->class_section_id) : null,
+            ])
+            ->all();
     }
 
     /**
@@ -197,6 +254,21 @@ class DashboardController extends Controller
                     ->count(),
                 'url' => route('admin.my-classes.index'),
                 'icon' => 'BookOpenCheck',
+                'tone' => 'alert',
+            ] : null,
+            // Control Escolar: actas que esperan su autorización o una corrección.
+            $can('grades.authorize') ? [
+                'label' => 'Actas por autorizar',
+                'value' => GradeReport::where('status', 'enviada')->count(),
+                'url' => route('admin.grade-reports.index', ['status' => 'enviada']),
+                'icon' => 'FileCheck2',
+                'tone' => 'alert',
+            ] : null,
+            $can('grades.authorize') ? [
+                'label' => 'Correcciones de acta solicitadas',
+                'value' => GradeReport::where('status', 'correccion_solicitada')->count(),
+                'url' => route('admin.grade-reports.index', ['status' => 'correccion_solicitada']),
+                'icon' => 'TriangleAlert',
                 'tone' => 'alert',
             ] : null,
             // Secretaría Académica: lo que espera su aprobación.

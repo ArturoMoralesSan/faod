@@ -81,6 +81,7 @@ export interface SubjectFormData {
     theory_hours: number | null;
     practice_hours: number | null;
     is_active: boolean;
+    knowledge_area_ids: number[];
 }
 
 export interface StudyPlanFormData {
@@ -145,7 +146,13 @@ export interface ClinicIncidentFormOptions {
     clinics: Option[];
     spaces: (Option & { clinic_id: number })[];
     equipment: (Option & { clinic_id: number })[];
-    sessions: { id: number; clinic_id: number; date: string; start_time: string; topic: string | null }[];
+    sessions: {
+        id: number;
+        clinic_id: number;
+        date: string;
+        start_time: string;
+        topic: string | null;
+    }[];
     types: string[];
     severities: string[];
     statuses: string[];
@@ -262,6 +269,9 @@ export interface AcademicGroupFormData {
     code: string;
     capacity: number | null;
     student_ids: number[];
+    study_plan_id: number | null;
+    /** Al crear: cargar también las optativas del plan. */
+    include_optional: boolean;
 }
 
 export interface PeopleFormData {

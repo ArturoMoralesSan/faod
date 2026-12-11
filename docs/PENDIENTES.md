@@ -23,7 +23,8 @@ Sistema integral de gestión interna – Facultad de Odontología
 - **Programas académicos:** programas, especialidades, generaciones, periodos, planes académicos (asignaturas por semestre y módulos) y asignaturas.
 - **Alumnos:** inscripción interna, situación ante la universidad por periodo con comprobantes, bajas, egresos e historial.
 - **Docentes:** expediente con grados, certificaciones, experiencia, disponibilidad, especialidades y áreas de conocimiento.
-- **Grupos y horarios:** grupos por periodo, materias, docentes y horario semanal con validación de choques (aula, docente y grupo).
+- **Grupos y horarios:** grupos por periodo, materias, docentes y horario semanal con validación de choques (aula, docente y grupo). Vista "Armar horario" (`/admin/groups/{id}/planner`, permiso `schedules.edit`): cuadrícula donde se arrastra para crear bloques, con la disponibilidad aprobada del docente, sus clases en otros grupos, huecos del grupo, horas programadas contra las del plan (teoría + práctica del semestre entre las semanas del periodo) y docentes ordenados por si pueden darla (área de conocimiento) y si les queda el horario. Es la única forma de capturar horarios y docentes: la vista del grupo ya no tiene "Agregar horario" ni "Cambiar docente" (pedido del usuario, 10 de diciembre de 2026); ahí solo se consulta el horario y se asignan o quitan materias.
+- **Materias del grupo desde el plan de estudios (10 de diciembre de 2026):** el grupo tiene su plan (`academic_groups.study_plan_id`; la migración se lo puso a los grupos que ya existían según el plan de sus alumnos). Al crear un grupo se elige el plan, el formulario muestra las materias del semestre y se cargan solas sin docente (`App\Support\GroupSubjects`); después se abre "Armar horario". En la vista del grupo, "Cargar materias del plan" agrega las que falten. Las asignaturas tienen áreas de conocimiento (`knowledge_area_subject`): la puede dar el docente que tenga alguna, y "Armar horario" lista a esos docentes con sus horas libres y si les queda el horario, para asignarlos con un clic.
 - **Cursos y actividades académicas:**
   - cursos, seminarios, congresos, talleres, diplomados y conferencias;
   - ponentes de la facultad o externos;
@@ -199,6 +200,37 @@ Mismo flujo para las dos cosas (`App\Support\ApprovalWorkflow`, trait `RequiresA
 - [ ] Definir con Secretaría Académica si la carga debe compararse con un tope de horas por tipo de nombramiento (tiempo completo, medio tiempo, asignatura); hoy no existe ese dato.
 - [ ] Revisar en el navegador con cada rol (alumno, docente, supervisor clínico, Control Escolar, Secretaría Académica, administrativo) que no quede ningún botón que lleve a "No autorizado".
 
+### Periodos de captura de calificaciones (11 de diciembre de 2026)
+Control Escolar activa y cierra la captura de calificaciones, igual que la inscripción tiene sus fechas.
+- **Quién:** Control Escolar activa y cierra los parciales (confirmado por el usuario el 11 de diciembre de 2026).
+- **Dónde:** Control Escolar → **Actas y calificaciones**, tarjeta "Periodos de captura de calificaciones" del periodo elegido en el filtro. Permiso nuevo `grade-capture.manage` (rol `control_escolar` y `admin`).
+- **Qué se abre** (`grade_capture_windows`, uno por periodo y parcial):
+  - **Parcial N:** el docente guarda solo las calificaciones de ese parcial;
+  - **Captura final:** todos los parciales y el **envío del acta**.
+- **Cómo:** "Activar" con fecha de inicio y de cierre opcionales. Sin inicio, abre en ese momento; con inicio futuro queda **programada** y abre sola; al pasar la fecha de cierre se **cierra sola**. "Fechas" las cambia y "Cerrar" la cierra en ese momento. Una cerrada se vuelve a activar. Todo queda en el Historial de cambios.
+- **Qué se bloquea con la captura cerrada:** guardar o borrar calificaciones, borrar una evaluación con calificaciones o cambiarla de parcial, y enviar el acta (sin captura final). Los criterios, las evaluaciones nuevas y la asistencia **no** dependen de la captura.
+- **Excepción:** si Control Escolar **devolvió o reabrió** el acta, el docente la corrige y la reenvía aunque la captura esté cerrada (`App\Support\GradeCapture::isCorrection`).
+- **Docente:** en la materia ve un aviso (captura abierta y hasta cuándo, o cerrada); solo los parciales abiertos tienen casillas, y "Enviar a Control Escolar" se desactiva sin captura final.
+- **Datos existentes:** la migración deja **abierta la captura final del periodo vigente** para no detener la captura en curso; Control Escolar la cierra cuando corresponda.
+- **Demo:** periodo anterior todo cerrado; vigente con parcial 1 cerrado y parcial 2 y final abiertos con fecha de cierre; siguiente con el parcial 1 programado.
+- Pruebas: 3 nuevas en `GradesTest` (25 en total).
+
+### Panel y Mi cuenta rediseñados (11 de diciembre de 2026)
+Pedido del usuario: más atractivo pero simple y minimalista, para administrativos, docentes y alumnos; le gustan Horarios, Citas, Armar horario y la captura de calificaciones.
+- **Panel** (uno solo para todos los roles; cada bloque según permisos): saludo con fecha, rol y periodo; aviso de **captura de calificaciones abierta**; **"Requiere tu atención"** (indicadores de alerta con algo pendiente, p. ej. actas por autorizar y correcciones de acta para Control Escolar); **Resumen**; citas y sesiones de hoy, incidencias y mantenimiento; y **Mis clases de hoy** (docente o alumno) con la clase en curso marcada. Se quitó la guía de "cómo cerrar sesión".
+- **Mi cuenta** (`settings/profile`): tarjeta con **foto de perfil** (agregar, cambiar o quitar; es la misma foto de la ficha de la persona y sale también en el menú) y datos principales (rol, matrícula, programa, puesto); datos de la cuenta (nombre y correo); "Tu información en la facultad" (perfiles de alumno, docente o administrativo y datos personales, solo consulta) y roles. Se quitaron el QR, los puntos, la ubicación y los campos que no se guardaban (venían de otro sistema), y "Eliminar cuenta". Colores neutros + rojo FAOD (antes verde).
+- Cada persona ve su propia foto aunque no tenga permisos sobre personas.
+- [ ] **Laragon local: las subidas de archivos fallan** ("Path must not be empty"): el PHP del servidor web usa `C:\Windows\Temp` como carpeta temporal y no puede resolver rutas ahí (`realpath()` da `false`). Afecta a toda subida (fotos, documentos de inscripción). Solución: en `C:\laragon\bin\php\php-8.5.7-nts-Win32-vs17-x64\php.ini` poner `upload_tmp_dir = "C:/laragon/tmp"` y reiniciar Laragon. En el servidor, revisar que la carpeta temporal de PHP sea accesible.
+- Pruebas: `tests/Feature/Settings/ProfilePhotoTest.php` (2).
+- Siguiente: las listas (iniciales o foto por persona, filtros más compactos) con el mismo estilo.
+
+### Personas fuera del menú y huecos del sidebar (11 de diciembre de 2026)
+- **Personas ya no está en el menú** (pedido del usuario). Se registra desde donde se usa: **"Nuevo alumno"** en Alumnos, **"Nuevo docente"** en Docentes y la entrada nueva **Personal administrativo** (Comunidad, `admin/staff`, permiso `people.view`), que muestra solo al personal administrativo con su botón "Nuevo administrativo". Las pantallas de Personas siguen existiendo.
+- Al registrar: un alumno sigue a su **inscripción interna** con el alumno ya elegido; un docente va a su expediente; un administrativo, a Personal administrativo. "Volver" y "Cancelar" regresan a la lista de origen; al editar se vuelve a la ficha de la persona.
+- **Sidebar con renglones vacíos (todos los roles salvo SuperAdmin):** `MenuComposer` filtraba los enlaces con `$menu->links = ...`, que no reemplaza la relación: al serializar se mandaba la lista sin filtrar y los enlaces sin permiso llegaban sin URL, como renglones vacíos con su separación. Se corrigió con `setRelation` y el sidebar ignora cualquier enlace sin URL.
+- En el servidor: correr `php artisan db:seed --class=MenuSeeder` para quitar Personas y agregar Personal administrativo.
+- Pruebas: `tests/Feature/Admin/PeopleMenuTest.php` (4).
+
 ### "Ver como" (4 de diciembre de 2026)
 - Quien tiene asignado **SuperAdmin** ve en el selector de rol, además de "Mis roles", la sección **"Ver como"** con todos los demás roles del sistema. Al elegir uno navega con el menú, los permisos y los filtros de ese rol, aunque no lo tenga asignado.
 - Mientras tanto, el selector se pone en ámbar ("Viendo como …") y el botón "Volver a Super administrador" regresa a su rol. El cambio se guarda en `active_role_id`: sigue al cerrar y abrir sesión hasta que vuelva.
@@ -302,6 +334,14 @@ Páginas de varias secciones con información real del sistema (se actualizan so
   - configurar el correo (`MAIL_*`) para los recordatorios y el restablecimiento de contraseñas.
 - [ ] **Permanencia: activarla** en Configuración → Permanencia y revisar que los docentes tengan su celular en su ficha. Quien envíe los avisos necesita WhatsApp (web o celular) con el número de la facultad abierto en ese equipo.
 - [ ] **Permanencia: decidir con Secretaría Académica** cuántos chequeos al día, cuántos minutos para llegar al checador y si un "no checó" cuenta como falta o solo como aviso.
+- [ ] **Grupos y plan de estudios: confirmar con Control Escolar** lo que se tomó por defecto el 10 de diciembre de 2026:
+  - quién puede dar una materia se define por **área de conocimiento** (no hay lista de docentes por asignatura);
+  - un docente sin el área de la materia **sí se puede asignar**, con aviso en "Revisión del horario";
+  - los grupos que ya existían conservan sus materias; con "Cargar materias del plan" se agregan las que falten (incluye optativas);
+  - al crear un grupo se cargan solo las **obligatorias**, salvo que se marque "Cargar también las optativas";
+  - las horas de teoría y práctica de la asignatura se toman **por semestre** y se reparten entre las semanas del periodo (redondeo a media hora).
+- [ ] **Captura de calificaciones: confirmar con Control Escolar** lo que se tomó por defecto el 11 de diciembre de 2026: periodos por parcial más una captura final que abre el envío del acta; las actas devueltas o reabiertas se corrigen fuera del periodo; criterios, evaluaciones y asistencia no dependen de la captura. En el servidor, tras migrar, revisar la captura final que la migración deja abierta en el periodo vigente.
+- [ ] **Áreas de conocimiento de las asignaturas reales:** en los datos demo ya están; en producción hay que asignarlas en Asignaturas → Editar ("Quién puede darla") y revisar que los docentes tengan las mismas áreas en su expediente. Sin áreas, "Armar horario" avisa que no se sabe quién puede darla.
 
 ### Colores y vistas (27 de noviembre de 2026)
 - **Rojo de ujed.mx:** el guinda `#941B2B` se cambió en todo el sistema por el rojo del pie de página de ujed.mx, `#B50000` (oscuro `#910000`, hover `#A30000`), con sus tonos claros. También cambiaron el favicon, el `theme_color` del manifiesto y los colores de los horarios en PDF. Las variables están en `resources/css/app.css` (`--ujed-red*`, `--primary`). Los acentos verdes (`#187744` y familia) se quedaron igual.
@@ -325,3 +365,9 @@ Páginas de varias secciones con información real del sistema (se actualizan so
 
 ### Ideas para después
 - Historial de mantenimiento de equipos: se descartó por ahora; con las fechas de último y próximo mantenimiento alcanza.
+
+### Folio de pago en la inscripción, CV y subidas en Windows (11 de diciembre de 2026)
+- **Inscripción:** el flujo sigue igual (el alumno elige grupo en su turno y sube el recibo con el grupo escrito, la carta de horario y, si aplica, la carta compromiso). La cuota se paga fuera del sistema: al **aprobar**, Control Escolar captura el **folio del ticket o ficha pagada** y la fecha de pago (obligatorios) y el monto (opcional). El folio no se repite dentro del periodo. No se genera ningún cobro.
+- **CV:** cada persona carga su currículum (PDF, 10 MB) en Mi cuenta; "Ver CV" en el expediente del docente. Lo ven la persona, y quien tiene `people.view` o `teachers.view`.
+- **Subidas en Windows/Laragon:** `App\Support\Uploads` guarda los archivos sin `realpath()` (fallaba con "Path must not be empty"); ya no hace falta tocar `php.ini`.
+- [ ] En el servidor: `php artisan migrate` (CV y folio de pago) y `php artisan db:seed --class=RolesAndPermissionsSeeder` (permiso `grade-capture.manage`).

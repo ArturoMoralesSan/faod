@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Solicitud de inscripción del alumno al periodo: el grupo que eligió en su
  * turno, lo que declara (materias que adeuda, adelantadas o regularizadas en
- * intersemestral) y sus documentos, que valida Control Escolar.
+ * intersemestral) y sus documentos, que valida Control Escolar. La cuota se
+ * paga fuera del sistema: al validar, Control Escolar registra el folio del
+ * ticket o ficha pagada.
  */
 class EnrollmentRequest extends Model
 {
@@ -39,6 +41,9 @@ class EnrollmentRequest extends Model
         'receipt_path',
         'schedule_letter_path',
         'commitment_path',
+        'payment_reference',
+        'payment_date',
+        'payment_amount',
         'submitted_at',
         'documents_submitted_at',
         'reviewed_by',
@@ -53,6 +58,8 @@ class EnrollmentRequest extends Model
             'advanced_intersemestral' => 'boolean',
             'regularized_intersemestral' => 'boolean',
             'requires_commitment' => 'boolean',
+            'payment_date' => 'date:Y-m-d',
+            'payment_amount' => 'decimal:2',
             'submitted_at' => 'datetime',
             'documents_submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',

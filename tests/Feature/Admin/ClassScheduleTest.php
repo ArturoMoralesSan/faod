@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Support\WeeklyScheduleGrid;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -77,7 +78,7 @@ class ClassScheduleTest extends TestCase
         ]);
     }
 
-    private function schedule(ClassSection $section, array $overrides = []): \Illuminate\Testing\TestResponse
+    private function schedule(ClassSection $section, array $overrides = []): TestResponse
     {
         return $this->post(route('admin.class-schedules.store'), [
             'class_section_id' => $section->id,
@@ -279,6 +280,35 @@ class ClassScheduleTest extends TestCase
 
         $this->get(route('admin.groups.schedule-pdf', $this->group))->assertForbidden();
         $this->get(route('admin.spaces.schedule-pdf', $this->room))->assertForbidden();
+    }
+
+    public function test_planner_shows_teacher_availability_and_classes_in_other_groups(): void
+    {
+        $teacher = $this->teacher();
+        $section = $this->section($teacher);
+        $other = $this->section($teacher, $this->group('1B'), 'Histología');
+        $this->schedule($other, ['start_time' => '10:00', 'end_time' => '12:00'])->assertSessionHasNoErrors();
+
+        TeacherAvailability::create([
+            'teacher_profile_id' => $teacher->id, 'academic_period_id' => $this->period->id,
+            'day_of_week' => 1, 'start_time' => '08:00', 'end_time' => '14:00', 'status' => 'aprobada',
+        ]);
+
+        $this->get(route('admin.groups.planner', $this->group))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('admin/groups/Planner')
+                ->where('group.class_sections.0.id', $section->id)
+                ->where('teachers.0.availability.0.start_time', '08:00')
+                ->where('teachers.0.busy.0.label', 'Histología · Grupo 1B')
+                ->where('spaces.0.busy.0.start_time', '10:00'));
+    }
+
+    public function test_planner_requires_schedule_permission(): void
+    {
+        $this->actingAs(User::factory()->create()->assignRole('secretaria_academica'));
+
+        $this->get(route('admin.groups.planner', $this->group))->assertForbidden();
     }
 
     public function test_grid_covers_the_hours_and_days_with_classes(): void

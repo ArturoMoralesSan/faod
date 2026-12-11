@@ -96,6 +96,12 @@ class AcademicPeriod extends Model
         return $this->hasMany(EnrollmentRequest::class);
     }
 
+    /** Periodos de captura de calificaciones que activa Control Escolar. */
+    public function gradeCaptureWindows(): HasMany
+    {
+        return $this->hasMany(GradeCaptureWindow::class)->orderByRaw('partial is null')->orderBy('partial');
+    }
+
     public function groups(): HasMany
     {
         return $this->hasMany(AcademicGroup::class);

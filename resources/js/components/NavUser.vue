@@ -23,7 +23,7 @@ const page = usePage();
 
 const user = computed(() => page.props.auth.user);
 const profile = computed(
-    () => page.props.profile as { avatar: string | null } | null | undefined,
+    () => page.props.profile as { avatar_url: string | null } | null | undefined,
 );
 
 const { isMobile, state } = useSidebar();

@@ -10,6 +10,7 @@ use App\Models\ClassSection;
 use App\Models\CourseEnrollment;
 use App\Models\EnrollmentRequest;
 use App\Models\Evaluation;
+use App\Models\GradeCaptureWindow;
 use App\Models\Space;
 use App\Models\StudentProfile;
 use App\Models\Subject;
@@ -69,6 +70,55 @@ class FaodGradesDemoSeeder extends Seeder
         $this->nextPeriod();
         $this->nextPeriodCriteria();
         $this->scheduleRestrictions();
+        $this->captureWindows();
+    }
+
+    /* ---------------------- Periodos de captura ---------------------- */
+
+    /**
+     * Periodo anterior: todo cerrado. Vigente: parcial 1 cerrado; parcial 2 y
+     * la captura final abiertos con fecha de cierre. Siguiente: parcial 1
+     * programado al mes de iniciar.
+     */
+    private function captureWindows(): void
+    {
+        $window = fn (AcademicPeriod $period, ?int $partial, array $attributes) => GradeCaptureWindow::updateOrCreate(
+            ['academic_period_id' => $period->id, 'partial' => $partial],
+            ['opened_by' => $this->control->id, ...$attributes],
+        );
+
+        $closed = fn (\DateTimeInterface $opened, \DateTimeInterface $closed) => [
+            'status' => 'cerrado', 'opens_at' => $opened, 'opened_at' => $opened,
+            'closed_at' => $closed, 'closed_by' => $this->control->id,
+        ];
+
+        $previous = AcademicPeriod::where('ends_at', '<', $this->period->starts_at)->orderByDesc('ends_at')->first();
+
+        if ($previous) {
+            $window($previous, 1, $closed($previous->starts_at->addWeeks(7), $previous->starts_at->addWeeks(8)));
+            $window($previous, 2, $closed($previous->ends_at->subWeeks(4), $previous->ends_at->subWeeks(3)));
+            $window($previous, null, $closed($previous->ends_at->subWeeks(2), $previous->ends_at));
+        }
+
+        $window($this->period, 1, $closed(today()->subWeeks(5)->setTime(8, 0), today()->subWeeks(4)->setTime(20, 0)));
+        $window($this->period, 2, [
+            'status' => 'abierto', 'opens_at' => today()->subDays(3)->setTime(8, 0), 'opened_at' => today()->subDays(3)->setTime(8, 0),
+            'closes_at' => today()->addDays(10)->setTime(20, 0),
+        ]);
+        // Hay actas enviadas y autorizadas en el periodo vigente: la final estuvo abierta para ellas.
+        $window($this->period, null, [
+            'status' => 'abierto', 'opens_at' => today()->subDays(3)->setTime(8, 0), 'opened_at' => today()->subDays(3)->setTime(8, 0),
+            'closes_at' => today()->addDays(17)->setTime(20, 0),
+        ]);
+
+        $next = AcademicPeriod::where('starts_at', '>', $this->period->ends_at)->orderBy('starts_at')->first();
+
+        if ($next) {
+            $window($next, 1, [
+                'status' => 'abierto', 'opens_at' => $next->starts_at->addMonth()->setTime(8, 0), 'opened_at' => now(),
+                'closes_at' => $next->starts_at->addMonth()->addWeek()->setTime(20, 0),
+            ]);
+        }
     }
 
     /* ------------------------------------------------------------------ */

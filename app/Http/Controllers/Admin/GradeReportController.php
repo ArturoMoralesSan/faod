@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicGroup;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicProgram;
 use App\Models\ClassSection;
@@ -10,6 +11,7 @@ use App\Models\GradeReport;
 use App\Models\Setting;
 use App\Support\GradeAccess;
 use App\Support\GradeCalculator;
+use App\Support\GradeCapture;
 use App\Support\GradeWorkflow;
 use App\Support\PdfRenderer;
 use Illuminate\Http\RedirectResponse;
@@ -57,7 +59,7 @@ class GradeReportController extends Controller
                 'gradeReport:id,class_section_id,status,folio,submitted_at,authorized_at',
             ])
             ->withCount(['courseEnrollments' => fn ($q) => $q->active()])
-            ->orderBy(\App\Models\AcademicGroup::select('code')->whereColumn('academic_groups.id', 'class_sections.academic_group_id'))
+            ->orderBy(AcademicGroup::select('code')->whereColumn('academic_groups.id', 'class_sections.academic_group_id'))
             ->paginate(25)
             ->withQueryString();
 
@@ -68,12 +70,31 @@ class GradeReportController extends Controller
             'filters' => [...$request->only('status', 'search', 'academic_program_id'), 'academic_period_id' => $periodId],
             'periods' => AcademicPeriod::orderByDesc('starts_at')->get(['id', 'name']),
             'programs' => AcademicProgram::orderBy('name')->get(['id', 'name']),
+            'capture' => $this->captureWindows($request, $periodId),
         ]);
+    }
+
+    /** Periodos de captura del periodo elegido, para que Control Escolar los active y cierre. */
+    private function captureWindows(Request $request, ?int $periodId): ?array
+    {
+        $period = $periodId ? AcademicPeriod::find($periodId) : null;
+
+        if (! $period) {
+            return null;
+        }
+
+        return [
+            'period' => $period->only('id', 'name'),
+            'windows' => $period->gradeCaptureWindows()->with('opener:id,name', 'closer:id,name')->get(),
+            'partials' => GradeCaptureWindowController::partialOptions($period),
+            'canManage' => $request->user()->can('grade-capture.manage'),
+        ];
     }
 
     public function submit(Request $request, ClassSection $classSection): RedirectResponse
     {
         GradeAccess::ensureCanCapture($request->user(), $classSection);
+        GradeCapture::ensureFinalOpen($classSection);
         GradeWorkflow::submit($classSection, $request->user(), $this->comment($request));
 
         return back()->with('success', 'Acta enviada a Control Escolar para su autorización.');

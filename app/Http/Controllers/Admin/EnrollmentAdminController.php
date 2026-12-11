@@ -43,6 +43,7 @@ class EnrollmentAdminController extends Controller
                         'id', 'status', 'owes_subjects', 'owed_subjects_detail', 'advanced_intersemestral', 'advanced_detail',
                         'regularized_intersemestral', 'regularized_detail', 'requires_commitment', 'submitted_at',
                         'documents_submitted_at', 'reviewed_at', 'review_notes',
+                        'payment_reference', 'payment_date', 'payment_amount',
                     ),
                     'student' => $item->student,
                     'group' => $item->group,
@@ -113,15 +114,35 @@ class EnrollmentAdminController extends Controller
         $data = $request->validate([
             'action' => ['required', Rule::in(['validate', 'observe'])],
             'review_notes' => ['nullable', 'required_if:action,observe', 'string', 'max:2000'],
+            // Ticket o ficha pagada: obligatorio para aprobar.
+            'payment_reference' => [
+                'nullable', 'required_if:action,validate', 'string', 'max:60',
+                Rule::unique('enrollment_requests', 'payment_reference')
+                    ->where('academic_period_id', $enrollmentRequest->academic_period_id)
+                    ->ignore($enrollmentRequest->id),
+            ],
+            'payment_date' => ['nullable', 'required_if:action,validate', 'date', 'before_or_equal:today'],
+            'payment_amount' => ['nullable', 'numeric', 'min:0', 'max:999999'],
         ], [
             'review_notes.required_if' => 'Escribe qué debe corregir el alumno.',
+            'payment_reference.required_if' => 'Captura el folio del ticket o ficha pagada.',
+            'payment_reference.unique' => 'Ese folio ya está registrado en otra inscripción de este periodo.',
+            'payment_date.required_if' => 'Captura la fecha de pago.',
+            'payment_date.before_or_equal' => 'La fecha de pago no puede ser futura.',
         ]);
 
+        $validate = $data['action'] === 'validate';
+
         $enrollmentRequest->update([
-            'status' => $data['action'] === 'validate' ? 'validada' : 'con_observaciones',
+            'status' => $validate ? 'validada' : 'con_observaciones',
             'review_notes' => $data['review_notes'] ?? null,
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
+            ...($validate ? [
+                'payment_reference' => trim($data['payment_reference']),
+                'payment_date' => $data['payment_date'],
+                'payment_amount' => $data['payment_amount'] ?? null,
+            ] : []),
         ]);
 
         return back()->with('success', $data['action'] === 'validate' ? 'Inscripción validada.' : 'Se regresó al alumno con observaciones.');

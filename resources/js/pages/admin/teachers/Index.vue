@@ -64,7 +64,7 @@ defineOptions({
             section="Docentes"
             :icon="UserRoundCheck"
             :action-icon="Plus"
-            action-label="Registrar docente"
+            action-label="Nuevo docente"
             :action-href="admin.people.create({ query: { profile: 'teacher' } }).url"
         />
 

@@ -8,11 +8,11 @@ use App\Models\AcademicGroup;
 use App\Models\AcademicPeriod;
 use App\Models\ClassSchedule;
 use App\Models\Cohort;
-use App\Models\Space;
 use App\Models\StudentProfile;
+use App\Models\StudyPlan;
 use App\Models\Subject;
-use App\Models\TeacherProfile;
 use App\Support\AcademicLoad;
+use App\Support\GroupSubjects;
 use App\Support\TeacherScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,19 +54,27 @@ class AcademicGroupController extends Controller
 
     public function store(AcademicGroupRequest $request): RedirectResponse
     {
-        $group = DB::transaction(function () use ($request) {
+        [$group, $loaded] = DB::transaction(function () use ($request) {
             $data = $request->validated();
 
-            $group = AcademicGroup::create(Arr::except($data, 'student_ids'));
+            $group = AcademicGroup::create(Arr::except($data, ['student_ids', 'include_optional']));
             $group->students()->sync($data['student_ids'] ?? []);
-            AcademicLoad::syncGroup($group);
 
-            return $group;
+            // Las materias del semestre salen del plan elegido (sin docente todavía).
+            $loaded = GroupSubjects::load($group, (bool) ($data['include_optional'] ?? false));
+            AcademicLoad::syncGroup($group->fresh());
+
+            return [$group, $loaded];
         });
 
+        // Con materias cargadas sigue acomodarlas en el tablero.
+        $next = $loaded && $request->user()->can('schedules.edit') ? 'admin.groups.planner' : 'admin.groups.show';
+
         return redirect()
-            ->route('admin.groups.show', $group)
-            ->with('success', 'Grupo registrado correctamente.');
+            ->route($next, $group)
+            ->with('success', $loaded
+                ? "Grupo registrado con {$loaded} materias del plan. Acomódalas y asigna sus docentes."
+                : 'Grupo registrado correctamente.');
     }
 
     /**
@@ -79,37 +87,22 @@ class AcademicGroupController extends Controller
         $group->load([
             'cohort.academicProgram:id,name,code',
             'academicPeriod:id,name',
+            'studyPlan:id,name,version',
             'students.people:id,first_name,paternal_surname,maternal_surname',
             'classSections.subject:id,code,name',
             'classSections.teacher.people:id,first_name,paternal_surname,maternal_surname',
             'classSections.schedules.space:id,code,name',
         ]);
 
-        // Materias del plan de estudios de la generación que corresponden al semestre del grupo.
-        $planSubjects = DB::table('study_plan_subject')
-            ->join('student_enrollments', 'student_enrollments.study_plan_id', '=', 'study_plan_subject.study_plan_id')
-            ->join('subjects', 'subjects.id', '=', 'study_plan_subject.subject_id')
-            ->where('student_enrollments.cohort_id', $group->cohort_id)
-            ->where('study_plan_subject.period_number', $group->period_number)
-            ->whereNull('subjects.deleted_at')
-            ->distinct()
-            ->get(['subjects.id', 'subjects.code', 'subjects.name']);
-
-        // Sin plan asignado a los alumnos todavía: se ofrecen todas las asignaturas activas.
-        if ($planSubjects->isEmpty()) {
-            $planSubjects = Subject::where('is_active', true)
-                ->orderBy('name')
-                ->get(['id', 'code', 'name']);
-        }
+        // Materias del plan del grupo para su semestre; sin plan, todas las activas.
+        $planSubjects = $group->studyPlan
+            ? GroupSubjects::fromPlan($group->studyPlan, $group->period_number)
+            : Subject::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name']);
 
         return Inertia::render('admin/groups/Show', [
             'group' => $group,
             'days' => ClassSchedule::DAYS,
             'planSubjects' => $planSubjects,
-            'teachers' => TeacherProfile::where('status', 'active')
-                ->with('people:id,first_name,paternal_surname,maternal_surname')
-                ->get(['id', 'people_id']),
-            'spaces' => Space::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name', 'type']),
         ]);
     }
 
@@ -126,7 +119,7 @@ class AcademicGroupController extends Controller
         DB::transaction(function () use ($request, $group) {
             $data = $request->validated();
 
-            $group->update(Arr::except($data, 'student_ids'));
+            $group->update(Arr::except($data, ['student_ids', 'include_optional']));
 
             if (array_key_exists('student_ids', $data)) {
                 $group->students()->sync($data['student_ids'] ?? []);
@@ -150,14 +143,48 @@ class AcademicGroupController extends Controller
             ->with('success', 'Grupo eliminado correctamente.');
     }
 
+    /** Agrega al grupo las materias de su plan que todavía no tiene. */
+    public function loadPlanSubjects(Request $request, AcademicGroup $group): RedirectResponse
+    {
+        if (! $group->studyPlan) {
+            return back()->with('error', 'El grupo no tiene plan de estudios: elígelo editando el grupo.');
+        }
+
+        $loaded = GroupSubjects::load($group, $request->boolean('include_optional'));
+
+        return back()->with('success', $loaded
+            ? "Se agregaron {$loaded} materias del plan."
+            : 'El grupo ya tiene todas las materias del plan para su semestre.');
+    }
+
     private function formData(?AcademicGroup $group = null): array
     {
         return [
             'periods' => AcademicPeriod::orderByDesc('starts_at')->get(['id', 'name', 'is_current']),
+            // Planes por programa; se propone el de los alumnos de la generación.
+            'studyPlans' => StudyPlan::orderByDesc('is_active')
+                ->orderByDesc('valid_from')
+                ->get(['id', 'academic_program_id', 'name', 'version', 'is_active']),
+            // Asignaturas de cada plan por semestre, para mostrar cuáles se cargarán.
+            'planSubjects' => DB::table('study_plan_subject')
+                ->join('subjects', 'subjects.id', '=', 'study_plan_subject.subject_id')
+                ->whereNull('subjects.deleted_at')
+                ->where('subjects.is_active', true)
+                ->orderBy('study_plan_subject.period_number')
+                ->orderBy('study_plan_subject.sort')
+                ->get([
+                    'study_plan_subject.study_plan_id',
+                    'study_plan_subject.period_number',
+                    'study_plan_subject.is_required',
+                    'subjects.id',
+                    'subjects.code',
+                    'subjects.name',
+                ]),
             'cohorts' => Cohort::with('academicProgram:id,code')
                 ->where('status', '!=', 'concluida')
                 ->orderByDesc('starts_at')
-                ->get(['id', 'name', 'academic_program_id']),
+                ->get(['id', 'name', 'academic_program_id'])
+                ->each(fn (Cohort $cohort) => $cohort->setAttribute('suggested_plan_id', GroupSubjects::suggestedPlanId($cohort->id))),
             // Alumnos con inscripción activa (en edición, solo de la generación del grupo).
             'students' => StudentProfile::query()
                 ->whereHas('enrollments', fn ($q) => $q

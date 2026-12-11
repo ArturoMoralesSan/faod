@@ -173,7 +173,11 @@ export interface HistoryCourse {
 }
 
 export interface AcademicHistoryData {
-    periods: { id: number | null; name: string | null; courses: HistoryCourse[] }[];
+    periods: {
+        id: number | null;
+        name: string | null;
+        courses: HistoryCourse[];
+    }[];
     summary: {
         standing: 'regular' | 'irregular';
         pending_subjects: string[];
@@ -193,4 +197,54 @@ export interface ApprovalEvent {
     comment: string | null;
     created_at: string;
     user: { id: number; name: string } | null;
+}
+
+/** Plan de estudios que se puede elegir para un grupo. */
+export interface StudyPlanOption {
+    id: number;
+    academic_program_id: number;
+    name: string;
+    version: string;
+    is_active: boolean;
+}
+
+/** Asignatura de un plan en un semestre. */
+export interface PlanSubjectRow {
+    study_plan_id: number;
+    period_number: number;
+    is_required: boolean | number;
+    id: number;
+    code: string;
+    name: string;
+}
+
+/** Generación con el plan que se propone para sus grupos. */
+export interface CohortOption {
+    id: number;
+    name: string;
+    academic_program_id: number;
+    academic_program: { id: number; code: string } | null;
+    suggested_plan_id: number | null;
+}
+
+/** Periodo de captura de calificaciones (App\Models\GradeCaptureWindow). */
+export interface CaptureWindow {
+    id: number;
+    partial: number | null;
+    label: string;
+    state: 'abierto' | 'programado' | 'cerrado';
+    opens_at: string | null;
+    closes_at: string | null;
+    opened_at: string | null;
+    closed_at: string | null;
+    opener: { name: string } | null;
+    closer: { name: string } | null;
+}
+
+/** Periodos de captura de un periodo escolar, para Control Escolar. */
+export interface GradeCaptureState {
+    period: { id: number; name: string };
+    windows: CaptureWindow[];
+    partials: number[];
+    canManage: boolean;
 }

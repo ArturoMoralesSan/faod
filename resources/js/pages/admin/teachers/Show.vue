@@ -51,7 +51,7 @@ const props = defineProps<{
         years_experience: number | null;
         status: string;
         professional_biography: string | null;
-        people: PersonName & { id: number };
+        people: PersonName & { id: number; cv_path?: string | null };
         specialties: Option[];
         knowledge_areas: Option[];
         degrees: Degree[];
@@ -251,7 +251,19 @@ defineOptions({
             :action-href="canEdit ? admin.people.edit(teacher.people.id).url : ''"
         >
             <template #details>
-                <div class="mt-2"><StatusBadge :value="teacher.status" /></div>
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                    <StatusBadge :value="teacher.status" />
+                    <!-- Currículum que el docente carga desde Mi cuenta. -->
+                    <a
+                        v-if="teacher.people.cv_path"
+                        :href="admin.people.cv.show(teacher.people.id).url"
+                        target="_blank"
+                        rel="noopener"
+                        class="inline-flex items-center gap-1 rounded-full border border-[#E3E5E8] px-2.5 py-0.5 text-xs font-semibold text-[#B50000] hover:bg-[#FBEBEB]"
+                    >
+                        <FileText class="size-3.5" /> Ver CV
+                    </a>
+                </div>
             </template>
         </PageHeader>
 

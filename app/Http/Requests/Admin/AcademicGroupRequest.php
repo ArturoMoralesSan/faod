@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Cohort;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,6 +29,16 @@ class AcademicGroupRequest extends FormRequest
             ],
             'capacity' => ['nullable', 'integer', 'min:1'],
 
+            // Plan de estudios del programa de la generación: de él salen las materias.
+            'study_plan_id' => [
+                'nullable',
+                Rule::exists('study_plans', 'id')->where(
+                    'academic_program_id',
+                    Cohort::whereKey($this->input('cohort_id'))->value('academic_program_id'),
+                ),
+            ],
+            'include_optional' => ['boolean'],
+
             // No más alumnos que el cupo del grupo.
             'student_ids' => ['nullable', 'array', ...($this->filled('capacity') ? ['max:'.(int) $this->input('capacity')] : [])],
             'student_ids.*' => ['integer', 'exists:student_profiles,id'],
@@ -38,6 +49,7 @@ class AcademicGroupRequest extends FormRequest
     {
         return [
             'student_ids.max' => 'El grupo tiene cupo para :max alumnos.',
+            'study_plan_id.exists' => 'Elige un plan de estudios del programa de la generación.',
         ];
     }
 }

@@ -1,127 +1,58 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import {
-    UserRound,
-    ShieldCheck,
-    Palette,
-    ChevronRight,
-    Settings2,
-} from 'lucide-vue-next';
+import { ShieldCheck, UserRound } from 'lucide-vue-next';
 
-import Heading from '@/components/Heading.vue';
-import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
-
-import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-
 import type { NavItem } from '@/types';
 
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Perfil',
-        href: editProfile(),
-        icon: UserRound,
-    },
-    {
-        title: 'Seguridad',
-        href: editSecurity(),
-        icon: ShieldCheck,
-    }
+/**
+ * Configuración de la cuenta: secciones a la izquierda y la elegida a la derecha. Mismo lenguaje visual que el resto del sistema (neutro + rojo FAOD).
+ */
+const sidebarNavItems: (NavItem & { description: string })[] = [
+    { title: 'Perfil', description: 'Tus datos y tu información en la facultad', href: editProfile(), icon: UserRound },
+    { title: 'Seguridad', description: 'Contraseña y métodos de acceso', href: editSecurity(), icon: ShieldCheck },
 ];
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
+
 </script>
 
 <template>
-    <div
-        class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F2F7F4] p-4 sm:p-5"
-    >
-        <div
-            class="rounded-2xl border border-[#DCE7DF] bg-white p-5 sm:p-6"
-        >
-            <div class="flex items-start gap-3">
-                <div
-                    class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF3EC] text-[#187744]"
-                >
-                    <Settings2 :size="22" />
-                </div>
-
-                <div class="min-w-0 flex-1">
-                    <Heading
-                        title="Configuración"
-                        description="Administra tu perfil y personaliza la configuración de tu cuenta."
-                    />
-                </div>
-            </div>
-        </div>
-
-        <div class="flex flex-col gap-5 lg:flex-row lg:items-start">
-            <aside class="w-full shrink-0 lg:sticky lg:top-5 lg:w-60">
-                <div
-                    class="rounded-2xl border border-[#DCE7DF] bg-white p-3"
-                >
-                    <p
-                        class="px-3 pb-3 pt-2 text-xs font-semibold uppercase tracking-wider text-[#84958A]"
-                    >
-                        Cuenta
-                    </p>
-
-                    <nav
-                        class="flex flex-col gap-1"
-                        aria-label="Configuración"
-                    >
+    <div class="flex h-full flex-1 flex-col bg-[#F7F8FA] p-4 sm:p-6">
+        <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 lg:flex-row lg:items-start">
+            <!-- Identidad y navegación -->
+            <aside class="w-full shrink-0 lg:sticky lg:top-6 lg:w-64">
+                <div class="overflow-hidden rounded-2xl border border-[#E3E5E8] bg-white">
+                    <p class="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-[#858B93]">Mi cuenta</p>
+                    <nav class="flex flex-col gap-1 p-2" aria-label="Configuración">
                         <Link
                             v-for="item in sidebarNavItems"
                             :key="toUrl(item.href)"
                             :href="item.href"
-                            :class="[
-                                'group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors duration-200',
-                                isCurrentOrParentUrl(item.href)
-                                    ? 'bg-[#EAF3EC] text-[#187744]'
-                                    : 'text-[#435D4C] hover:bg-[#F2F7F4] hover:text-[#187744]',
-                            ]"
-                            :aria-current="
-                                isCurrentOrParentUrl(item.href)
-                                    ? 'page'
-                                    : undefined
-                            "
+                            class="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors"
+                            :class="isCurrentOrParentUrl(item.href) ? 'bg-[#FBEBEB]' : 'hover:bg-[#F4F5F6]'"
+                            :aria-current="isCurrentOrParentUrl(item.href) ? 'page' : undefined"
                         >
-                            <component
-                                :is="item.icon"
-                                :size="19"
-                                :class="[
-                                    'shrink-0 transition-colors',
-                                    isCurrentOrParentUrl(item.href)
-                                        ? 'text-[#187744]'
-                                        : 'text-[#84958A] group-hover:text-[#187744]',
-                                ]"
-                            />
-
-                            <span class="flex-1">
-                                {{ item.title }}
+                            <span
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors"
+                                :class="isCurrentOrParentUrl(item.href) ? 'bg-[#B50000] text-white' : 'bg-[#F1F2F4] text-[#525960] group-hover:text-[#B50000]'"
+                            >
+                                <component :is="item.icon" :size="18" />
                             </span>
-
-                            <ChevronRight
-                                v-if="isCurrentOrParentUrl(item.href)"
-                                :size="16"
-                                class="shrink-0 text-[#187744]"
-                            />
+                            <span class="min-w-0">
+                                <span class="block text-sm font-semibold" :class="isCurrentOrParentUrl(item.href) ? 'text-[#B50000]' : 'text-[#292D32]'">{{ item.title }}</span>
+                                <span class="block truncate text-xs text-[#858B93]">{{ item.description }}</span>
+                            </span>
                         </Link>
                     </nav>
                 </div>
             </aside>
 
-            <Separator class="my-1 lg:hidden" />
-
             <main class="min-w-0 flex-1">
-                <section
-                    class="w-full space-y-5"
-                >
-                    <slot />
-                </section>
+                <slot />
             </main>
         </div>
     </div>

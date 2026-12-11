@@ -32,7 +32,9 @@ use App\Http\Controllers\Admin\EvaluationCriterionController;
 use App\Http\Controllers\Admin\EvaluationPlanController;
 use App\Http\Controllers\Admin\EvaluationScoreController;
 use App\Http\Controllers\Admin\Finance;
+use App\Http\Controllers\Admin\GradeCaptureWindowController;
 use App\Http\Controllers\Admin\GradeReportController;
+use App\Http\Controllers\Admin\GroupSchedulePlannerController;
 use App\Http\Controllers\Admin\InventoryCountController;
 use App\Http\Controllers\Admin\InventoryItemController;
 use App\Http\Controllers\Admin\InventoryMovementController;
@@ -189,12 +191,18 @@ Route::middleware(['auth', 'verified', EnsureStudentScope::class])
 
         // Fotografía (los permisos se validan en el controlador según el perfil).
         Route::get('people/{people}/photo', [PeoplePhotoController::class, 'show'])->name('people.photo.show');
+        Route::get('people/{people}/cv', [PeoplePhotoController::class, 'cv'])->name('people.cv.show');
         Route::post('people/{people}/photo', [PeoplePhotoController::class, 'update'])->name('people.photo.update');
         Route::delete('people/{people}/photo', [PeoplePhotoController::class, 'destroy'])->name('people.photo.destroy');
 
         Route::get('people/search', [PeopleController::class, 'search'])
             ->name('people.search')
             ->middleware('permission:people.view|activities.view');
+
+        // Personal administrativo: entrada del menú (Personas ya no está en el menú).
+        Route::get('staff', [PeopleController::class, 'staff'])
+            ->name('staff.index')
+            ->middleware('permission:people.view');
 
         Route::resource('people', PeopleController::class)
             ->parameters(['people' => 'people'])
@@ -615,6 +623,13 @@ Route::middleware(['auth', 'verified', EnsureStudentScope::class])
         });
 
         Route::middleware('permission:schedules.edit')->group(function () {
+            // Tablero visual para armar el horario del grupo.
+            Route::get('groups/{group}/planner', [GroupSchedulePlannerController::class, 'show'])
+                ->name('groups.planner');
+            // Agrega las materias del plan de estudios que le falten al grupo.
+            Route::post('groups/{group}/load-plan-subjects', [AcademicGroupController::class, 'loadPlanSubjects'])
+                ->name('groups.load-plan-subjects');
+
             Route::post('groups/{group}/sections', [ClassSectionController::class, 'store'])
                 ->name('groups.sections.store');
             Route::put('class-sections/{class_section}', [ClassSectionController::class, 'update'])
@@ -785,6 +800,16 @@ Route::middleware(['auth', 'verified', EnsureStudentScope::class])
         Route::post('courses/{class_section}/review', [GradeReportController::class, 'review'])
             ->name('courses.review')
             ->middleware('permission:grades.authorize');
+
+        // Periodos de captura de calificaciones: Control Escolar los activa y cierra.
+        Route::middleware('permission:grade-capture.manage')->group(function () {
+            Route::post('academic-periods/{period}/grade-capture', [GradeCaptureWindowController::class, 'store'])
+                ->name('grade-capture.store');
+            Route::put('grade-capture/{window}', [GradeCaptureWindowController::class, 'update'])
+                ->name('grade-capture.update');
+            Route::post('grade-capture/{window}/close', [GradeCaptureWindowController::class, 'close'])
+                ->name('grade-capture.close');
+        });
 
         Route::middleware('permission:academic-load.edit')->group(function () {
             Route::post('students/{student}/courses', [CourseEnrollmentController::class, 'store'])

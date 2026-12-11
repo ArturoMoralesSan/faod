@@ -7,12 +7,13 @@ import DataTable from '@/components/admin/DataTable.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FilterChip from '@/components/admin/FilterChip.vue';
 import FilterSelect from '@/components/admin/FilterSelect.vue';
+import GradeCapturePanel from '@/components/admin/GradeCapturePanel.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { filterValue, useIndexFilters } from '@/composables/useIndexFilters';
 import { enumOptions, formatDateTime, fullName, label, recordOptions } from '@/lib/admin';
 import admin from '@/routes/admin';
-import type { Option, Paginated, PersonName } from '@/types/admin';
+import type { GradeCaptureState, Option, Paginated, PersonName } from '@/types/admin';
 
 interface Section {
     id: number;
@@ -30,6 +31,7 @@ const props = defineProps<{
     filters: { status?: string; search?: string; academic_program_id?: string; academic_period_id?: number | string | null };
     periods: Option[];
     programs: Option[];
+    capture: GradeCaptureState | null;
 }>();
 
 const { filters, hasFilters, submit, clear } = useIndexFilters(() => admin.gradeReports.index().url, {
@@ -62,10 +64,12 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-hidden bg-[#F7F8FA] p-4 sm:p-6">
         <PageHeader
             title="Actas y calificaciones"
-            description="Control Escolar revisa las actas que envían los docentes, las autoriza o las devuelve, y atiende las solicitudes de corrección."
+            description="Control Escolar abre y cierra los periodos de captura, revisa las actas que envían los docentes, las autoriza o las devuelve, y atiende las solicitudes de corrección."
             section="Control Escolar"
             :icon="FileCheck2"
         />
+
+        <GradeCapturePanel v-if="capture" :capture="capture" />
 
         <!-- Conteo por estado -->
         <div class="grid grid-cols-2 gap-3 md:grid-cols-4">

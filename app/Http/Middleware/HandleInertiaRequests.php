@@ -73,7 +73,10 @@ class HandleInertiaRequests extends Middleware
                 },
             ],
 
-            'profile' => fn () => $request->user()?->profile,
+            // Foto de perfil (la de su ficha de persona) para el menú y Mi cuenta.
+            'profile' => fn () => ($people = $request->user()?->people) && $people->photo_path
+                ? ['avatar_url' => route('admin.people.photo.show', [$people, 'v' => $people->updated_at?->timestamp])]
+                : null,
 
             'sidebarOpen' => ! $request->hasCookie('sidebar_state')
                 || $request->cookie('sidebar_state') === 'true',

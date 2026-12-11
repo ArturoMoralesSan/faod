@@ -1,753 +1,366 @@
 <script setup lang="ts">
-import {
-    Form,
-    Head,
-    Link,
-    usePage,
-} from '@inertiajs/vue3';
-import {
-    Award,
-    Check,
-    CircleUserRound,
-    Image,
-    Mail,
-    MapPin,
-    QrCode,
-    Save,
-    ShieldCheck,
-    Sparkles,
-    Star,
-    UserRound,
-} from 'lucide-vue-next';
-import QRCode from 'qrcode';
-import {
-    computed,
-    onMounted,
-    ref,
-} from 'vue';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { BadgeCheck, BriefcaseBusiness, Camera, CircleAlert, Eye, FileText, GraduationCap, IdCard, Mail, Save, Trash2, Upload, UserRound, UserRoundCheck } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-
 import AdminButton from '@/components/admin/AdminButton.vue';
-import AdminCard from '@/components/admin/AdminCard.vue';
-import PageHeader from '@/components/admin/PageHeader.vue';
-import DeleteUser from '@/components/DeleteUser.vue';
-import InputError from '@/components/InputError.vue';
-
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-
+import FormInput from '@/components/admin/FormInput.vue';
+import { formatDate, formatDateTime, label } from '@/lib/admin';
 import { edit } from '@/routes/profile';
+import cv from '@/routes/profile/cv';
+import photo from '@/routes/profile/photo';
 import { send } from '@/routes/verification';
+
+interface Person {
+    full_name: string;
+    curp: string | null;
+    phone: string | null;
+    personal_email: string | null;
+    birth_date: string | null;
+    photo_url: string | null;
+    cv: { name: string | null; uploaded_at: string | null; url: string } | null;
+    student: { registration_number: string; program: string | null; cohort: string | null; status: string | null } | null;
+    teacher: { employee_number: string | null; title: string | null } | null;
+    staff: { employee_number: string | null; position: string | null; department: string | null } | null;
+}
+
+const props = defineProps<{
+    mustVerifyEmail: boolean;
+    status?: string;
+    person: Person | null;
+}>();
 
 defineOptions({
     layout: {
-        breadcrumbs: [
-            {
-                title: 'Configuración del perfil',
-                href: edit(),
-            },
-        ],
+        breadcrumbs: [{ title: 'Mi cuenta', href: edit() }],
     },
 });
 
-/*
-|--------------------------------------------------------------------------
-| Interfaces
-|--------------------------------------------------------------------------
-*/
-
-interface User {
-    id: number;
-    name: string;
-    email: string;
-    email_verified_at: string | null;
-    qr_token: string | null;
-}
-
-interface Profile {
-    phone: string | null;
-    birth_date: string | null;
-    avatar: string | null;
-    city: string | null;
-    country: string | null;
-}
-
-interface Level {
-    id: number;
-    name: string;
-    min_points: number;
-    max_points: number | null;
-}
-
-interface Gamification {
-    points: number;
-    current_level: Level | null;
-    next_level: Level | null;
-    progress: number;
-    points_to_next_level: number;
-}
-
-/*
-|--------------------------------------------------------------------------
-| Página
-|--------------------------------------------------------------------------
-*/
-
 const page = usePage();
+const user = computed(() => page.props.auth.user as { name: string; email: string; email_verified_at: string | null });
+const roles = computed(() => ((page.props.auth as { roles?: { id: number; name: string }[] }).roles ?? []));
+const activeRole = computed(() => (page.props.auth as { activeRole?: { name: string } | null }).activeRole?.name);
 
-const user = computed(
-    () => page.props.auth.user as unknown as User,
+const form = useForm({ name: user.value.name, email: user.value.email });
+
+/* ---------------------------- Foto de perfil ---------------------------- */
+
+const photoUrl = computed(() => (page.props.profile as { avatar_url?: string | null } | null | undefined)?.avatar_url ?? null);
+const photoInput = ref<HTMLInputElement | null>(null);
+const photoForm = useForm<{ photo: File | null }>({ photo: null });
+
+const initials = computed(() =>
+    user.value.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => word[0]?.toUpperCase())
+        .join(''),
 );
 
-const profile = computed(
-    () => page.props.profile as Profile | null,
-);
+/** Al elegir el archivo se sube de inmediato. */
+const uploadPhoto = (event: Event): void => {
+    const file = (event.target as HTMLInputElement).files?.[0];
 
-const gamification = computed(
-    () => page.props.gamification as Gamification | undefined,
-);
-
-/*
-|--------------------------------------------------------------------------
-| QR del usuario
-|--------------------------------------------------------------------------
-*/
-
-const userQrCode = ref<string | null>(null);
-
-const generateUserQrCode = async (): Promise<void> => {
-    if (!user.value.qr_token) {
-        console.warn('El usuario no tiene qr_token.');
-
+    if (!file) {
         return;
     }
 
-    try {
-        userQrCode.value = await QRCode.toDataURL(
-            user.value.qr_token,
-            {
-                width: 400,
-                margin: 2,
-                errorCorrectionLevel: 'H',
-            },
-        );
-    } catch (error) {
-        console.error('Error generando QR del usuario:', error);
+    photoForm.photo = file;
+    photoForm.post(photo.update().url, {
+        preserveScroll: true,
+        forceFormData: true,
+        onFinish: () => {
+            photoForm.reset();
+
+            if (photoInput.value) {
+                photoInput.value.value = '';
+            }
+        },
+    });
+};
+
+const removePhoto = (): void => {
+    if (confirm('¿Quitar tu foto de perfil?')) {
+        router.delete(photo.destroy().url, { preserveScroll: true });
     }
 };
 
-onMounted(() => {
-    generateUserQrCode();
+/* ------------------------------ Currículum ------------------------------ */
+
+const cvInput = ref<HTMLInputElement | null>(null);
+const cvForm = useForm<{ cv: File | null }>({ cv: null });
+
+const uploadCv = (event: Event): void => {
+    const file = (event.target as HTMLInputElement).files?.[0];
+
+    if (!file) {
+        return;
+    }
+
+    cvForm.cv = file;
+    cvForm.post(cv.update().url, {
+        preserveScroll: true,
+        forceFormData: true,
+        onFinish: () => {
+            cvForm.reset();
+
+            if (cvInput.value) {
+                cvInput.value.value = '';
+            }
+        },
+    });
+};
+
+const removeCv = (): void => {
+    if (confirm('¿Quitar tu currículum?')) {
+        router.delete(cv.destroy().url, { preserveScroll: true });
+    }
+};
+
+/** Datos principales junto a la foto: matrícula, puesto o número de empleado. */
+const mainFacts = computed(() => {
+    const person = props.person;
+
+    return [
+        person?.student ? `Matrícula ${person.student.registration_number}` : null,
+        person?.student?.program ?? null,
+        person?.teacher ? `Docente${person.teacher.employee_number ? ' · ' + person.teacher.employee_number : ''}` : null,
+        person?.staff?.position ?? null,
+    ].filter(Boolean) as string[];
 });
 
-/*
-|--------------------------------------------------------------------------
-| Avatar
-|--------------------------------------------------------------------------
-*/
-
-const avatarPreview = ref<string | null>(null);
-
-const handleAvatarChange = (event: Event): void => {
-    const target = event.target as HTMLInputElement;
-
-    if (!target.files || !target.files[0]) {
-        avatarPreview.value = null;
-
-        return;
-    }
-
-    if (avatarPreview.value) {
-        URL.revokeObjectURL(avatarPreview.value);
-    }
-
-    avatarPreview.value = URL.createObjectURL(target.files[0]);
+const submit = (): void => {
+    form.patch(ProfileController.update.url(), { preserveScroll: true });
 };
+
+/** Perfiles de la persona en la facultad, como tarjetas. */
+const profiles = computed(() => {
+    const person = props.person;
+
+    if (!person) {
+        return [];
+    }
+
+    return [
+        person.student && {
+            key: 'student',
+            icon: GraduationCap,
+            title: 'Alumno',
+            tone: 'bg-[#EEF3FB] text-[#2F5DA8]',
+            facts: [
+                ['Matrícula', person.student.registration_number],
+                ['Programa', person.student.program],
+                ['Generación', person.student.cohort],
+                ['Situación', person.student.status ? label(person.student.status) : null],
+            ],
+        },
+        person.teacher && {
+            key: 'teacher',
+            icon: UserRoundCheck,
+            title: 'Docente',
+            tone: 'bg-[#EAF6EF] text-[#187744]',
+            facts: [
+                ['No. de empleado', person.teacher.employee_number],
+                ['Título', person.teacher.title],
+            ],
+        },
+        person.staff && {
+            key: 'staff',
+            icon: BriefcaseBusiness,
+            title: 'Personal administrativo',
+            tone: 'bg-[#FDF6E7] text-[#8A5A00]',
+            facts: [
+                ['Puesto', person.staff.position],
+                ['Departamento', person.staff.department],
+                ['No. de empleado', person.staff.employee_number],
+            ],
+        },
+    ].filter(Boolean) as { key: string; icon: typeof GraduationCap; title: string; tone: string; facts: [string, string | null][] }[];
+});
+
+const personalFacts = computed(() =>
+    props.person
+        ? ([
+              ['Nombre completo', props.person.full_name],
+              ['CURP', props.person.curp],
+              ['Teléfono', props.person.phone],
+              ['Correo personal', props.person.personal_email],
+              ['Fecha de nacimiento', props.person.birth_date ? formatDate(props.person.birth_date) : null],
+          ] as [string, string | null][])
+        : [],
+);
 </script>
 
 <template>
-    <Head title="Configuración del perfil" />
+    <Head title="Mi cuenta" />
 
-    <div
-        class="flex h-full flex-1 flex-col gap-5 overflow-x-auto bg-[#F2F7F4] p-4 sm:p-5"
-    >
-        <!-- Cabecera -->
-
-        <PageHeader
-            title="Mi perfil"
-            description="Administra tu información personal, consulta tus puntos y accede a tu código QR."
-            section="Configuración de cuenta"
-            :icon="CircleUserRound"
-        />
-
-        <!-- Gamificación -->
-
-        <AdminCard
-            v-if="gamification"
-            title="Mi progreso"
-            description="Consulta tus puntos acumulados y tu avance en el sistema de recompensas."
-            :icon="Award"
-        >
-            <div class="flex flex-col gap-6">
-                <!-- Nivel y puntos -->
-
-                <div
-                    class="flex flex-col gap-4 rounded-xl border border-[#DCE7DF] bg-[#F7FAF8] p-5 sm:flex-row sm:items-center sm:justify-between"
-                >
-                    <div class="flex items-center gap-4">
-                        <div
-                            class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#E1EFE5] text-[#187744]"
-                        >
-                            <Award :size="28" />
-                        </div>
-
-                        <div>
-                            <p class="text-sm text-[#718477]">
-                                Nivel actual
-                            </p>
-
-                            <h2 class="mt-1 text-xl font-semibold text-[#244334]">
-                                {{
-                                    gamification.current_level?.name ??
-                                    'Sin nivel'
-                                }}
-                            </h2>
-                        </div>
+    <div class="flex flex-col gap-6">
+        <!-- Foto y datos principales -->
+        <section class="overflow-hidden rounded-2xl border border-[#E3E5E8] bg-white">
+            <div class="h-20 bg-gradient-to-r from-[#B50000] via-[#C93A3A] to-[#E07A7A]" aria-hidden="true" />
+            <div class="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:px-6">
+                <div class="relative -mt-12 shrink-0 self-center sm:self-auto">
+                    <div class="flex size-28 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#B50000] text-3xl font-semibold text-white shadow-md">
+                        <img v-if="photoUrl" :src="photoUrl" alt="Tu foto de perfil" class="size-full object-cover" />
+                        <span v-else>{{ initials }}</span>
                     </div>
+                    <button
+                        v-if="person"
+                        type="button"
+                        class="absolute bottom-1 right-1 flex size-9 items-center justify-center rounded-full border-2 border-white bg-[#292D32] text-white shadow transition hover:bg-[#B50000]"
+                        :disabled="photoForm.processing"
+                        title="Cambiar foto"
+                        @click="photoInput?.click()"
+                    >
+                        <Camera :size="16" />
+                    </button>
+                    <input ref="photoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="uploadPhoto" />
+                </div>
 
-                    <div class="sm:text-right">
-                        <p class="text-3xl font-bold tracking-tight text-[#187744]">
-                            {{
-                                gamification.points.toLocaleString('es-MX')
-                            }}
-                        </p>
-
-                        <p class="mt-1 text-sm text-[#718477]">
-                            puntos acumulados
-                        </p>
+                <div class="min-w-0 flex-1 text-center sm:pb-1 sm:text-left">
+                    <h2 class="truncate font-['Manrope',sans-serif] text-xl font-bold text-[#292D32]">{{ person?.full_name ?? user.name }}</h2>
+                    <p class="truncate text-sm text-[#858B93]">{{ user.email }}</p>
+                    <div v-if="mainFacts.length || activeRole" class="mt-2 flex flex-wrap justify-center gap-1.5 sm:justify-start">
+                        <span v-if="activeRole" class="rounded-full bg-[#FBEBEB] px-2.5 py-0.5 text-xs font-semibold text-[#B50000]">{{ label(activeRole) }}</span>
+                        <span v-for="fact in mainFacts" :key="fact" class="rounded-full bg-[#F1F2F4] px-2.5 py-0.5 text-xs font-medium text-[#525960]">{{ fact }}</span>
                     </div>
                 </div>
 
-                <!-- Barra de progreso -->
+                <div v-if="person" class="flex justify-center gap-2 sm:pb-1">
+                    <AdminButton variant="secondary" :icon="Camera" :loading="photoForm.processing" loading-text="Subiendo..." @click="photoInput?.click()">
+                        {{ photoUrl ? 'Cambiar foto' : 'Agregar foto' }}
+                    </AdminButton>
+                    <AdminButton v-if="photoUrl" variant="secondary" :icon="Trash2" @click="removePhoto">Quitar</AdminButton>
+                </div>
+            </div>
+            <p v-if="photoForm.errors.photo || page.props.errors?.photo" class="border-t border-[#EEC7C7] bg-[#FBEBEB] px-6 py-2 text-sm text-[#910000]">
+                {{ photoForm.errors.photo ?? page.props.errors?.photo }}
+            </p>
+            <p v-else-if="person" class="border-t border-[#F1F2F4] px-6 py-2 text-xs text-[#858B93]">JPG, PNG o WebP de hasta 4 MB. Es la misma foto de tu expediente.</p>
+        </section>
 
+        <!-- Datos de la cuenta -->
+        <section class="rounded-2xl border border-[#E3E5E8] bg-white">
+            <header class="flex items-center gap-3 border-b border-[#E3E5E8] px-5 py-4 sm:px-6">
+                <span class="flex size-9 items-center justify-center rounded-lg bg-[#FBEBEB] text-[#B50000]"><UserRound :size="18" /></span>
                 <div>
-                    <div class="mb-2 flex items-center justify-between gap-3">
-                        <span class="text-sm font-semibold text-[#244334]">
-                            Progreso al siguiente nivel
-                        </span>
+                    <h2 class="font-['Manrope',sans-serif] text-base font-bold text-[#292D32]">Datos de la cuenta</h2>
+                    <p class="text-xs text-[#858B93]">El nombre que ves en el sistema y el correo con el que entras.</p>
+                </div>
+            </header>
 
-                        <span class="rounded-full bg-[#E1EFE5] px-3 py-1 text-sm font-semibold text-[#187744]">
-                            {{ gamification.progress }}%
-                        </span>
-                    </div>
+            <form class="grid gap-5 p-5 sm:grid-cols-2 sm:p-6" @submit.prevent="submit">
+                <FormInput id="name" v-model="form.name" label="Nombre" autocomplete="name" :error="form.errors.name" required />
+                <FormInput id="email" v-model="form.email" type="email" label="Correo de acceso" autocomplete="username" :error="form.errors.email" required />
 
-                    <div
-                        class="h-3 w-full overflow-hidden rounded-full bg-[#E5ECE7]"
-                    >
-                        <div
-                            class="h-full rounded-full bg-[#187744] transition-all duration-500"
-                            :style="{
-                                width: `${gamification.progress}%`,
-                            }"
-                        />
+                <div v-if="mustVerifyEmail && !user.email_verified_at" class="flex items-start gap-3 rounded-xl border border-[#F1DDB0] bg-[#FDF6E7] p-4 text-sm text-[#8A5A00] sm:col-span-2">
+                    <Mail class="mt-0.5 size-4 shrink-0" />
+                    <div>
+                        Tu correo aún no está verificado.
+                        <Link :href="send()" as="button" class="font-semibold underline underline-offset-4">Reenviar el correo de verificación</Link>
+                        <p v-if="status === 'verification-link-sent'" class="mt-1 font-semibold">Te enviamos un nuevo enlace.</p>
                     </div>
                 </div>
 
-                <!-- Niveles -->
+                <div class="flex items-center justify-end gap-3 border-t border-[#E3E5E8] pt-5 sm:col-span-2">
+                    <span v-if="form.recentlySuccessful" class="inline-flex items-center gap-1 text-sm text-[#187744]"><BadgeCheck :size="16" /> Guardado</span>
+                    <AdminButton type="submit" :icon="Save" :loading="form.processing" :disabled="!form.isDirty" loading-text="Guardando...">Guardar cambios</AdminButton>
+                </div>
+            </form>
+        </section>
 
-                <div class="grid gap-4 md:grid-cols-2">
-                    <div
-                        class="rounded-xl border border-[#DCE7DF] bg-white p-4"
-                    >
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1EFE5] text-[#187744]"
-                            >
-                                <Star :size="20" />
-                            </div>
-
-                            <div>
-                                <p class="text-xs font-medium uppercase tracking-wide text-[#718477]">
-                                    Nivel actual
-                                </p>
-
-                                <p class="mt-1 font-semibold text-[#244334]">
-                                    {{
-                                        gamification.current_level?.name ??
-                                        'Sin nivel'
-                                    }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <p
-                            v-if="gamification.current_level"
-                            class="mt-4 text-sm text-[#718477]"
-                        >
-                            Desde
-                            {{
-                                gamification.current_level.min_points.toLocaleString(
-                                    'es-MX',
-                                )
-                            }}
-                            puntos
-                        </p>
-                    </div>
-
-                    <div
-                        class="rounded-xl border border-[#DCE7DF] bg-white p-4"
-                    >
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1EFE5] text-[#187744]"
-                            >
-                                <Sparkles :size="20" />
-                            </div>
-
-                            <div>
-                                <p class="text-xs font-medium uppercase tracking-wide text-[#718477]">
-                                    Siguiente nivel
-                                </p>
-
-                                <template v-if="gamification.next_level">
-                                    <p class="mt-1 font-semibold text-[#244334]">
-                                        {{ gamification.next_level.name }}
-                                    </p>
-                                </template>
-
-                                <p
-                                    v-else
-                                    class="mt-1 font-semibold text-[#187744]"
-                                >
-                                    ¡Nivel máximo!
-                                </p>
-                            </div>
-                        </div>
-
-                        <p
-                            v-if="gamification.next_level"
-                            class="mt-4 text-sm text-[#718477]"
-                        >
-                            Faltan
-                            {{
-                                gamification.points_to_next_level.toLocaleString(
-                                    'es-MX',
-                                )
-                            }}
-                            puntos
-                        </p>
-                    </div>
+        <!-- Currículum -->
+        <section v-if="person" class="rounded-2xl border border-[#E3E5E8] bg-white">
+            <div class="flex items-center gap-3 border-b border-[#E3E5E8] px-5 py-4 sm:px-6">
+                <span class="flex size-9 items-center justify-center rounded-lg bg-[#FBEBEB] text-[#B50000]"><FileText :size="18" /></span>
+                <div>
+                    <h2 class="font-['Manrope',sans-serif] text-base font-bold text-[#292D32]">Currículum (CV)</h2>
+                    <p class="text-xs text-[#858B93]">En PDF, de hasta 10 MB. Lo pueden consultar Control Escolar y administración en tu expediente.</p>
                 </div>
             </div>
-        </AdminCard>
 
-        <!-- Código QR -->
-
-        <AdminCard
-            title="Mi código QR"
-            description="Identifícate en taquilla para acumular puntos y asociar tus compras a tu cuenta."
-            :icon="QrCode"
-        >
-            <div
-                class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between"
-            >
-                <div class="flex-1">
-                    <div class="flex items-start gap-3">
-                        <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E1EFE5] text-[#187744]"
-                        >
-                            <ShieldCheck :size="21" />
-                        </div>
-
-                        <div>
-                            <h3 class="font-semibold text-[#244334]">
-                                Código personal
-                            </h3>
-
-                            <p class="mt-1 max-w-xl text-sm leading-6 text-[#718477]">
-                                Este código QR es único para tu cuenta. Preséntalo
-                                al realizar tus compras para facilitar tu
-                                identificación y el registro de tus puntos.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div
-                        class="mt-5 rounded-xl border border-[#DCE7DF] bg-[#F7FAF8] p-4"
-                    >
-                        <div class="flex items-center gap-3">
-                            <Check
-                                class="h-5 w-5 shrink-0 text-[#187744]"
-                            />
-
-                            <p class="text-sm text-[#435D4C]">
-                                Conserva tu cuenta actualizada para disfrutar de
-                                las ventajas del programa de recompensas.
-                            </p>
-                        </div>
-                    </div>
+            <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+                <div v-if="person.cv" class="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-4 py-3">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-bold text-[#B50000] shadow-sm">PDF</span>
+                    <span class="min-w-0">
+                        <span class="block truncate text-sm font-semibold text-[#292D32]">{{ person.cv.name ?? 'Currículum.pdf' }}</span>
+                        <span class="block text-xs text-[#858B93]">Cargado {{ formatDateTime(person.cv.uploaded_at) }}</span>
+                    </span>
                 </div>
+                <p v-else class="flex-1 text-sm text-[#858B93]">Todavía no has cargado tu currículum.</p>
 
-                <div class="flex justify-center lg:justify-end">
-                    <div
-                        v-if="userQrCode"
-                        class="rounded-2xl border border-[#DCE7DF] bg-white p-4"
-                    >
-                        <img
-                            :src="userQrCode"
-                            alt="Código QR personal"
-                            class="h-52 w-52 sm:h-56 sm:w-56"
-                        />
-                    </div>
-
-                    <div
-                        v-else-if="user.qr_token"
-                        class="flex h-56 w-56 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#BFCFC6] bg-white"
-                    >
-                        <QrCode class="h-8 w-8 text-[#718477]" />
-
-                        <span class="text-sm text-[#718477]">
-                            Generando QR...
-                        </span>
-                    </div>
-
-                    <div
-                        v-else
-                        class="flex h-56 w-56 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#BFCFC6] bg-white p-6 text-center"
-                    >
-                        <QrCode class="h-8 w-8 text-[#84958A]" />
-
-                        <span class="text-sm text-[#718477]">
-                            No hay un código QR disponible para esta cuenta.
-                        </span>
-                    </div>
+                <div class="flex flex-wrap gap-2">
+                    <a v-if="person.cv" :href="person.cv.url" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-5 text-[13px] font-semibold text-[#383D43] hover:bg-[#F1F2F4]">
+                        <Eye :size="16" /> Ver
+                    </a>
+                    <AdminButton :variant="person.cv ? 'secondary' : 'primary'" :icon="Upload" :loading="cvForm.processing" loading-text="Cargando..." @click="cvInput?.click()">
+                        {{ person.cv ? 'Reemplazar' : 'Cargar CV' }}
+                    </AdminButton>
+                    <AdminButton v-if="person.cv" variant="secondary" :icon="Trash2" @click="removeCv">Quitar</AdminButton>
+                    <input ref="cvInput" type="file" accept="application/pdf" class="hidden" @change="uploadCv" />
                 </div>
             </div>
-        </AdminCard>
+            <p v-if="cvForm.errors.cv || page.props.errors?.cv" class="border-t border-[#EEC7C7] bg-[#FBEBEB] px-6 py-2 text-sm text-[#910000]">
+                {{ cvForm.errors.cv ?? page.props.errors?.cv }}
+            </p>
+        </section>
 
-        <!-- Formulario del perfil -->
+        <!-- En la facultad -->
+        <section v-if="person" class="rounded-2xl border border-[#E3E5E8] bg-white">
+            <header class="flex items-center gap-3 border-b border-[#E3E5E8] px-5 py-4 sm:px-6">
+                <span class="flex size-9 items-center justify-center rounded-lg bg-[#FBEBEB] text-[#B50000]"><IdCard :size="18" /></span>
+                <div>
+                    <h2 class="font-['Manrope',sans-serif] text-base font-bold text-[#292D32]">Tu información en la facultad</h2>
+                    <p class="text-xs text-[#858B93]">Solo consulta. Si algún dato es incorrecto, pide a Control Escolar o a administración que lo corrija.</p>
+                </div>
+            </header>
 
-        <Form
-            v-bind="ProfileController.update.form()"
-            enctype="multipart/form-data"
-            class="flex flex-col gap-5"
-            v-slot="{ errors, processing }"
-        >
-            <!-- Foto de perfil -->
+            <div class="flex flex-col gap-5 p-5 sm:p-6">
+                <div v-if="profiles.length" class="grid gap-4 md:grid-cols-2">
+                    <div v-for="profile in profiles" :key="profile.key" class="rounded-xl border border-[#E3E5E8] p-4">
+                        <div class="mb-3 flex items-center gap-2">
+                            <span class="flex size-8 items-center justify-center rounded-lg" :class="profile.tone"><component :is="profile.icon" :size="16" /></span>
+                            <p class="text-sm font-semibold text-[#292D32]">{{ profile.title }}</p>
+                        </div>
+                        <dl class="grid gap-2">
+                            <div v-for="[name, value] in profile.facts" :key="name" class="flex justify-between gap-4 text-sm">
+                                <dt class="text-[#858B93]">{{ name }}</dt>
+                                <dd class="text-right font-medium text-[#292D32]">{{ value || '—' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
 
-            <AdminCard
-                title="Foto de perfil"
-                description="Personaliza tu cuenta con una imagen de perfil."
-                :icon="Image"
-            >
-                <div
-                    class="flex flex-col gap-5 sm:flex-row sm:items-center"
+                <dl class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                    <div v-for="[name, value] in personalFacts" :key="name" class="border-b border-[#F1F2F4] pb-2">
+                        <dt class="text-xs text-[#858B93]">{{ name }}</dt>
+                        <dd class="text-sm font-medium text-[#292D32]">{{ value || '—' }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <p v-else class="flex items-start gap-2 rounded-xl border border-[#E3E5E8] bg-white p-4 text-sm text-[#525960]">
+            <CircleAlert class="mt-0.5 size-4 shrink-0 text-[#858B93]" />
+            Tu cuenta no está ligada a una persona registrada (alumno, docente o administrativo).
+        </p>
+
+        <!-- Roles -->
+        <section v-if="roles.length" class="rounded-2xl border border-[#E3E5E8] bg-white p-5 sm:p-6">
+            <h2 class="font-['Manrope',sans-serif] text-base font-bold text-[#292D32]">Tus roles</h2>
+            <p class="text-xs text-[#858B93]">Cambia de rol con el selector debajo del logo; el menú muestra lo de cada rol.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+                <span
+                    v-for="role in roles"
+                    :key="role.id"
+                    class="rounded-full border px-3 py-1 text-xs font-semibold"
+                    :class="role.name === activeRole ? 'border-[#B50000] bg-[#FBEBEB] text-[#B50000]' : 'border-[#E3E5E8] text-[#525960]'"
                 >
-                    <div
-                        class="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#DCE7DF] bg-[#F7FAF8]"
-                    >
-                        <img
-                            v-if="avatarPreview"
-                            :src="avatarPreview"
-                            alt="Vista previa del avatar"
-                            class="h-full w-full object-cover"
-                        />
-
-                        <img
-                            v-else-if="profile?.avatar"
-                            :src="`/storage/${profile.avatar}`"
-                            alt="Avatar actual"
-                            class="h-full w-full object-cover"
-                        />
-
-                        <div
-                            v-else
-                            class="flex flex-col items-center gap-2 text-[#84958A]"
-                        >
-                            <CircleUserRound :size="32" />
-
-                            <span class="text-xs">
-                                Sin foto
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="min-w-0 flex-1">
-                        <Label
-                            for="avatar"
-                            class="mb-2 block text-sm font-medium text-[#244334]"
-                        >
-                            Seleccionar imagen
-                        </Label>
-
-                        <Input
-                            id="avatar"
-                            type="file"
-                            name="avatar"
-                            accept="image/jpeg,image/png,image/webp"
-                            @change="handleAvatarChange"
-                        />
-
-                        <p class="mt-2 text-xs leading-5 text-[#718477]">
-                            Formatos permitidos: JPG, PNG o WebP. Tamaño máximo: 2 MB.
-                        </p>
-
-                        <InputError
-                            class="mt-2"
-                            :message="errors.avatar"
-                        />
-                    </div>
-                </div>
-            </AdminCard>
-
-            <!-- Información personal -->
-
-            <AdminCard
-                title="Información personal"
-                description="Mantén actualizados tus datos de contacto y tu información básica."
-                :icon="UserRound"
-            >
-                <div class="form-grid">
-                    <!-- Nombre -->
-
-                    <div class="form-field form-field-full">
-                        <Label for="name" class="form-label">
-                            Nombre completo
-                            <span class="form-required">*</span>
-                        </Label>
-
-                        <Input
-                            id="name"
-                            class="form-input"
-                            name="name"
-                            :default-value="user.name"
-                            required
-                            autocomplete="name"
-                            placeholder="Nombre completo"
-                        />
-
-                        <InputError
-                            class="mt-2"
-                            :message="errors.name"
-                        />
-                    </div>
-
-                    <!-- Correo -->
-
-                    <div class="form-field form-field-full">
-                        <Label for="email" class="form-label">
-                            Correo electrónico
-                            <span class="form-required">*</span>
-                        </Label>
-
-                        <Input
-                            id="email"
-                            type="email"
-                            class="form-input"
-                            name="email"
-                            :default-value="user.email"
-                            required
-                            autocomplete="username"
-                            placeholder="correo@ejemplo.com"
-                        />
-
-                        <InputError
-                            class="mt-2"
-                            :message="errors.email"
-                        />
-
-                        <!-- Verificación del correo -->
-
-                        <div
-                            v-if="
-                                page.props.mustVerifyEmail &&
-                                !user.email_verified_at
-                            "
-                            class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4"
-                        >
-                            <div class="flex items-start gap-3">
-                                <Mail
-                                    class="mt-0.5 h-5 w-5 shrink-0 text-amber-700"
-                                />
-
-                                <div>
-                                    <p class="text-sm font-medium text-amber-900">
-                                        Correo electrónico sin verificar
-                                    </p>
-
-                                    <p class="mt-1 text-sm leading-5 text-amber-800">
-                                        Tu dirección de correo electrónico aún no está verificada.
-                                    </p>
-
-                                    <Link
-                                        :href="send()"
-                                        as="button"
-                                        class="mt-2 text-sm font-semibold text-amber-900 underline underline-offset-4 hover:text-amber-700"
-                                    >
-                                        Volver a enviar el correo de verificación
-                                    </Link>
-
-                                    <p
-                                        v-if="
-                                            page.props.status ===
-                                            'verification-link-sent'
-                                        "
-                                        class="mt-3 text-sm font-medium text-[#187744]"
-                                    >
-                                        Se ha enviado un nuevo enlace de verificación a tu correo electrónico.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div
-                            v-else-if="user.email_verified_at"
-                            class="mt-3 flex items-center gap-2 text-sm text-[#187744]"
-                        >
-                            <Check class="h-4 w-4" />
-
-                            <span>
-                                Correo electrónico verificado
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Teléfono -->
-
-                    <div class="form-field">
-                        <Label for="phone" class="form-label">
-                            Teléfono
-                        </Label>
-
-                        <Input
-                            id="phone"
-                            type="tel"
-                            class="form-input"
-                            name="phone"
-                            :default-value="profile?.phone ?? ''"
-                            autocomplete="tel"
-                            placeholder="Número de teléfono"
-                        />
-
-                        <InputError
-                            class="mt-2"
-                            :message="errors.phone"
-                        />
-                    </div>
-
-                    <!-- Fecha de nacimiento -->
-
-                    <div class="form-field">
-                        <Label for="birth_date" class="form-label">
-                            Fecha de nacimiento
-                        </Label>
-
-                        <Input
-                            id="birth_date"
-                            type="date"
-                            class="form-input"
-                            name="birth_date"
-                            :default-value="profile?.birth_date ?? ''"
-                            autocomplete="bday"
-                        />
-
-                        <InputError
-                            class="mt-2"
-                            :message="errors.birth_date"
-                        />
-                    </div>
-                </div>
-            </AdminCard>
-
-            <!-- Ubicación -->
-
-            <AdminCard
-                title="Ubicación"
-                description="Agrega tu ciudad y país para completar tu información personal."
-                :icon="MapPin"
-            >
-                <div class="form-grid">
-                    <!-- Ciudad -->
-
-                    <div class="form-field">
-                        <Label for="city" class="form-label">
-                            Ciudad
-                        </Label>
-
-                        <Input
-                            id="city"
-                            type="text"
-                            class="form-input"
-                            name="city"
-                            :default-value="profile?.city ?? ''"
-                            autocomplete="address-level2"
-                            placeholder="Ciudad"
-                        />
-
-                        <InputError
-                            class="mt-2"
-                            :message="errors.city"
-                        />
-                    </div>
-
-                    <!-- País -->
-
-                    <div class="form-field">
-                        <Label for="country" class="form-label">
-                            País
-                        </Label>
-
-                        <Input
-                            id="country"
-                            type="text"
-                            class="form-input"
-                            name="country"
-                            :default-value="profile?.country ?? ''"
-                            autocomplete="country-name"
-                            placeholder="País"
-                        />
-
-                        <InputError
-                            class="mt-2"
-                            :message="errors.country"
-                        />
-                    </div>
-                </div>
-            </AdminCard>
-
-            <!-- Confirmación y acciones -->
-
-            <div class="form-info">
-                <div class="form-info-icon">
-                    <ShieldCheck class="h-5 w-5" />
-                </div>
-
-                <p class="form-info-text">
-                    Revisa tus datos antes de guardar. Tu información actualizada
-                    ayudará a identificar tu cuenta y mantener tus datos de contacto al día.
-                </p>
+                    {{ label(role.name) }}<template v-if="role.name === activeRole"> · en uso</template>
+                </span>
             </div>
-
-            <div
-                class="flex flex-col-reverse gap-3 border-t border-[#DCE7DF] pt-5 sm:flex-row sm:justify-end"
-            >
-                <AdminButton
-                    type="submit"
-                    variant="primary"
-                    :icon="Save"
-                    :loading="processing"
-                    loading-text="Guardando..."
-                >
-                    Guardar cambios
-                </AdminButton>
-            </div>
-        </Form>
-
-        <!-- Eliminación de cuenta -->
-
-        <div class="border-t border-[#DCE7DF] pt-5">
-            <DeleteUser />
-        </div>
+        </section>
     </div>
 </template>

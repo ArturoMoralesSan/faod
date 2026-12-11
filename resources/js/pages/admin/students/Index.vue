@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { GraduationCap, Plus } from 'lucide-vue-next';
+import { GraduationCap, Plus, UserPlus } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+import AdminLink from '@/components/admin/AdminLink.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import FilterChip from '@/components/admin/FilterChip.vue';
@@ -100,7 +101,18 @@ defineOptions({
             action-label="Inscribir alumno"
             :action-href="admin.students.create().url"
             action-permission="students.create"
-        />
+        >
+            <template #actions>
+                <AdminLink
+                    hide-when-denied
+                    :href="admin.people.create({ query: { profile: 'student' } }).url"
+                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-[23px] text-[13px] font-semibold text-[#383D43] transition-colors hover:border-[#B8BEC6] hover:bg-[#F1F2F4] hover:text-[#292D32]"
+                >
+                    <UserPlus class="h-4 w-4" />
+                    Nuevo alumno
+                </AdminLink>
+            </template>
+        </PageHeader>
 
         <DataTable
             v-model:search="filters.search"

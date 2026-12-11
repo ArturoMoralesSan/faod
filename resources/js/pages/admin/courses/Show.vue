@@ -3,6 +3,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import {
     BookOpenCheck,
     CalendarCheck,
+    CalendarClock,
     ClipboardList,
     FileCheck2,
     History,
@@ -133,6 +134,13 @@ const props = defineProps<{
     conditionTypes: string[];
     attendanceStatuses: string[];
     canCapture: boolean;
+    /** Periodos de captura que abre Control Escolar (App\Support\GradeCapture). */
+    capture: {
+        partials: number[];
+        final: boolean;
+        correction: boolean;
+        windows: { id: number; partial: number | null; label: string; closes_at: string | null }[];
+    };
     canAuthorize: boolean;
     canReviewPlan: boolean;
     plan: {
@@ -144,7 +152,11 @@ const props = defineProps<{
 }>();
 
 const page = usePage();
-const reportError = computed(() => (page.props.errors as Record<string, string> | undefined)?.report);
+const reportError = computed(() => {
+    const errors = page.props.errors as Record<string, string> | undefined;
+
+    return errors?.report ?? errors?.capture;
+});
 
 /** Solo el docente captura, y solo mientras el acta está en captura. */
 const editable = computed(() => props.canCapture && props.report.status === 'captura');
@@ -154,6 +166,24 @@ const configEditable = computed(() => editable.value && props.plan.status === 'c
 
 /** Evaluaciones y calificaciones: después de que Secretaría Académica aprueba los criterios. */
 const scoresEditable = computed(() => editable.value && Boolean(props.plan.approved_at));
+
+/** Calificaciones de un parcial: solo con su periodo de captura abierto por Control Escolar. */
+const partialOpen = (partial: number): boolean => props.capture.partials.includes(partial);
+const captureOpen = computed(() => scoresEditable.value && props.capture.partials.length > 0);
+
+const captureMessage = computed(() => {
+    if (props.capture.correction) {
+        return 'Control Escolar te devolvió o reabrió el acta: puedes corregir las calificaciones y enviarla aunque la captura esté cerrada.';
+    }
+
+    if (!props.capture.windows.length) {
+        return 'La captura de calificaciones está cerrada. Control Escolar abre los periodos de captura; mientras tanto puedes preparar las evaluaciones.';
+    }
+
+    return 'Captura abierta: ' + props.capture.windows
+        .map((window) => window.label + (window.closes_at ? ` (cierra ${formatDateTime(window.closes_at)})` : ''))
+        .join(', ') + '.';
+});
 
 const planIssues = computed(() => {
     if (!props.section.criteria.length) {
@@ -592,6 +622,15 @@ defineOptions({
             </div>
         </div>
 
+        <p
+            v-if="scoresEditable"
+            class="flex items-start gap-2 rounded-xl border p-4 text-sm"
+            :class="captureOpen ? 'border-[#BFE3CD] bg-[#EAF6EF] text-[#187744]' : 'border-[#E3E5E8] bg-white text-[#525960]'"
+        >
+            <CalendarClock class="mt-0.5 h-4 w-4 shrink-0" />
+            {{ captureMessage }}
+        </p>
+
         <p v-if="reportError" class="rounded-xl border border-[#EEC7C7] bg-[#FBEBEB] p-4 text-sm text-[#910000]">{{ reportError }}</p>
 
         <p v-if="lastReturn" class="rounded-xl border border-[#F1DDB0] bg-[#FDF6E7] p-4 text-sm text-[#8A5A00]">
@@ -675,7 +714,7 @@ defineOptions({
                                 <p class="font-semibold text-[#292D32]">{{ row.name }}</p>
                                 <p class="text-xs text-[#858B93]">
                                     {{ row.registration_number }}<template v-if="row.type === 'recursamiento'"> · Recursa</template>
-                                    <template v-if="row.missing && scoresEditable"> · {{ row.missing }} sin capturar</template>
+                                    <template v-if="row.missing && captureOpen"> · {{ row.missing }} sin capturar</template>
                                 </p>
                                 <p v-if="row.without_right" class="text-xs font-semibold text-[#B50000]">SD: {{ row.unmet.join('; ') }}</p>
                             </td>
@@ -688,7 +727,7 @@ defineOptions({
                                     :class="index === 0 ? 'border-l border-[#E3E5E8]' : ''"
                                 >
                                     <input
-                                        v-if="scoresEditable"
+                                        v-if="scoresEditable && partialOpen(evaluation.partial)"
                                         v-model="grid[cellKey(row.course_enrollment_id, evaluation.id)]"
                                         type="text"
                                         inputmode="decimal"
@@ -752,7 +791,7 @@ defineOptions({
                 description="Define los criterios, envíalos a Secretaría Académica y, ya aprobados, agrega las evaluaciones en la pestaña Criterios y evaluaciones."
             />
 
-            <template v-if="scoresEditable && columns.length && rows.length" #footer>
+            <template v-if="captureOpen && columns.length && rows.length" #footer>
                 <div class="flex flex-wrap items-center gap-3">
                     <AdminButton :icon="Save" :loading="savingScores" loading-text="Guardando..." :disabled="!changed.length || changed.some(invalid)" @click="saveScores">
                         Guardar calificaciones
@@ -991,9 +1030,12 @@ defineOptions({
 
                 <template #footer>
                     <div class="flex flex-wrap gap-3">
-                        <AdminButton v-if="canCapture && report.status === 'captura'" :icon="Send" :disabled="issues.length > 0" @click="openAction('submit')">
+                        <AdminButton v-if="canCapture && report.status === 'captura'" :icon="Send" :disabled="issues.length > 0 || !capture.final" @click="openAction('submit')">
                             Enviar a Control Escolar
                         </AdminButton>
+                        <span v-if="canCapture && report.status === 'captura' && !capture.final" class="self-center text-sm text-[#858B93]">
+                            El acta se envía cuando Control Escolar abre la captura final.
+                        </span>
                         <AdminButton v-if="canCapture && report.status === 'autorizada'" variant="secondary" :icon="Pencil" @click="openAction('request-correction')">
                             Solicitar corrección
                         </AdminButton>

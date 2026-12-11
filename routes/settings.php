@@ -10,6 +10,12 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // Foto de perfil: la de su ficha de persona (la misma que ve Control Escolar).
+    Route::post('settings/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::delete('settings/photo', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+    // Currículum en PDF (lo consultan también Control Escolar y administración en su expediente).
+    Route::post('settings/cv', [ProfileController::class, 'updateCv'])->name('profile.cv.update');
+    Route::delete('settings/cv', [ProfileController::class, 'destroyCv'])->name('profile.cv.destroy');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

@@ -12,7 +12,7 @@ import FormInput from '@/components/admin/FormInput.vue';
 import FormTextarea from '@/components/admin/FormTextarea.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
-import { enumOptions, formatDateTime, fullName, label, recordOptions, toDateTimeInput, todayInput } from '@/lib/admin';
+import { enumOptions, formatDate, formatDateTime, fullName, label, recordOptions, toDateTimeInput, todayInput } from '@/lib/admin';
 import admin from '@/routes/admin';
 import type { Option, PersonName } from '@/types/admin';
 
@@ -45,6 +45,9 @@ interface EnrollmentRequestRow {
     documents_submitted_at: string | null;
     reviewed_at: string | null;
     review_notes: string | null;
+    payment_reference: string | null;
+    payment_date: string | null;
+    payment_amount: string | null;
     student: Student;
     group: { id: number; code: string } | null;
     reviewer: { id: number; name: string } | null;
@@ -138,13 +141,16 @@ const slotGroups = computed(() => {
 
 const reviewDialog = ref(false);
 const reviewing = ref<EnrollmentRequestRow | null>(null);
-const reviewForm = useForm({ action: 'validate', review_notes: '' });
+const reviewForm = useForm({ action: 'validate', review_notes: '', payment_reference: '', payment_date: '', payment_amount: '' });
 
 const openReview = (row: EnrollmentRequestRow, action: 'validate' | 'observe'): void => {
     reviewing.value = row;
     reviewForm.clearErrors();
     reviewForm.action = action;
     reviewForm.review_notes = action === 'observe' ? (row.review_notes ?? '') : '';
+    reviewForm.payment_reference = row.payment_reference ?? '';
+    reviewForm.payment_date = row.payment_date ?? todayInput();
+    reviewForm.payment_amount = row.payment_amount ?? '';
     reviewDialog.value = true;
 };
 
@@ -291,6 +297,9 @@ defineOptions({
                             </template>
                         </div>
 
+                        <p v-if="row.payment_reference" class="mt-2 text-xs text-[#187744]">
+                            <strong>Pago:</strong> folio {{ row.payment_reference }} · {{ formatDate(row.payment_date) }}<template v-if="row.payment_amount"> · ${{ row.payment_amount }}</template>
+                        </p>
                         <p v-if="row.review_notes" class="mt-2 text-xs text-[#8A5A00]">Observaciones: {{ row.review_notes }}</p>
                         <p v-if="row.reviewer" class="mt-1 text-xs text-[#858B93]">Revisó {{ row.reviewer.name }} · {{ formatDateTime(row.reviewed_at) }}</p>
                     </div>
@@ -346,11 +355,34 @@ defineOptions({
         <FormDialog
             v-model:open="reviewDialog"
             :title="reviewForm.action === 'validate' ? 'Validar inscripción' : 'Regresar con observaciones'"
-            :description="reviewForm.action === 'validate' ? 'Los documentos están completos y correctos.' : 'El alumno podrá volver a subir sus documentos.'"
-            :submit-label="reviewForm.action === 'validate' ? 'Validar' : 'Enviar observaciones'"
+            :description="
+                reviewForm.action === 'validate'
+                    ? 'Revisa el recibo y la carta. Captura el folio del ticket o ficha de pago pagada para aprobar la inscripción.'
+                    : 'El alumno podrá volver a subir sus documentos.'
+            "
+            :submit-label="reviewForm.action === 'validate' ? 'Aprobar inscripción' : 'Enviar observaciones'"
             :loading="reviewForm.processing"
             @submit="submitReview"
         >
+            <template v-if="reviewForm.action === 'validate'">
+                <FormInput
+                    id="payment_reference"
+                    v-model="reviewForm.payment_reference"
+                    label="Folio del ticket o ficha pagada"
+                    :error="reviewForm.errors.payment_reference"
+                    required
+                />
+                <FormInput id="payment_date" v-model="reviewForm.payment_date" type="date" label="Fecha de pago" :error="reviewForm.errors.payment_date" required />
+                <FormInput
+                    id="payment_amount"
+                    v-model="reviewForm.payment_amount"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    label="Monto (opcional)"
+                    :error="reviewForm.errors.payment_amount"
+                />
+            </template>
             <div class="md:col-span-2">
                 <FormTextarea
                     id="review_notes"

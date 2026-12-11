@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SubjectRequest;
+use App\Models\KnowledgeArea;
 use App\Models\Subject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,6 +21,7 @@ class SubjectController extends Controller
     {
         $subjects = Subject::query()
             ->withCount('studyPlans')
+            ->with('knowledgeAreas:id,name')
             ->when($request->search, fn ($q, $search) => $q->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('code', 'like', "%{$search}%");
@@ -35,12 +38,14 @@ class SubjectController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('admin/subjects/Create');
+        return Inertia::render('admin/subjects/Create', $this->formData());
     }
 
     public function store(SubjectRequest $request): RedirectResponse
     {
-        Subject::create($request->validated());
+        $data = $request->validated();
+        $subject = Subject::create(Arr::except($data, 'knowledge_area_ids'));
+        $subject->knowledgeAreas()->sync($data['knowledge_area_ids'] ?? []);
 
         return redirect()
             ->route('admin.subjects.index')
@@ -50,13 +55,16 @@ class SubjectController extends Controller
     public function edit(Subject $subject): Response
     {
         return Inertia::render('admin/subjects/Edit', [
-            'subject' => $subject,
+            'subject' => $subject->load('knowledgeAreas:id'),
+            ...$this->formData(),
         ]);
     }
 
     public function update(SubjectRequest $request, Subject $subject): RedirectResponse
     {
-        $subject->update($request->validated());
+        $data = $request->validated();
+        $subject->update(Arr::except($data, 'knowledge_area_ids'));
+        $subject->knowledgeAreas()->sync($data['knowledge_area_ids'] ?? []);
 
         return redirect()
             ->route('admin.subjects.index')
@@ -70,5 +78,13 @@ class SubjectController extends Controller
         return redirect()
             ->route('admin.subjects.index')
             ->with('success', 'Asignatura eliminada correctamente.');
+    }
+
+    /** Áreas de conocimiento: definen qué docentes pueden dar la asignatura. */
+    private function formData(): array
+    {
+        return [
+            'knowledgeAreas' => KnowledgeArea::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+        ];
     }
 }

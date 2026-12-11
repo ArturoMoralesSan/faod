@@ -130,6 +130,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'grades.capture',         // docente: asistencia, criterios y calificaciones de sus materias
             'grades.view',            // consultar cualquier materia y las actas
             'grades.authorize',       // Control Escolar: autorizar, devolver y reabrir actas
+            'grade-capture.manage',   // Control Escolar: activar y cerrar los periodos de captura de calificaciones
             'academic-load.edit',     // Control Escolar: ajustar la carga de un alumno
             'academic-history.view',  // historial académico (kárdex) de cualquier alumno
             // Restricciones de horario de los docentes.
@@ -275,6 +276,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'spaces.view',
                 'grades.view',
                 'grades.authorize',
+                'grade-capture.manage',
                 'academic-load.edit',
                 'academic-history.view',
                 'reports.view',

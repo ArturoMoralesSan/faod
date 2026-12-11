@@ -45,8 +45,11 @@ class MenuComposer
                 */
                 if ($menu->is_submenu) {
 
+                    // setRelation y no "$menu->links = ...": asignarlo como atributo
+                    // dejaba la relación sin filtrar al serializar, y los enlaces sin
+                    // permiso llegaban al menú sin URL (renglones vacíos en el sidebar).
                     if (! $isSuperAdmin) {
-                        $menu->links = $menu->links
+                        $menu->setRelation('links', $menu->links
                             ->filter(function ($link) use ($canSee) {
 
                                 // Sin permiso = visible
@@ -58,7 +61,7 @@ class MenuComposer
                                 return $link->permission
                                     && $canSee($link->permission->name);
                             })
-                            ->values();
+                            ->values());
                     }
 
                     // Si después del filtro no tiene links, ocultar menú

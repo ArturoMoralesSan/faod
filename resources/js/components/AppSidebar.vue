@@ -166,7 +166,8 @@ const mainNavItems = computed<NavItem[]>(() => menus.value.map((menu) => {
         return {
             title: menu.name,
             icon: getIcon(menu.icon),
-            children: (menu.links ?? []).map((link) => ({
+            // Un enlace sin URL dejaría un renglón vacío en el submenú.
+            children: (menu.links ?? []).filter((link) => link.url).map((link) => ({
                 title: link.name,
                 href: link.url,
                 icon: link.icon ? getIcon(link.icon) : undefined,

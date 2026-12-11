@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+
 import {
     Avatar,
     AvatarFallback,
@@ -9,7 +11,7 @@ import { useInitials } from '@/composables/useInitials';
 import type { User } from '@/types';
 
 interface Profile {
-    avatar: string | null;
+    avatar_url: string | null;
 }
 
 type Props = {
@@ -25,17 +27,10 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { getInitials } = useInitials();
 
-const showAvatar = computed(() => {
-    return !!props.profile?.avatar;
-});
-
-const avatarUrl = computed(() => {
-    if (!props.profile?.avatar) {
-        return '';
-    }
-
-    return `/storage/${props.profile.avatar}`;
-});
+// Sin perfil explícito se usa la foto compartida de la cuenta (HandleInertiaRequests).
+const page = usePage();
+const avatarUrl = computed(() => (props.profile ?? (page.props.profile as Profile | null | undefined))?.avatar_url ?? '');
+const showAvatar = computed(() => avatarUrl.value !== '');
 </script>
 
 <template>
@@ -44,6 +39,7 @@ const avatarUrl = computed(() => {
             v-if="showAvatar"
             :src="avatarUrl"
             :alt="user.name"
+            class="object-cover"
         />
 
         <AvatarFallback
