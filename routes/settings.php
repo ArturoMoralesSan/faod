@@ -9,7 +9,7 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', '/settings/profile');
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // El nombre y el correo no se cambian aquí: los corrige Control Escolar o administración.
     // Foto de perfil: la de su ficha de persona (la misma que ve Control Escolar).
     Route::post('settings/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
     Route::delete('settings/photo', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');

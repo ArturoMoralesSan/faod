@@ -26,6 +26,7 @@ class FaodClinicOperationDemoSeeder extends Seeder
         'CLIN-PERIO' => 'EPI',
         'CLIN-ORTO' => 'EORT',
         'CLIN-ODP' => 'EODP',
+        'CLIN-ENDO' => 'EEND',
     ];
 
     private const TOPICS = [

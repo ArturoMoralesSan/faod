@@ -101,6 +101,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'payments',
             'expenses',
             'activities',
+            'brigades',
         ];
 
         foreach ($crudModules as $module) {
@@ -228,6 +229,8 @@ class RolesAndPermissionsSeeder extends Seeder
                 'diagnoses.view',
                 'treatments.view',
                 'activities.view',
+                // Brigadas extramuros (coordina o participa).
+                'brigades.view',
             ],
             // Revisa y autoriza diagnósticos, planes de tratamiento y
             // procedimientos de los alumnos. Ve todos los pacientes (no solo
@@ -351,6 +354,10 @@ class RolesAndPermissionsSeeder extends Seeder
                 'activities.view',
                 'activities.create',
                 'activities.edit',
+                // Servicios extramuros con la Unidad Móvil Dental.
+                'brigades.view',
+                'brigades.create',
+                'brigades.edit',
             ],
         ];
 

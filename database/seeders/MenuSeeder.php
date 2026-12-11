@@ -189,6 +189,7 @@ class MenuSeeder extends Seeder
         $this->link($clinics, 'Aulas y espacios', 'DoorOpen', 2, 'admin.spaces.index', 'spaces.view');
         $this->link($clinics, 'Sesiones clínicas', 'CalendarCheck', 3, 'admin.clinical-sessions.index', 'clinical-sessions.view');
         $this->link($clinics, 'Incidencias', 'TriangleAlert', 4, 'admin.clinic-incidents.index', 'clinic-incidents.view');
+        $this->link($clinics, 'Brigadas extramuros', 'Truck', 5, 'admin.brigades.index', 'brigades.view');
 
         $reports = $this->menu('Reportes', 'FileChartColumn', 8);
 

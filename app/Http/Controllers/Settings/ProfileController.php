@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
-use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\People;
 use App\Models\User;
 use App\Support\Uploads;
@@ -84,35 +83,6 @@ class ProfileController extends Controller
                 'department' => $staff->departmentRecord?->name,
             ] : null,
         ];
-    }
-
-    /**
-     * Actualizar los datos del usuario.
-     */
-    public function update(
-        ProfileUpdateRequest $request
-    ): RedirectResponse {
-        $user = $request->user();
-
-        $data = $request->validated();
-
-        $user->fill([
-            'name' => $data['name'],
-            'email' => $data['email'],
-        ]);
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
-
-        $user->save();
-
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => __('Profile updated.'),
-        ]);
-
-        return to_route('profile.edit');
     }
 
     /**

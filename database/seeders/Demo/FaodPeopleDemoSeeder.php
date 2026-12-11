@@ -42,7 +42,7 @@ class FaodPeopleDemoSeeder extends Seeder
         ['femenino', 'Cirujana Dentista', ['odp'], ['ODPED'], [['especialidad', 'Especialidad en Odontopediatría', 'Universidad de Guadalajara']], 'hora', [], null],
         ['masculino', 'Cirujano Dentista', ['inv', 'pato'], [], [['maestria', 'Maestría en Ciencias Estomatológicas'], ['doctorado', 'Doctorado en Ciencias Biomédicas']], 'ptc', ['Investigación', 'Patología bucal'], 'MCE'],
         ['femenino', 'Cirujana Dentista', ['inv', 'salud'], [], [['maestria', 'Maestría en Salud Pública'], ['doctorado', 'Doctorado en Ciencias de la Salud Pública', 'Universidad de Guadalajara']], 'ptc', ['Salud pública', 'Investigación'], null],
-        ['masculino', 'Cirujano Dentista', ['endo'], ['ENDO'], [['especialidad', 'Especialidad en Endodoncia', 'Universidad Autónoma de Nuevo León']], 'ptc', ['Farmacología'], null],
+        ['masculino', 'Cirujano Dentista', ['endo'], ['ENDO'], [['especialidad', 'Especialidad en Endodoncia', 'Universidad Autónoma de Nuevo León']], 'ptc', ['Farmacología'], 'EEND'],
         ['femenino', 'Cirujana Dentista', ['endo'], ['ENDO'], [['especialidad', 'Especialidad en Endodoncia', 'Universidad Autónoma de Chihuahua']], 'hora', [], null],
         ['masculino', 'Cirujano Dentista', ['cir'], ['CIRMAX'], [['especialidad', 'Especialidad en Cirugía Oral y Maxilofacial', 'Universidad Nacional Autónoma de México']], 'mt', ['Anatomía y fisiología'], null],
         ['femenino', 'Cirujana Dentista', ['cir', 'clinica'], ['CIRMAX'], [['especialidad', 'Especialidad en Cirugía Bucal', 'Universidad Autónoma de Coahuila']], 'hora', [], null],
@@ -85,6 +85,7 @@ class FaodPeopleDemoSeeder extends Seeder
         'EPI' => [4, 3, 1],
         'EORT' => [4, 2, 1],
         'EODP' => [4, 2, 1],
+        'EEND' => [4, 2, 1],
         'MCE' => [3, 2, 1],
     ];
 
@@ -378,6 +379,7 @@ class FaodPeopleDemoSeeder extends Seeder
             'EPI' => ['CLIN-PERIO-SA'],
             'EORT' => ['CLIN-ORTO-SA'],
             'EODP' => ['CLIN-ODP-SA'],
+            'EEND' => ['CLIN-ENDO-SA'],
             default => ['CLIN-LIC-SA', 'CLIN-LIC-SB'],
         };
         $clinicHallIds = Space::whereIn('code', $clinicHall)->pluck('id')->all();

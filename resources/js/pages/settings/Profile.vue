@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { BadgeCheck, BriefcaseBusiness, Camera, CircleAlert, Eye, FileText, GraduationCap, IdCard, Mail, Save, Trash2, Upload, UserRound, UserRoundCheck } from 'lucide-vue-next';
+import { BriefcaseBusiness, Camera, CircleAlert, Eye, FileText, GraduationCap, IdCard, Lock, Mail, Trash2, Upload, UserRound, UserRoundCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
-import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import AdminButton from '@/components/admin/AdminButton.vue';
-import FormInput from '@/components/admin/FormInput.vue';
 import { formatDate, formatDateTime, label } from '@/lib/admin';
 import { edit } from '@/routes/profile';
 import cv from '@/routes/profile/cv';
@@ -41,8 +39,6 @@ const page = usePage();
 const user = computed(() => page.props.auth.user as { name: string; email: string; email_verified_at: string | null });
 const roles = computed(() => ((page.props.auth as { roles?: { id: number; name: string }[] }).roles ?? []));
 const activeRole = computed(() => (page.props.auth as { activeRole?: { name: string } | null }).activeRole?.name);
-
-const form = useForm({ name: user.value.name, email: user.value.email });
 
 /* ---------------------------- Foto de perfil ---------------------------- */
 
@@ -130,10 +126,6 @@ const mainFacts = computed(() => {
         person?.staff?.position ?? null,
     ].filter(Boolean) as string[];
 });
-
-const submit = (): void => {
-    form.patch(ProfileController.update.url(), { preserveScroll: true });
-};
 
 /** Perfiles de la persona en la facultad, como tarjetas. */
 const profiles = computed(() => {
@@ -251,9 +243,16 @@ const personalFacts = computed(() =>
                 </div>
             </header>
 
-            <form class="grid gap-5 p-5 sm:grid-cols-2 sm:p-6" @submit.prevent="submit">
-                <FormInput id="name" v-model="form.name" label="Nombre" autocomplete="name" :error="form.errors.name" required />
-                <FormInput id="email" v-model="form.email" type="email" label="Correo de acceso" autocomplete="username" :error="form.errors.email" required />
+            <!-- Solo lectura: el nombre y el correo los corrige Control Escolar o administración. -->
+            <div class="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
+                <div>
+                    <p class="text-xs font-semibold tracking-wide text-[#858B93] uppercase">Nombre</p>
+                    <p class="mt-1 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-4 py-2.5 text-sm text-[#292D32]">{{ user.name }}</p>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold tracking-wide text-[#858B93] uppercase">Correo de acceso</p>
+                    <p class="mt-1 truncate rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-4 py-2.5 text-sm text-[#292D32]">{{ user.email }}</p>
+                </div>
 
                 <div v-if="mustVerifyEmail && !user.email_verified_at" class="flex items-start gap-3 rounded-xl border border-[#F1DDB0] bg-[#FDF6E7] p-4 text-sm text-[#8A5A00] sm:col-span-2">
                     <Mail class="mt-0.5 size-4 shrink-0" />
@@ -264,11 +263,10 @@ const personalFacts = computed(() =>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-end gap-3 border-t border-[#E3E5E8] pt-5 sm:col-span-2">
-                    <span v-if="form.recentlySuccessful" class="inline-flex items-center gap-1 text-sm text-[#187744]"><BadgeCheck :size="16" /> Guardado</span>
-                    <AdminButton type="submit" :icon="Save" :loading="form.processing" :disabled="!form.isDirty" loading-text="Guardando...">Guardar cambios</AdminButton>
-                </div>
-            </form>
+                <p class="flex items-center gap-2 text-xs text-[#858B93] sm:col-span-2">
+                    <Lock :size="14" class="shrink-0" /> Si tu nombre o correo están mal, pide a Control Escolar que los corrija.
+                </p>
+            </div>
         </section>
 
         <!-- Currículum -->

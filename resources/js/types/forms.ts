@@ -2,7 +2,7 @@
  * Datos de los formularios compartidos entre Create y Edit.
  */
 
-import type { Option, StudentOption, TeacherOption } from '@/types/admin';
+import type { Option, PersonName, StudentOption, TeacherOption } from '@/types/admin';
 
 export interface DepartmentFormData {
     parent_id: number | null;
@@ -343,4 +343,30 @@ export interface StudentEnrollmentFormData {
     graduated_at: string;
     notes: string;
     status_reason: string;
+}
+
+export interface OutreachBrigadeFormOptions {
+    teachers: { id: number; people: PersonName }[];
+    students: { id: number; registration_number: string; people: PersonName }[];
+    types: string[];
+    statuses: string[];
+}
+
+export interface OutreachBrigadeFormData {
+    title: string;
+    type: string;
+    status: string;
+    date: string;
+    start_time: string;
+    end_time: string;
+    place: string;
+    municipality: string;
+    audience: string;
+    mobile_unit: boolean;
+    coordinator_id: number | null;
+    people_reached: number | string | null;
+    patients_attended: number | string | null;
+    services: string;
+    notes: string;
+    student_ids: number[];
 }

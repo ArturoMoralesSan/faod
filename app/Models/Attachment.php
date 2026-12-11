@@ -24,6 +24,7 @@ class Attachment extends Model
         'patient' => Patient::class,
         'expense' => Expense::class,
         'academic_activity' => AcademicActivity::class,
+        'outreach_brigade' => OutreachBrigade::class,
     ];
 
     /**
@@ -42,6 +43,7 @@ class Attachment extends Model
         Patient::class => 'patients',
         Expense::class => 'expenses',
         AcademicActivity::class => 'activities',
+        OutreachBrigade::class => 'brigades',
     ];
 
     protected $fillable = [

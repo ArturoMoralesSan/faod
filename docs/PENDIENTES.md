@@ -371,3 +371,10 @@ Páginas de varias secciones con información real del sistema (se actualizan so
 - **CV:** cada persona carga su currículum (PDF, 10 MB) en Mi cuenta; "Ver CV" en el expediente del docente. Lo ven la persona, y quien tiene `people.view` o `teachers.view`.
 - **Subidas en Windows/Laragon:** `App\Support\Uploads` guarda los archivos sin `realpath()` (fallaba con "Path must not be empty"); ya no hace falta tocar `php.ini`.
 - [ ] En el servidor: `php artisan migrate` (CV y folio de pago) y `php artisan db:seed --class=RolesAndPermissionsSeeder` (permiso `grade-capture.manage`).
+- **Mi cuenta:** solo se cambia la foto (y el CV) y la contraseña; nombre y correo son de solo lectura (se quitó la ruta `PATCH settings/profile`). Decisión del 11 de diciembre de 2026.
+- **Intersemestral:** se queda como está: el alumno no lo solicita; Control Escolar le agrega la materia con tipo "Adelanto" o "Regularización". Decisión del 11 de diciembre de 2026.
+- [ ] Decidir si se quita la ruta `DELETE settings/profile` (cada usuario puede borrar su propia cuenta con su contraseña; ya no hay botón en pantalla).
+- **Comparado con ujed.mx/facultad-de-odontologia (11 dic):**
+  - [x] **Especialidad en Endodoncia** (programa EEND, plan de 4 semestres, Clínica de Endodoncia, grupos, docente coordinador y pacientes) en los datos demo. En producción la da de alta Control Escolar. Para verla en local hay que recargar la demo (`migrate:fresh --seed` + `FaodDemoSeeder`).
+  - [x] Catálogo de procedimientos: **Puente fijo (por unidad)** PRO-04, **Corona de porcelana** PRO-05 y **Carilla de porcelana** PRO-06 (migración). Costos de referencia: [ ] confirmar con la Facultad.
+  - [x] **Brigadas extramuros** (Clínicas → Brigadas extramuros): pláticas, atención o ambas; fecha, lugar, municipio, a quién va dirigida, Unidad Móvil Dental, docente responsable, alumnos participantes, personas en pláticas, pacientes atendidos, servicios realizados y evidencias. Totales de lo realizado. Permisos `brigades.*`: personal administrativo ve, crea y edita; docente consulta; admin todo. Demo: `FaodBrigadeDemoSeeder` (se puede correr sola).

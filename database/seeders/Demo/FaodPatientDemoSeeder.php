@@ -44,6 +44,7 @@ class FaodPatientDemoSeeder extends Seeder
         'CLIN-PERIO' => [7, 35, 70, 'EPI'],
         'CLIN-ORTO' => [7, 10, 28, 'EORT'],
         'CLIN-ODP' => [8, 4, 12, 'EODP'],
+        'CLIN-ENDO' => [6, 18, 70, 'EEND'],
     ];
 
     private const POSTERIOR = [14, 15, 16, 17, 24, 25, 26, 27, 34, 35, 36, 37, 44, 45, 46, 47];
@@ -90,6 +91,12 @@ class FaodPatientDemoSeeder extends Seeder
             ['K02.0', [16, 26, 36, 46], 'O', 'caries', ['PRV-03']],
             ['K05.1', null, null, null, ['PRV-01', 'PRV-02']],
         ],
+        'CLIN-ENDO' => [
+            ['K04.0', self::MOLARS, null, 'caries', ['DX-02', 'END-03']],
+            ['K04.1', self::ANTERIOR, null, 'caries', ['DX-02', 'END-02']],
+            ['K04.5', self::POSTERIOR, null, null, ['DX-02', ['Retratamiento de conductos', 3000]]],
+            ['K04.7', self::MOLARS, null, null, ['DX-02', 'END-03', 'PRO-05']],
+        ],
     ];
 
     /** Material que se descuenta del almacén al realizar el procedimiento: [artículo, cantidad]. */
@@ -112,6 +119,7 @@ class FaodPatientDemoSeeder extends Seeder
         'CLIN-PERIO' => ['Encías inflamadas y sangrado', 'Movilidad de dientes inferiores', 'Le recomendaron implante', 'Mal aliento persistente'],
         'CLIN-ORTO' => ['Dientes encimados', 'Mordida abierta', 'Valoración para brackets', 'Dientes separados'],
         'CLIN-ODP' => ['Revisión de primera vez', 'Dolor en muela al comer dulces', 'Manchas negras en los dientes', 'Golpe en diente de enfrente'],
+        'CLIN-ENDO' => ['Dolor intenso que no lo deja dormir', 'Le mandaron a hacer endodoncia', 'Se le hinchó la cara', 'Molestia en diente con endodoncia anterior'],
     ];
 
     private InventoryService $inventory;
@@ -346,6 +354,7 @@ class FaodPatientDemoSeeder extends Seeder
                 'CLIN-PERIO' => 'Tratamiento periodontal integral',
                 'CLIN-ORTO' => 'Tratamiento de ortodoncia',
                 'CLIN-ODP' => 'Rehabilitación bucal pediátrica',
+                'CLIN-ENDO' => 'Tratamiento endodóntico',
                 default => 'Plan de tratamiento integral',
             },
             'notes' => 'Plan elaborado por el alumno y revisado por el docente supervisor.',

@@ -14,7 +14,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Oferta académica de la FAOD (UJED): Licenciatura de Cirujano Dentista,
- * Maestría en Ciencias Estomatológicas y las especialidades en Periodoncia e
+ * Maestría en Ciencias Estomatológicas y las especialidades en Endodoncia, Periodoncia e
  * Implantología, Ortodoncia y Odontopediatría. Los programas son los reales;
  * los planes de estudio, cargas y generaciones son de demostración.
  */
@@ -193,6 +193,27 @@ class FaodAcademicDemoSeeder extends Seeder
                 ['Clínica de ortodoncia VI', 12, 0, 192, 'orto', 'c'],
             ],
         ],
+        'EEND' => [
+            1 => [
+                ['Anatomía y morfología de conductos radiculares', 6, 48, 0, 'endo', 't'],
+                ['Diagnóstico pulpar y periapical', 6, 32, 32, 'endo', 't'],
+                ['Clínica de endodoncia I', 12, 0, 192, 'endo', 'c'],
+            ],
+            2 => [
+                ['Instrumentación rotatoria y reciprocante', 6, 32, 32, 'endo', 't'],
+                ['Farmacología en endodoncia', 4, 32, 0, 'endo', 't'],
+                ['Clínica de endodoncia II', 12, 0, 192, 'endo', 'c'],
+            ],
+            3 => [
+                ['Retratamiento y cirugía periapical', 6, 32, 32, 'endo', 't'],
+                ['Seminario de investigación', 4, 32, 0, 'inv', 't'],
+                ['Clínica de endodoncia III', 12, 0, 192, 'endo', 'c'],
+            ],
+            4 => [
+                ['Endodoncia regenerativa y traumatología dental', 6, 32, 32, 'endo', 't'],
+                ['Clínica de endodoncia IV', 12, 0, 192, 'endo', 'c'],
+            ],
+        ],
         'EODP' => [
             1 => [
                 ['Crecimiento y desarrollo infantil', 6, 48, 0, 'odp', 't'],
@@ -267,6 +288,17 @@ class FaodAcademicDemoSeeder extends Seeder
                     ['competencia', 'Maneja aparatología fija y removible.'],
                     ['perfil_ingreso', 'Título de Cirujano Dentista, cédula profesional y examen de admisión.'],
                     ['perfil_egreso', 'Ortodoncista que atiende pacientes en crecimiento y adultos con ética y actualización constante.'],
+                ],
+            ],
+            [
+                'especialidad', 'EEND', 'Especialidad en Endodoncia', 'POSG', 'ENDO', 2, 'anios', 4,
+                'Especialidad para el diagnóstico y tratamiento de las enfermedades de la pulpa dental y de los tejidos periapicales.',
+                [
+                    ['objetivo', 'Formar especialistas en el tratamiento de conductos y la conservación del diente natural.'],
+                    ['competencia', 'Diagnostica la patología pulpar y periapical con apoyo de imagenología.'],
+                    ['competencia', 'Realiza tratamientos y retratamientos de conductos y cirugía periapical.'],
+                    ['perfil_ingreso', 'Título de Cirujano Dentista, cédula profesional y examen de admisión.'],
+                    ['perfil_egreso', 'Endodoncista que resuelve casos de complejidad media y alta en la práctica privada e institucional.'],
                 ],
             ],
             [

@@ -45,6 +45,12 @@ class FaodClinicDemoSeeder extends Seeder
             5,
             ['Odontopediatría' => 'ODPED'],
         ],
+        'CLIN-ENDO' => [
+            'Clínica de Endodoncia', 'Edificio de posgrado, planta baja',
+            'Clínica de posgrado: tratamientos y retratamientos de conductos, cirugía periapical y urgencias endodónticas, atendidos por residentes de la especialidad.',
+            5,
+            ['Endodoncia' => 'ENDO'],
+        ],
         'CLIN-DX' => [
             'Clínica de Admisión, Diagnóstico y Radiología', 'Edificio de clínicas, planta baja',
             'Primer contacto del paciente: valoración inicial, historia clínica, radiografías y canalización a la clínica que corresponde.',
@@ -165,6 +171,7 @@ class FaodClinicDemoSeeder extends Seeder
         $items = match ($clinic->code) {
             'CLIN-PERIO' => [...$items, ['equipo', 'MIM', 'Motor quirúrgico para implantes', 'NSK', 'Surgic Pro'], ['instrumental', 'KCP', 'Kit de cirugía periodontal', 'Hu-Friedy', null]],
             'CLIN-ORTO' => [...$items, ['instrumental', 'KOR', 'Kit de pinzas de ortodoncia', 'American Orthodontics', null]],
+            'CLIN-ENDO' => [...$items, ['equipo', 'MEN', 'Motor de endodoncia con localizador de ápice', 'Woodpecker', 'Endo Radar Plus'], ['equipo', 'MIC', 'Microscopio clínico', 'Zeiss', 'Extaro 300']],
             'CLIN-DX' => [['equipo', 'OPG', 'Ortopantomógrafo digital', 'Carestream', 'CS 8100'], ['equipo', 'SEN', 'Sensor de radiografía digital', 'Carestream', 'RVG 6200'], ...$items],
             'CLIN-LIC' => [...$items, ['equipo', 'CMP', 'Compresor libre de aceite', 'Schulz', 'MSV 12'], ['instrumental', 'KEX', 'Kit de exodoncia (fórceps y elevadores)', 'Hu-Friedy', null]],
             default => $items,

@@ -44,6 +44,7 @@ use App\Http\Controllers\Admin\MyEnrollmentController;
 use App\Http\Controllers\Admin\MyScheduleController;
 use App\Http\Controllers\Admin\MyTeachingLoadController;
 use App\Http\Controllers\Admin\OdontogramController;
+use App\Http\Controllers\Admin\OutreachBrigadeController;
 use App\Http\Controllers\Admin\PatientController;
 use App\Http\Controllers\Admin\PatientDiagnosisController;
 use App\Http\Controllers\Admin\PatientRecordController;
@@ -367,6 +368,10 @@ Route::middleware(['auth', 'verified', EnsureStudentScope::class])
 
         Route::resource('clinic-incidents', ClinicIncidentController::class)
             ->permissions($crud('clinic-incidents'));
+
+        // Servicios extramuros: brigadas con la Unidad Móvil Dental.
+        Route::resource('brigades', OutreachBrigadeController::class)
+            ->permissions($crud('brigades'));
 
         /*
         |--------------------------------------------------------------------------

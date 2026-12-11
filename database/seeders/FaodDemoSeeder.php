@@ -8,6 +8,7 @@ use App\Models\Setting;
 use App\Support\GroupSubjects;
 use Database\Seeders\Demo\FaodAcademicDemoSeeder;
 use Database\Seeders\Demo\FaodActivityDemoSeeder;
+use Database\Seeders\Demo\FaodBrigadeDemoSeeder;
 use Database\Seeders\Demo\FaodClinicDemoSeeder;
 use Database\Seeders\Demo\FaodClinicOperationDemoSeeder;
 use Database\Seeders\Demo\FaodFinanceDemoSeeder;
@@ -72,6 +73,7 @@ class FaodDemoSeeder extends Seeder
                 FaodPatientDemoSeeder::class,
                 FaodFinanceDemoSeeder::class,
                 FaodActivityDemoSeeder::class,
+                FaodBrigadeDemoSeeder::class,
             ]);
 
             // Cada grupo con el plan de estudios de su generación.
