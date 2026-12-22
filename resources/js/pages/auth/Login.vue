@@ -14,8 +14,8 @@ import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Bienvenido',
-        description: 'Ingresa con tu correo institucional y tu contraseña.',
+        title: 'Inicia sesión',
+        description: 'Usa tu correo institucional para entrar al sistema.',
     },
 });
 
@@ -28,15 +28,17 @@ defineProps<{
 <template>
     <Head title="Iniciar sesión" />
 
-    <PasskeyVerify />
+    <p v-if="status" role="status" class="mb-6 rounded-xl bg-[#E2F3E8] px-4 py-3 text-sm font-medium text-[#125D35]">
+        {{ status }}
+    </p>
 
     <Form
         v-bind="store.form()"
         :reset-on-success="['password']"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
+        class="flex flex-col"
     >
-        <div class="grid gap-6">
+        <div class="grid gap-5">
             <div class="grid gap-2">
                 <Label for="email">Correo electrónico</Label>
 
@@ -74,7 +76,7 @@ defineProps<{
                     required
                     :tabindex="2"
                     autocomplete="current-password"
-                    placeholder="Contraseña"
+                    placeholder="Tu contraseña"
                 />
 
                 <InputError :message="errors.password" />
@@ -83,13 +85,13 @@ defineProps<{
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center space-x-3">
                     <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Recordarme</span>
+                    <span>Mantener sesión iniciada</span>
                 </Label>
             </div>
 
             <Button
                 type="submit"
-                class="mt-4 w-full"
+                class="mt-1 w-full"
                 :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
@@ -99,4 +101,6 @@ defineProps<{
             </Button>
         </div>
     </Form>
+
+    <PasskeyVerify below separator="o" label="Usar clave de acceso" />
 </template>

@@ -86,7 +86,7 @@
     .form-input:hover:not(:disabled):not(:focus),
     .form-select:hover:not(:disabled):not(:focus),
     .form-textarea:hover:not(:disabled):not(:focus) {
-        border-color: var(--ujed-form-red-border);
+        border-color: #B8BEC6;
     }
 
     .form-input:focus,
@@ -158,8 +158,8 @@
     }
 
     .form-upload:hover {
-        border-color: var(--ujed-form-red);
-        background-color: var(--ujed-form-red-light);
+        border-color: #B8BEC6;
+        background-color: #F1F2F4;
     }
 
     .form-upload:focus-within {

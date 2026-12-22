@@ -70,7 +70,7 @@ const total = computed(() => props.levels.reduce((sum, group) => sum + group.pro
             <GraduationCap class="mx-auto size-12 text-[#B50000]" />
             <p class="mt-4 font-['Manrope',sans-serif] text-xl font-bold text-[#1F2226]">La oferta académica se publicará próximamente</p>
             <p class="mx-auto mt-2 max-w-md text-sm text-[#737982]">Mientras tanto, solicita informes de convocatorias y requisitos de ingreso:</p>
-            <a :href="`mailto:${INSTITUTION.email}`" class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#B50000] px-5 text-sm font-semibold text-white hover:bg-[#E02424]">
+            <a :href="`mailto:${INSTITUTION.email}`" class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#B50000] px-5 text-sm font-semibold text-white hover:bg-white hover:text-[#292D32] hover:ring-1 hover:ring-inset hover:ring-[#B50000]">
                 <Mail class="size-4" /> {{ INSTITUTION.email }}
             </a>
         </div>

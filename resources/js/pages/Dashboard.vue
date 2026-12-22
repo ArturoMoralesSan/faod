@@ -212,7 +212,7 @@ const isEmpty = computed(() => !props.stats.length && props.classesToday === nul
                         <span class="block text-2xl font-bold leading-tight text-[#292D32]">{{ statValue(stat) }}</span>
                         <span class="block text-xs font-medium text-[#737982]">{{ stat.label }}</span>
                     </span>
-                    <ChevronRight class="size-4 text-[#B8BEC6] transition group-hover:translate-x-0.5 group-hover:text-[#B50000]" />
+                    <ChevronRight class="size-4 text-[#B8BEC6] transition group-hover:translate-x-0.5 group-hover:text-[#292D32]" />
                 </AdminLink>
             </div>
         </section>
@@ -230,10 +230,10 @@ const isEmpty = computed(() => !props.stats.length && props.classesToday === nul
                             class="group rounded-2xl border border-[#E3E5E8] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#D5D8DC] hover:shadow-md"
                         >
                             <div class="flex items-center justify-between">
-                                <span class="flex size-9 items-center justify-center rounded-xl bg-[#F4F5F6] text-[#525960] transition group-hover:bg-[#FBEBEB] group-hover:text-[#B50000]">
+                                <span class="flex size-9 items-center justify-center rounded-xl bg-[#F4F5F6] text-[#525960] transition group-hover:bg-[#E3E5E8] group-hover:text-[#292D32]">
                                     <component :is="icons[stat.icon] ?? LayoutGrid" class="size-[18px]" />
                                 </span>
-                                <ChevronRight class="size-4 text-transparent transition group-hover:text-[#B50000]" />
+                                <ChevronRight class="size-4 text-transparent transition group-hover:text-[#292D32]" />
                             </div>
                             <p class="mt-3 text-2xl font-bold text-[#292D32]">{{ statValue(stat) }}</p>
                             <p class="text-xs font-medium text-[#737982]">{{ stat.label }}</p>

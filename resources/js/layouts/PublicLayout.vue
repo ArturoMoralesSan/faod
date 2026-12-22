@@ -36,8 +36,8 @@ const year = new Date().getFullYear();
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
                 <span class="font-semibold uppercase tracking-[0.16em]">{{ INSTITUTION.university }}</span>
                 <span class="hidden items-center gap-4 sm:flex">
-                    <a :href="INSTITUTION.phoneHref" class="inline-flex items-center gap-1.5 hover:text-[#BA0000]"><Phone class="size-3" /> {{ INSTITUTION.phone }}</a>
-                    <a :href="`mailto:${INSTITUTION.email}`" class="inline-flex items-center gap-1.5 hover:text-[#BA0000]"><Mail class="size-3" /> {{ INSTITUTION.email }}</a>
+                    <a :href="INSTITUTION.phoneHref" class="inline-flex items-center gap-1.5 hover:text-[#292D32]"><Phone class="size-3" /> {{ INSTITUTION.phone }}</a>
+                    <a :href="`mailto:${INSTITUTION.email}`" class="inline-flex items-center gap-1.5 hover:text-[#292D32]"><Mail class="size-3" /> {{ INSTITUTION.email }}</a>
                 </span>
             </div>
         </div>

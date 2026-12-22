@@ -201,7 +201,7 @@ const personalFacts = computed(() =>
                     <button
                         v-if="person"
                         type="button"
-                        class="absolute bottom-1 right-1 flex size-9 items-center justify-center rounded-full border-2 border-white bg-[#292D32] text-white shadow transition hover:bg-[#B50000]"
+                        class="absolute bottom-1 right-1 flex size-9 items-center justify-center rounded-full border-2 border-white bg-[#292D32] text-white shadow transition hover:bg-[#525960]"
                         :disabled="photoForm.processing"
                         title="Cambiar foto"
                         @click="photoInput?.click()"

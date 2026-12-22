@@ -214,7 +214,7 @@
 }
 
 *::-webkit-scrollbar-thumb:hover {
-    background: var(--ujed-red);
+    background: #858B93;
 }
 
 /* =========================================================
@@ -256,8 +256,8 @@
 }
 
 [data-sidebar="menu-button"]:hover {
-    background-color: #F5F5F6;
-    color: var(--ujed-red);
+    background-color: #F1F2F4;
+    color: #292D32;
 }
 
 [data-sidebar="menu-button"][data-active="true"] {
@@ -282,8 +282,8 @@
 }
 
 [data-sidebar="menu-sub-button"]:hover {
-    background-color: #F9F1F1;
-    color: var(--ujed-red);
+    background-color: #F1F2F4;
+    color: #292D32;
 }
 
 [data-sidebar="menu-sub-button"][data-active="true"] {
@@ -300,26 +300,15 @@ header {
     border-color: var(--border);
 }
 
-/* En @layer base para que las clases de cada botón (hover:text-white, etc.) tengan prioridad. */
-@layer base {
-    header button:hover {
-        color: var(--ujed-red);
-    }
-}
-
 /* =========================================================
    LINKS
 ========================================================= */
 
-/* En @layer base: es solo el valor por defecto; las clases hover:* de cada enlace mandan
-   (si no, un enlace blanco sobre fondo rojo se vuelve rojo al pasar el mouse y desaparece). */
+/* Sin color global en a:hover: cada enlace conserva el suyo salvo que use una clase hover:*
+   (un rojo global hacía desaparecer los enlaces blancos sobre fondo rojo). */
 @layer base {
     a {
         transition: color 150ms ease;
-    }
-
-    a:hover {
-        color: var(--ujed-red);
     }
 }
 
@@ -389,7 +378,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-    background-color: #FAF5F5;
+    background-color: #F7F8FA;
 }
 
 /* =========================================================

@@ -38,7 +38,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                         >
                             <span
                                 class="flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors"
-                                :class="isCurrentOrParentUrl(item.href) ? 'bg-[#B50000] text-white' : 'bg-[#F1F2F4] text-[#525960] group-hover:text-[#B50000]'"
+                                :class="isCurrentOrParentUrl(item.href) ? 'bg-[#B50000] text-white' : 'bg-[#F1F2F4] text-[#525960] group-hover:text-[#292D32]'"
                             >
                                 <component :is="item.icon" :size="18" />
                             </span>

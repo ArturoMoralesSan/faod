@@ -331,7 +331,7 @@ defineOptions({
 
                         <label
                             v-if="request.accepts_documents"
-                            class="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-[#B50000] bg-[#B50000] px-5 text-[13px] font-semibold text-white hover:bg-[#A30000]"
+                            class="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-[#B50000] bg-[#B50000] px-5 text-[13px] font-semibold text-white hover:bg-white hover:text-[#292D32]"
                         >
                             <FileUp class="h-4 w-4" />
                             {{ uploading === document ? 'Subiendo...' : request.documents[document] ? 'Reemplazar' : 'Subir archivo' }}

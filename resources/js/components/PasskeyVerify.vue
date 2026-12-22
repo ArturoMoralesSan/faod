@@ -16,6 +16,8 @@ type Props = {
     label?: string;
     loadingLabel?: string;
     separator?: string;
+    /** Coloca el separador arriba del botón, para usarlo debajo de un formulario. */
+    below?: boolean;
 };
 
 const props = defineProps<Props>();
@@ -36,7 +38,7 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
 </script>
 
 <template>
-    <div v-if="isSupported">
+    <div v-if="isSupported" :class="below && 'flex flex-col-reverse'">
         <div class="grid gap-2">
             <Button
                 type="button"

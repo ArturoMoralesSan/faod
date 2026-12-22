@@ -259,7 +259,7 @@ defineOptions({
                         :href="admin.people.cv.show(teacher.people.id).url"
                         target="_blank"
                         rel="noopener"
-                        class="inline-flex items-center gap-1 rounded-full border border-[#E3E5E8] px-2.5 py-0.5 text-xs font-semibold text-[#B50000] hover:bg-[#FBEBEB]"
+                        class="inline-flex items-center gap-1 rounded-full border border-[#E3E5E8] px-2.5 py-0.5 text-xs font-semibold text-[#B50000] hover:bg-[#F1F2F4]"
                     >
                         <FileText class="size-3.5" /> Ver CV
                     </a>

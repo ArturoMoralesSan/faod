@@ -143,7 +143,7 @@ const BRING = ['Identificación oficial', 'CURP', 'Lista de medicamentos que tom
             <div class="rounded-3xl border border-[#E3E5E8] bg-white p-7 text-[#292D32] shadow-[0_20px_50px_-30px_rgba(120,0,0,0.35)]">
                 <p class="font-['Manrope',sans-serif] text-xl font-bold text-[#1F2226]">Agenda tu valoración</p>
                 <p class="mt-2 text-sm leading-6 text-[#737982]">Te damos fecha y hora en la clínica que corresponda a tu tratamiento.</p>
-                <a :href="INSTITUTION.phoneHref" class="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#B50000] text-sm font-bold text-white hover:bg-[#E02424]">
+                <a :href="INSTITUTION.phoneHref" class="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#B50000] text-sm font-bold text-white hover:bg-white hover:text-[#292D32] hover:ring-1 hover:ring-inset hover:ring-[#B50000]">
                     <Phone class="size-4" /> {{ INSTITUTION.phone }}
                 </a>
                 <a :href="`mailto:${INSTITUTION.email}`" class="mt-2 flex h-12 items-center justify-center gap-2 rounded-full border border-[#E3E5E8] text-sm font-semibold text-[#383D43] hover:border-[#B8BEC6] hover:text-[#292D32]">

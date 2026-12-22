@@ -203,7 +203,7 @@ defineOptions({
                         v-if="canSchedule && group.class_sections.length"
                         hide-when-denied
                         :href="admin.groups.planner(group.id).url"
-                        class="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#B50000] bg-[#B50000] px-[23px] text-[13px] font-semibold text-white hover:bg-[#A30000]"
+                        class="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#B50000] bg-[#B50000] px-[23px] text-[13px] font-semibold text-white hover:bg-white hover:text-[#292D32]"
                     >
                         <LayoutGrid class="h-4 w-4" /> Armar horario
                     </AdminLink>
