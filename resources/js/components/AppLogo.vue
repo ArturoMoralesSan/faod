@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-const logoUrl = '/faod.png'
+const logoUrl = '/logo-faod.png'
 const logoIconUrl = '/faod-f.png'
 </script>
 

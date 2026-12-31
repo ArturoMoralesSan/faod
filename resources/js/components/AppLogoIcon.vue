@@ -14,7 +14,7 @@ defineProps<Props>();
 
 <template>
     <img
-        src="/faod.png"
+        src="/logo-faod.png"
         alt="FAOD"
         :class="['object-contain', className]"
         v-bind="$attrs"
